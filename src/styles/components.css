@@ -317,10 +317,13 @@
   background: var(--c-surface);
   box-shadow: var(--shadow-3);
 }
-.bottom-nav::before {
-  /* solid canvas under the floating bar so scrolled content never peeks through the bottom gap */
-  content: ''; position: absolute; left: -12px; right: -12px; bottom: -10px; height: calc(50% + 10px);
-  background: var(--c-background); z-index: -1;
+/* Solid canvas band under the floating bar so scrolled content never peeks through the gap below it.
+   A sibling layer BEHIND the nav (a ::before with z-index:-1 inside the nav's stacking context painted over the
+   nav's own white fill and cut the bar in half). */
+.bottom-nav__backdrop {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-nav) - 1);
+  height: calc(var(--h-nav) / 2 + var(--nav-gap));
+  background: var(--c-background); pointer-events: none;
 }
 .nav-item {
   position: relative;
@@ -682,7 +685,7 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; d
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -1px 0 var(--c-outline), 0 -6px 16px rgb(52 40 92 / 0.05);
 }
-.app[data-docked] .bottom-nav::before { display: none; }
+.app[data-docked] .bottom-nav__backdrop { display: none; }
 .app[data-docked] .bottom-ad { box-shadow: none; }
 .app[data-docked] .nav-item--game .nav-item__disc { margin-top: -22px; }
 

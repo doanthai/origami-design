@@ -62,6 +62,8 @@ const ITEMS: { tab: RouteName; icon: IconName; label: string }[] = [
 
 export function BottomNav({ current, onSelect }: { current: RouteName | null; onSelect: (t: RouteName) => void }) {
   return (
+    <>
+    <div className="bottom-nav__backdrop" aria-hidden />
     <nav className="bottom-nav" aria-label="Main">
       {ITEMS.map((it) => {
         const active = current === it.tab;
@@ -82,5 +84,6 @@ export function BottomNav({ current, onSelect }: { current: RouteName | null; on
         );
       })}
     </nav>
+    </>
   );
 }
