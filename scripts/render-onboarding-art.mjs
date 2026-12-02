@@ -21,7 +21,7 @@ const p = await b.newPage();
 await p.setViewport({ width: 393, height: 852, deviceScaleFactor: 2 });
 for (const [s, name] of SCENES) {
   await p.goto(`${html}?s=${s}`, { waitUntil: 'networkidle0' });
-  await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]));
   await p.screenshot({ path: path.join(out, `${name}.webp`), type: 'webp', quality: 88 });
   console.log(name);
 }
