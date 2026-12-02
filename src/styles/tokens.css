@@ -50,6 +50,8 @@
   --c-on-reward: var(--c-warning);                     /* #79520B · 5.83:1 on container */
   --c-reward-edge: #ecd197;                            /* derived: container −8 % L, tactile edge only */
   --c-game-progress: var(--c-success);                 /* Mini Fold progress = mint/green, folding progress = lavender */
+  --c-trail-done: #9ed8c3;                             /* Mini Fold map: cleared trail + done-node ring (mint, decorative) */
+  --c-trail-stitch: #d9d0e8;                           /* running stitch on the trail (decorative, on white / mint) */
 
   /* Tactile paper edge (B2) — solid bottom edge under filled buttons, darker shade of the fill */
   --c-primary-edge: #4e32a3;                           /* under primaryStrong #6847C7 */

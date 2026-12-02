@@ -3,9 +3,9 @@
  * Mechanic 1:1 with the app: diamond paper on the theme; swiping folds the OPPOSITE corner into the centre square;
  * each corner's back face carries ¼ of the hidden picture; 4 corners ⇒ picture fades in ⇒ Level complete (+10 coins
  * first time) ⇒ next level. Re-folding the last corner unfolds it; others ⇒ “Unfold the last corner first”.
- * Art direction change: the painted warm hills (map_hills_tile / map_far_layer) are replaced by pastel paper blobs.
+ * Art direction change: the painted warm hills (map_hills_tile / map_far_layer) are replaced by one pastel paper sheet per chapter.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppTopBar, TabTitleBar, ScrollScreen } from '../components/Screen';
 import { Button, ModelArt, ProgressBar } from '../components/Primitives';
 import { CoinPill } from '../components/Chrome';
@@ -43,8 +43,35 @@ function useGameSheets() {
 }
 
 /* ═════════════ Map ═════════════ */
-const NODE_GAP = 96;
-const nodeX = (lvl: number) => 50 + Math.sin(lvl * 0.9) * 28; // % of width
+/**
+ * “Paper Trail” map (redesign 2026-12-02). Geometry is laid out in real dp (no % stretching), so the trail is a smooth
+ * Catmull-Rom curve. Each chapter (10 levels) has its own paper-cut scene (meadow, forest, lake, blossom, dunes); a
+ * ribbon banner opens every chapter. Compose: Canvas drawPath (cubicTo) for the trail + absolutely offset node composables.
+ */
+const CH = 10;                 // levels per chapter (GameCommon)
+const MAP_TOP = 4;
+const MAP_BANNER = 96;         // ribbon banner band at the start of each chapter
+const MAP_GAP = 108;           // vertical distance between two levels
+const CHAPTER_H = MAP_BANNER + CH * MAP_GAP;
+const CHAPTER_TONES = ['lavender', 'mint', 'blue', 'pink', 'yellow'] as const;
+const SCENE_OVERLAP = 14;    // torn top edge of each chapter scene
+
+type Pt = { x: number; y: number };
+const chapterOf = (l: number) => Math.floor((l - 1) / CH);
+const bannerY = (c: number) => MAP_TOP + c * CHAPTER_H + MAP_BANNER / 2;
+function levelPos(l: number, w: number): Pt {
+  const amp = Math.min(w * 0.26, 104);
+  const c = chapterOf(l), j = (l - 1) % CH;
+  return { x: w / 2 + Math.sin((l - 1) * 0.78) * amp, y: MAP_TOP + c * CHAPTER_H + MAP_BANNER + j * MAP_GAP + MAP_GAP / 2 };
+}
+/** Catmull-Rom → cubic Bézier segments (one per gap) so the cleared prefix matches the full trail exactly. */
+function trailSegments(p: Pt[]): string[] {
+  const f = (n: number) => n.toFixed(1);
+  return p.slice(0, -1).map((p1, i) => {
+    const p0 = p[i - 1] ?? p1, p2 = p[i + 1], p3 = p[i + 2] ?? p2;
+    return ` C${f(p1.x + (p2.x - p0.x) / 6)},${f(p1.y + (p2.y - p0.y) / 6)} ${f(p2.x - (p3.x - p1.x) / 6)},${f(p2.y - (p3.y - p1.y) / 6)} ${f(p2.x)},${f(p2.y)}`;
+  });
+}
 
 export function GameMapScreen() {
   const st = useStore();
@@ -53,9 +80,17 @@ export function GameMapScreen() {
   const sheets = useGameSheets();
   const scroller = useRef<HTMLDivElement>(null);
   const [elevated, setElevated] = useState(false);
+  const [w, setW] = useState(360);
   const last = Math.min(GAME_LEVEL_COUNT, current + 30);
   const levels = useMemo(() => Array.from({ length: last }, (_, i) => i + 1), [last]);
 
+  useLayoutEffect(() => {
+    const el = scroller.current; if (!el) return;
+    const measure = () => setW(el.offsetWidth || 360);
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     const el = scroller.current?.querySelector<HTMLElement>(`[data-level="${current}"]`);
     el?.scrollIntoView({ block: 'center' });
@@ -66,56 +101,85 @@ export function GameMapScreen() {
     // adsHost 4.7 — Map → Level: inter before navigating.
     st.withInter(() => st.navigate({ name: 'level', params: { id: String(n) } }));
   };
-  const h = levels.length * NODE_GAP + 120;
-  const pts = levels.map((l) => [nodeX(l), 60 + (l - 1) * NODE_GAP] as const);
-  const [scrollY, setScrollY] = useState(0);
-  // Chapter signs (GameCommon: 10 levels per chapter) sit between level 10c and 10c+1, on the side away from the trail.
-  const chapters = levels.filter((l) => l > 1 && (l - 1) % 10 === 0).map((l) => {
-    const y = 60 + (l - 1.5) * NODE_GAP;
-    const x = (nodeX(l) + nodeX(l - 1)) / 2;
-    return { n: (l - 1) / 10 + 1, from: l, to: Math.min(GAME_LEVEL_COUNT, l + 9), y, left: x > 50 };
+
+  const pts = levels.map((l) => levelPos(l, w));
+  const start: Pt = { x: w / 2, y: bannerY(0) };            // the trail comes out of the first ribbon
+  const segs = trailSegments([start, ...pts]);
+  const head = `M${start.x},${start.y}`;
+  const full = head + segs.join('');
+  const done = head + segs.slice(0, current).join('');
+  const h = pts[pts.length - 1].y + MAP_GAP;
+  const done_ = new Set(player.completedLevels);
+  const chapters = Array.from({ length: chapterOf(last) + 1 }, (_, c) => {
+    const from = c * CH + 1, to = Math.min(GAME_LEVEL_COUNT, from + CH - 1);
+    const cleared = Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((l) => done_.has(l) || l < current).length;
+    return { c, n: c + 1, from, to, cleared, total: to - from + 1, tone: CHAPTER_TONES[c % CHAPTER_TONES.length] };
   });
 
   return (
     <div className="screen-stack">
-      <ScrollScreen onElevated={setElevated} onScrollY={setScrollY} scrollKey="game" className="game-map">
+      <ScrollScreen onElevated={setElevated} scrollKey="game" className="game-map">
         <div className="game-map__top">
           <TabTitleBar title={S.game_title} elevated={elevated} />
           <div className="screen__pad"><GameHeader level={current} onTheme={() => sheets.open('theme')} onCollect={() => sheets.open('collect')} /></div>
         </div>
         <div className="map" ref={scroller} style={{ height: h }}>
-          {/* Review B9: three layers of pastel paper hills (back → front) with gentle parallax. */}
-          <PaperHills height={h} scrollY={scrollY} />
-          <svg className="map__path" viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" aria-hidden>
-            {/* trail = a white paper strip with a dashed crease; the cleared part turns mint */}
-            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip-edge" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts.slice(0, current).map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip map__strip--done" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__crease" vectorEffect="non-scaling-stroke" />
+          {/* One paper-cut scene per chapter (scripts/gen_map_backdrops.py); its torn top edge overlaps the previous one. */}
+          {chapters.map((c) => {
+            const top = MAP_TOP + c.c * CHAPTER_H + MAP_BANNER / 2 - SCENE_OVERLAP;
+            return (
+              <div key={`scene-${c.c}`} className={`map-scene map-scene--${c.tone}`} aria-hidden
+                style={{ top, height: Math.min(CHAPTER_H + SCENE_OVERLAP, h - top), backgroundImage: `url(assets/ui/map_chapter_${c.tone}.webp)` }} />
+            );
+          })}
+          <svg className="trail" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>
+            <path d={full} className="trail__shadow" />
+            <path d={full} className="trail__base" />
+            <path d={done} className="trail__done" />
+            <path d={full} className="trail__stitch" />
+            <path d={done} className="trail__stitch trail__stitch--done" />
           </svg>
           {chapters.map((c) => (
-            <div key={c.n} className={`chapter-sign ${c.left ? 'chapter-sign--left' : 'chapter-sign--right'}`} style={{ top: c.y }}>
-              <span className="chapter-sign__flag"><span className="t-badge">Chapter {c.n}</span><span className="t-meta c-secondary num">{c.from}–{c.to}</span></span>
-              <span className="chapter-sign__stick" aria-hidden />
+            <div key={`ch-${c.c}`} className={`map-chapter map-chapter--${c.tone}`} style={{ top: bannerY(c.c) }}>
+              <div className="map-chapter__ribbon">
+                <span className="map-chapter__tail map-chapter__tail--l" aria-hidden />
+                <span className="map-chapter__tail map-chapter__tail--r" aria-hidden />
+                <span className="map-chapter__face">
+                  <span className="map-chapter__text">
+                    <span className="t-badge c-strong">Chapter {c.n}</span>
+                    <span className="map-chapter__title num">Levels {c.from}–{c.to}</span>
+                  </span>
+                  <span className={`map-chapter__count num ${c.cleared === c.total ? 'map-chapter__count--done' : ''}`}>
+                    {c.cleared === c.total && <Icon name="check" size={12} strokeWidth={3} />}{c.cleared}/{c.total}
+                  </span>
+                </span>
+              </div>
             </div>
           ))}
           {levels.map((l, i) => {
-            const state = player.completedLevels.includes(l) ? 'done' : l === current ? 'current' : l < current ? 'done' : 'locked';
+            const state = done_.has(l) || l < current ? 'done' : l === current ? 'current' : 'locked';
             const art = state === 'done' ? levelArt(l) : null;
             return (
-              <button key={l} type="button" data-level={l} className={`level-node level-node--${state} press`} style={{ left: `${pts[i][0]}%`, top: pts[i][1] }}
-                aria-label={state === 'locked' ? `Level ${l}, locked` : `Level ${l}`} onClick={() => play(l)}>
-                <span className="level-node__disc">
-                  {state === 'done' && art ? <img src={art} alt="" /> : state === 'current' ? <Icon name="crane" size={30} /> : state === 'locked' ? <Icon name="lock" size={18} /> : <span className="t-card">{l}</span>}
+              <button key={l} type="button" data-level={l} className={`map-node map-node--${state} press`} style={{ left: pts[i].x, top: pts[i].y }}
+                aria-label={state === 'locked' ? `Level ${l}, locked` : state === 'current' ? `Level ${l}, play now` : `Level ${l}, completed`}
+                aria-current={state === 'current' ? 'step' : undefined} onClick={() => play(l)}>
+                {state === 'current' && <span className="map-node__halo" aria-hidden />}
+                <span className="map-node__disc">
+                  {state === 'done' ? (art ? <img src={art} alt="" /> : <span className="map-node__num num">{l}</span>)
+                    : state === 'current' ? <Icon name="crane" size={34} />
+                      : <span className="map-node__num num">{l}</span>}
                 </span>
-                {state === 'done' && <span className="level-node__check"><Icon name="check" size={12} strokeWidth={3} /></span>}
-                <span className="level-node__num t-meta num">{l}</span>
+                {state !== 'locked' && <span className="map-node__tag num">{l}</span>}
+                {state === 'done' && <span className="map-node__badge map-node__badge--done" aria-hidden><Icon name="check" size={11} strokeWidth={3.5} /></span>}
+                {state === 'locked' && <span className="map-node__badge map-node__badge--lock" aria-hidden><Icon name="lock" size={11} strokeWidth={2.5} /></span>}
               </button>
             );
           })}
+          <div className="map__more" aria-hidden />
         </div>
-        <div style={{ height: 180 }} />
+        <div style={{ height: 150 }} />
       </ScrollScreen>
+      <div className="game-map__fade" aria-hidden />
       <div className="game-map__cta">
         <Button icon="play" onClick={() => play(current)}>{S.game_play_level(current)}</Button>
       </div>
@@ -407,36 +471,6 @@ function CollectSheetBody() {
           </div>
         </>
       )}
-    </>
-  );
-}
-
-/** Layered paper hills for the Mini Fold map (replaces the painted map_hills_tile / map_far_layer). */
-function PaperHills({ height, scrollY }: { height: number; scrollY: number }) {
-  const band = 480;
-  const n = Math.ceil(height / band) + 1;
-  const layer = (offset: number, side0: number, depth: number) =>
-    Array.from({ length: n }, (_, k) => {
-      const y0 = k * band + offset;
-      const left = (k + side0) % 2 === 0;
-      const reach = 34 + depth * 8 + ((k * 7) % 3) * 4;
-      return left
-        ? `M-2,${y0} C${reach * 0.9},${y0 + 30} ${reach},${y0 + 190} ${reach * 0.55},${y0 + 300} S-2,${y0 + 420} -2,${y0 + 470} Z`
-        : `M102,${y0} C${100 - reach * 0.9},${y0 + 30} ${100 - reach},${y0 + 190} ${100 - reach * 0.55},${y0 + 300} S102,${y0 + 420} 102,${y0 + 470} Z`;
-    }).join(' ');
-  const layers = [
-    { d: layer(-120, 1, 2), cls: 'hills--back', k: 0.14 },
-    { d: layer(40, 0, 1), cls: 'hills--mid', k: 0.07 },
-    { d: layer(200, 1, 0), cls: 'hills--front', k: 0 },
-  ];
-  return (
-    <>
-      {layers.map((L) => (
-        <svg key={L.cls} className={`hills ${L.cls}`} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden
-          style={{ transform: `translateY(${(scrollY * L.k).toFixed(1)}px)` }}>
-          <path d={L.d} />
-        </svg>
-      ))}
     </>
   );
 }
