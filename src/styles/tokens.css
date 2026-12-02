@@ -1,0 +1,142 @@
+/*
+ * Dreamy Paper — design tokens (single source of truth for the prototype).
+ * Mirrors DESIGN.md §2–§4 and §7. 1 CSS px in the device frame == 1 dp on Android.
+ * Native mapping: see docs/ANDROID_HANDOFF.md (DreamyColors / DreamyType / DreamyDims / DreamyMotion).
+ */
+:root {
+  /* ── Core palette (DESIGN.md §2) ── */
+  --c-background: #f9f6ff;
+  --c-primary: #9275e8;
+  --c-hero: #e7ddfb;
+  --c-cat-animals: #f6d9e7;
+  --c-cat-flowers: #d9e8fc;
+  --c-cat-airplanes: #ffe9bc;
+  --c-cat-toys: #d9f0e9;
+  --c-surface: #ffffff;
+  --c-text-primary: #34323d;
+  --c-text-secondary: #615d68;
+  --c-text-muted: #706b73;
+  --c-on-primary: #24212c;
+
+  /* ── Supporting tokens ── */
+  --c-primary-strong: #6847c7;
+  --c-primary-pressed: #8265d8;
+  --c-primary-container: #e7ddfb;
+  --c-outline: #e4dded;
+  --c-outline-strong: #82768f;
+  --c-disabled-container: #eae6f0;
+  --c-disabled-content: #827c8a;
+  --c-success: #276d55;
+  --c-success-container: #d9f0e9;
+  --c-error: #b32645;
+  --c-error-container: #fce4ea;
+  --c-warning: #79520b;
+  --c-warning-container: #ffe9bc;
+  --c-scrim: rgb(52 50 61 / 0.4);
+
+  /* Pastel aliases (category surfaces are backgrounds only — never body text) */
+  --c-pastel-pink: var(--c-cat-animals);
+  --c-pastel-blue: var(--c-cat-flowers);
+  --c-pastel-yellow: var(--c-cat-airplanes);
+  --c-pastel-mint: var(--c-cat-toys);
+  --c-pastel-lavender: var(--c-hero);
+
+  /* Skeleton (DESIGN.md §6 "skeletons in pale lavender") */
+  --c-skeleton: #efe9fb;
+  --c-skeleton-highlight: #f7f3fe;
+
+  /* Ad surfaces — neutral so they never look like app content (policy: clearly labelled) */
+  --c-ad-surface: var(--c-surface);
+  --c-ad-badge: var(--c-warning-container);
+  --c-ad-badge-text: var(--c-warning);
+
+  /* ── Typography (DESIGN.md §3) ── */
+  --font-display: 'Fredoka', 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --t-display-size: 28px;   --t-display-lh: 34px;   --t-display-w: 600;
+  --t-screen-size: 24px;    --t-screen-lh: 30px;    --t-screen-w: 600;
+  --t-section-size: 20px;   --t-section-lh: 26px;   --t-section-w: 500;
+  --t-feature-size: 24px;   --t-feature-lh: 30px;   --t-feature-w: 600;
+  --t-card-size: 16px;      --t-card-lh: 22px;      --t-card-w: 700;
+  --t-body-size: 16px;      --t-body-lh: 24px;      --t-body-w: 400;
+  --t-button-size: 16px;    --t-button-lh: 22px;    --t-button-w: 700;
+  --t-support-size: 14px;   --t-support-lh: 20px;   --t-support-w: 400;
+  --t-meta-size: 12px;      --t-meta-lh: 16px;      --t-meta-w: 600;
+  --t-nav-size: 12px;       --t-nav-lh: 16px;       --t-nav-w: 600;
+  /* Compact editorial badge (uppercase allowed, DESIGN.md §3) */
+  --t-badge-size: 11px;     --t-badge-lh: 14px;     --t-badge-w: 700;   --t-badge-track: 0.08em;
+
+  /* ── Spacing scale (DESIGN.md §4) ── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  --screen-pad: 20px;          /* compact (<360) → 16, see base.css */
+  --section-gap: 24px;
+  --grid-gap: 12px;
+  --card-pad: 16px;
+
+  /* ── Shapes ── */
+  --r-hero: 28px;
+  --r-card: 24px;
+  --r-sheet: 28px;
+  --r-input: 16px;
+  --r-inner: 16px;             /* art wells inside cards */
+  --r-pill: 999px;
+
+  /* ── Component dimensions ── */
+  --h-btn-primary: 56px;
+  --h-btn-secondary: 48px;
+  --h-btn-compact: 40px;       /* visual height; touch target still 48 via padding */
+  --touch-min: 48px;
+  --icon: 24px;
+  --icon-sm: 20px;
+  --icon-xs: 16px;
+  --icon-stroke: 2;
+  --h-app-bar: 64px;
+  --h-nav: 72px;
+  --h-hero: 184px;             /* 168–190 per spec */
+  --h-category-card: 152px;    /* 140–160 per spec */
+  --w-rail-card: 156px;
+  --h-chip: 40px;
+  --h-progress: 8px;
+  --h-native-small: 72px;      /* matches funnel_native_language_small ≈ 66dp + padding */
+  --h-banner: 50px;            /* AdMob adaptive banner on phones */
+
+  /* ── Elevation (dark plum 5–8%, 2–4dp) ── */
+  --shadow-1: 0 1px 2px rgb(52 40 92 / 0.05), 0 2px 6px rgb(52 40 92 / 0.05);
+  --shadow-2: 0 2px 4px rgb(52 40 92 / 0.06), 0 4px 12px rgb(52 40 92 / 0.07);
+  --shadow-3: 0 4px 8px rgb(52 40 92 / 0.07), 0 8px 24px rgb(52 40 92 / 0.08);
+
+  /* ── Motion (DESIGN.md §7; docs/ANIMATION_SPEC.md) ── */
+  --d-press: 120ms;
+  --d-state: 200ms;
+  --d-screen: 240ms;
+  --d-sheet: 300ms;
+  --d-success: 420ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);         /* M3 emphasized-ish, = FastOutSlowIn */
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);    /* ≈ spring(dampingRatio 0.72, stiffness 380) */
+  --press-scale: 0.97;
+
+  /* ── Safe areas (device frame overrides these with simulated insets) ── */
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-press: 0ms;
+    --d-state: 0ms;
+    --d-screen: 0ms;
+    --d-sheet: 0ms;
+    --d-success: 0ms;
+  }
+}

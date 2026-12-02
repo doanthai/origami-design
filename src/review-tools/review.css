@@ -1,0 +1,61 @@
+/* Review tooling — deliberately neutral (system UI font, greys) so it never reads as part of the design. */
+.stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 32px; padding: 20px; background: #e9e6ef; }
+.stage__device-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.stage__caption { font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6b6875; }
+.device-scale { position: relative; }
+.device {
+  position: absolute; top: 0; left: 0; transform-origin: 0 0;
+  padding: 10px; border-radius: 46px; background: #1f1d24;
+  box-shadow: 0 30px 60px rgb(40 30 70 / 0.25), inset 0 0 0 2px #3a3742;
+}
+.device__screen { border-radius: 36px; overflow: hidden; background: var(--c-background); position: relative; }
+.phone-root { position: fixed; inset: 0; }
+
+.rp {
+  width: 340px; max-height: calc(100vh - 40px); overflow-y: auto; flex: none;
+  background: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #222;
+}
+.rp-head { position: sticky; top: 0; z-index: 1; background: #fff; padding: 14px 16px 10px; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 10px; }
+.rp-title { font-weight: 700; font-size: 14px; }
+.rp-sub { color: #777; font-size: 12px; }
+.rp-body { padding: 4px 16px 16px; }
+.rp-body section { padding: 12px 0; border-bottom: 1px solid #f1f1f1; }
+.rp-body section:last-child { border-bottom: 0; }
+.rp h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #888; display: flex; justify-content: space-between; }
+.rp h3 small, .rp-label small { text-transform: none; letter-spacing: 0; color: #aaa; font-weight: 400; }
+.rp-label { margin: 10px 0 6px; font-weight: 600; font-size: 12px; color: #444; }
+.rp-seg { display: flex; flex-wrap: wrap; gap: 4px; background: #f3f3f5; padding: 3px; border-radius: 9px; }
+.rp-seg button { flex: 1 0 auto; padding: 6px 8px; border-radius: 7px; font-size: 12px; color: #555; }
+.rp-seg button.on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.rp-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-chip { padding: 6px 10px; border-radius: 8px; background: #f3f3f5; font-size: 12px; color: #333; display: inline-flex; gap: 6px; align-items: center; }
+.rp-chip.on { background: #222; color: #fff; }
+.rp-chip i { font-style: normal; font-size: 10px; color: #a07a12; background: #fff3d1; border-radius: 4px; padding: 1px 4px; }
+.rp-chip.on i { background: #444; color: #ffd76a; }
+.rp-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; }
+.rp-toggle small { display: block; color: #999; font-size: 11px; font-weight: 400; }
+.rp-toggle input { width: 18px; height: 18px; accent-color: #222; }
+.rp-note { margin: 8px 0 0; color: #888; font-size: 11px; }
+.rp-note code, .rp-note kbd { background: #f3f3f5; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+.rp-primary { width: 100%; padding: 9px; border-radius: 8px; background: #222; color: #fff; font-weight: 600; }
+.rp-link { margin-top: 6px; width: 100%; padding: 6px; color: #666; font-size: 12px; }
+
+.tk-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tk-color { display: flex; gap: 8px; align-items: center; font-size: 11px; }
+.tk-color b { display: block; font-weight: 600; }
+.tk-color code, .tk-row code { color: #888; font-size: 10.5px; }
+.tk-swatch { width: 28px; height: 28px; border-radius: 8px; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.tk-list { display: flex; flex-direction: column; gap: 4px; }
+.tk-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.tk-row b { font-weight: 600; }
+.tk-bar { height: 8px; border-radius: 4px; background: #9275e8; flex: none; }
+.tk-shadow { width: 40px; height: 24px; border-radius: 8px; background: #fff; flex: none; margin: 4px; }
+.tk-type { display: flex; flex-direction: column; gap: 8px; background: var(--c-background); border-radius: 10px; padding: 10px; --fs: 1; }
+.tk-type-row { display: flex; flex-direction: column; }
+.tk-type-row code { font-size: 10.5px; color: #888; }
+
+@media (max-width: 900px) {
+  .stage { flex-direction: column; }
+  .rp { width: min(560px, 100%); max-height: none; }
+}

@@ -1,0 +1,37 @@
+/*
+ * Keyframes. Every animation here is documented with its Compose equivalent in docs/ANIMATION_SPEC.md.
+ * Durations/easings come from tokens.css; prefers-reduced-motion zeroes the durations.
+ */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes screen-in { from { opacity: 0; transform: translateX(12%); } to { opacity: 1; transform: none; } }
+@keyframes tab-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes nav-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes progress-in { from { transform: scaleX(0); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes toast-in {
+  0% { opacity: 0; transform: translate(-50%, 12px); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+/* Paper unfold: a card "opens" from a folded crease (rotateX on a top hinge) — Compose: graphicsLayer rotationX + transformOrigin */
+@keyframes paper-unfold {
+  from { opacity: 0; transform: perspective(800px) rotateX(-14deg) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes coin-bump { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* Screen-level transitions (NavHost enter) */
+.anim-screen-push { animation: screen-in var(--d-screen) var(--ease-standard) both; }
+.anim-tab { animation: tab-in var(--d-state) var(--ease-standard) both; }
+/* Staggered section entrance on first Home load: index via --i */
+.anim-stagger > * { animation: paper-unfold 360ms var(--ease-decelerate) both; animation-delay: calc(var(--i, 0) * 45ms); transform-origin: 50% 0; }
+.anim-coin { animation: coin-bump var(--d-success) var(--ease-spring); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0ms !important; animation-delay: 0ms !important; transition-duration: 0ms !important; }
+}

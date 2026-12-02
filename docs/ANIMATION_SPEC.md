@@ -1,0 +1,37 @@
+# Animation spec
+
+Tokens: `--d-*` / `--ease-*` in `src/styles/tokens.css`; keyframes in `src/animations/motion.css`.
+All UI motion respects reduced motion (Android: `Settings.Global.ANIMATOR_DURATION_SCALE == 0` ⇒ snap).
+Folding tutorial timing is **not** changed by the reskin.
+
+| Token | Value | Compose |
+|---|---|---|
+| press | 120 ms | `tween(120, easing = FastOutSlowInEasing)` |
+| state | 200 ms | `tween(200)` |
+| screen | 240 ms | NavHost enter/exit |
+| sheet | 300 ms | `tween(300)` |
+| success | 420 ms | spring |
+| ease-standard | cubic-bezier(0.2, 0, 0, 1) | `CubicBezierEasing(0.2f, 0f, 0f, 1f)` |
+| ease-decelerate | cubic-bezier(0, 0, 0, 1) | `CubicBezierEasing(0f, 0f, 0f, 1f)` |
+| ease-spring | cubic-bezier(0.34, 1.36, 0.64, 1) | `spring(dampingRatio = 0.72f, stiffness = 380f)` |
+
+| Interaction | Property | From → to | Duration / easing | Notes |
+|---|---|---|---|---|
+| Press (buttons, cards, tiles, chips) | scale | 1 → 0.97 → 1 | 120 ms standard | `graphicsLayer { scaleX = scaleY = s }` driven by `collectIsPressedAsState()` |
+| Hero art on press | scale | 1 → 1.03 (rotation stays −4°) | 200 ms spring | |
+| Home first load (“paper unfold”) | opacity, rotationX, translationY | 0, −14°, 8 dp → 1, 0, 0 | 360 ms decelerate, stagger 45 ms/section | `transformOrigin = (0.5, 0)`, `cameraDistance = 8 * density` |
+| Tab switch | opacity | 0 → 1 | 200 ms | same as current `fadeIn(tween(220))` |
+| Push screen | opacity + translationX | 0, 12 % → 1, 0 | 240 ms standard | current app uses 360 ms; proposal shortens |
+| Nav item select | icon scale; well colour | 0.8 → 1.1 → 1; transparent → `primaryContainer` | 300 ms spring; 200 ms | |
+| Game disc select | rotation; colour | −6° → 0°; `primary` → `primaryStrong` | 200 ms spring | |
+| Favourite toggle | scale | 1 → 1.22 → 1 | 420 ms spring | + existing 10 ms haptic |
+| Coin count increase | scale (coin) | 1 → 1.18 → 1 | 420 ms spring | |
+| Progress fill | scaleX | 0 → value | 600 ms decelerate | first composition only |
+| Dialog enter | opacity, translationY, scale | 0, 12 dp, 0.96 → 1, 0, 1 | 300 ms spring | scrim fade 200 ms |
+| Bottom sheet enter | translationY | 100 % → 0 | 300 ms standard | |
+| Coach hole move | bounds | previous → next target | 300 ms standard | ring: scale 1→1.12 + fade, 1.6 s loop |
+| Toast | opacity, translationY | 0, 12 dp → 1, 0 … → 0 | 2.4 s total (10 % in / 15 % out) | |
+| Skeleton shimmer | translationX | −100 % → 100 % | 1.3 s ease-in-out loop | |
+| Top bar elevation | background, divider | transparent → `background` + 1 dp `outline` | 200 ms | when scroll > 8 dp |
+
+Completion confetti (`paper_confetti_*`) and folding-step motion belong to Phase 4 (Congrats / Viewer).

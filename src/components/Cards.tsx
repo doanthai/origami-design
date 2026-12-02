@@ -1,0 +1,144 @@
+import type { CSSProperties } from 'react';
+import { Icon } from './Icon';
+import { Blob, Button, DifficultyBadge, FavButton, LinkAction, LockBadge, ModelArt, ProgressBar } from './Primitives';
+import { priceOf, type Model } from '../data/content';
+import { S } from '../data/strings';
+
+/* ── HeroCard: 3 states (first fold · resume · fold again) — HomeScreen.HeroCard ── */
+export function HeroCard({
+  kind, model, step, onPrimary, onSecondary, onArt,
+}: {
+  kind: 'first' | 'resume' | 'again';
+  model: Model;
+  step: number;
+  onPrimary: () => void;
+  onSecondary: () => void;
+  onArt: () => void;
+}) {
+  const total = Math.max(1, model.stepCount);
+  const cur = Math.min(total, step + 1);
+  const eyebrow = kind === 'resume' ? S.a_continue_folding : kind === 'again' ? S.congrats_fold_again : S.a_start_first_fold;
+  const cta = kind === 'resume' ? S.a_resume : kind === 'again' ? S.congrats_fold_again : S.a_start_folding;
+  const secondary = kind === 'first' ? S.a_browse_all : S.a_details;
+  return (
+    <article className="hero press" onClick={onPrimary} data-coach="home_hero" aria-label={`${eyebrow}: ${model.name}`}>
+      <div className="hero__text">
+        <span className="hero__eyebrow t-meta">
+          <Icon name={kind === 'resume' ? 'play' : kind === 'again' ? 'refresh' : 'sparkles'} size={12} strokeWidth={2.4} />
+          {eyebrow}
+        </span>
+        <h2 className="hero__title t-feature clamp-2">{model.name}</h2>
+        <div className="hero__meta t-support">
+          <span>{kind === 'resume' ? S.a_step_of(cur, total) : S.a_n_steps(model.stepCount)}</span>
+          <DifficultyBadge model={model} />
+        </div>
+        {kind === 'resume' && (
+          <div className="hero__progress"><ProgressBar value={cur / total} label={S.a_step_of(cur, total)} /></div>
+        )}
+      </div>
+      <div className="hero__art">
+        <Blob className="hero__blob" />
+        <button type="button" className="hero__art-btn" onClick={(e) => { e.stopPropagation(); onArt(); }} aria-label={model.name}>
+          <ModelArt model={model} className="hero__img" />
+        </button>
+      </div>
+      <div className="hero__actions">
+        <span className="hero__cta"><Button icon="play" onClick={onPrimary}>{cta}</Button></span>
+        <span className="hero__link"><LinkAction onClick={onSecondary}>{secondary}</LinkAction></span>
+      </div>
+    </article>
+  );
+}
+
+/* ── Tile: pastel card with art + title + count (CatalogCard / CategoryCard) ── */
+export function Tile({
+  title, count, art, color, onClick, coach, blobVariant = 0, style,
+}: {
+  title: string;
+  count: number;
+  art: string | null;
+  color: string;
+  onClick: () => void;
+  coach?: string;
+  blobVariant?: number;
+  style?: CSSProperties;
+}) {
+  return (
+    <button type="button" className="tile press" style={{ background: color, ...style }} onClick={onClick} data-coach={coach}>
+      <span className="tile__art">
+        <Blob className="tile__blob" variant={blobVariant} />
+        <ModelArt src={art} alt="" />
+      </span>
+      <span className="tile__title t-card">{title}</span>
+      <span className="tile__count t-meta">{S.model_count(count)}</span>
+    </button>
+  );
+}
+
+/* ── ModelCard (rail / grid) — ModelRailCard ── */
+export function ModelCard({
+  model, fav, locked, clips, artColor, onClick, onFav,
+}: {
+  model: Model;
+  fav: boolean;
+  locked: boolean;
+  clips?: boolean;
+  artColor: string;
+  onClick: () => void;
+  onFav: () => void;
+}) {
+  return (
+    <article className="model-card press" onClick={onClick} role="button" tabIndex={0} aria-label={model.name}
+      onKeyDown={(e) => { if (e.key === 'Enter') onClick(); }}>
+      <div className="model-card__art" style={{ background: artColor }}>
+        <ModelArt model={model} />
+      </div>
+      {locked && <span className="model-card__lock"><LockBadge price={priceOf(model)} /></span>}
+      <span className="model-card__fav"><FavButton on={fav} onToggle={onFav} label={fav ? 'Remove from favourites' : 'Add to favourites'} /></span>
+      <div className="model-card__body">
+        <h3 className="model-card__name t-card clamp-1">{model.name}</h3>
+        <div className="model-card__meta t-meta">
+          <DifficultyBadge model={model} />
+          <span>{S.a_n_steps(model.stepCount)}</span>
+        </div>
+        {clips && (
+          <span className="model-card__clips t-meta"><Icon name="video" size={16} />{S.a_n_clips(model.clipCount)}</span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/* ── Mini Fold banner (MiniFoldBanner) ── */
+export function MiniFoldCard({ level, total, onPlay }: { level: number; total: number; onPlay: () => void }) {
+  return (
+    <article className="minifold press" onClick={onPlay} role="button" tabIndex={0} aria-label={`${S.a_mini_fold}, ${S.a_level_n(level)}`}>
+      <img className="minifold__art" src="assets/ui/banner_minifold.webp" alt="" />
+      <div className="minifold__body">
+        <span className="minifold__eyebrow t-badge">{S.a_mini_fold}</span>
+        <h3 className="t-section">{S.a_level_n(level)}</h3>
+        <ProgressBar value={level / total} label={`${level} / ${total}`} />
+        <span className="minifold__reward t-meta"><Icon name="coin" size={16} />{S.a_coins_every_level}</span>
+        <Button size="sm" variant="tonal-surface" icon="play" onClick={onPlay}>{S.a_play}</Button>
+      </div>
+    </article>
+  );
+}
+
+/* ── DailyBonusRow ── */
+export function DailyBonusRow({ canClaim, countdown, onClaim, onClaimed }: { canClaim: boolean; countdown: string; onClaim: () => void; onClaimed: () => void }) {
+  return (
+    <div className="row-card">
+      <span className="row-card__art"><img src="assets/ui/coin_stack.webp" alt="" /></span>
+      <div className="row-card__body">
+        <div className="row-card__title t-card">{S.a_daily_bonus}</div>
+        <div className="row-card__sub t-support">{S.rc_row_sub}</div>
+      </div>
+      {canClaim ? (
+        <Button size="sm" icon="gift" onClick={onClaim}>{S.a_claim}</Button>
+      ) : (
+        <Button size="sm" variant="tonal" icon="clock" onClick={onClaimed}>{countdown}</Button>
+      )}
+    </div>
+  );
+}

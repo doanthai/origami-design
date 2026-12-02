@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<!-- Origami Lab glyph hac giay (v2, ve tay luoi 24, assets/icon_src/glyph.py). Fill currentColor; khe giua than = nep gap. -->
+<g fill="currentColor" stroke="currentColor" stroke-width=".35" stroke-linejoin="round">
+  <polygon points="6.40,15.30 17.60,15.30 12.00,20.50"/>
+  <polygon points="6.30,15.20 9.60,17.70 3.40,7.10"/>
+  <polygon points="3.40,7.10 4.70,8.30 0.90,11.30"/>
+  <polygon points="14.40,17.70 17.70,15.20 22.60,10.10"/>
+  <polygon points="8.20,14.40 11.70,14.40 6.90,3.00"/>
+  <polygon points="12.30,14.40 16.70,14.40 18.60,2.80"/>
+</g>
+</svg>
