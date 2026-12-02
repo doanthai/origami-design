@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { AppTopBar, Group, Row, ScrollScreen, Segmented, Switch, TimeWheel, formatTime } from '../components/Screen';
 import { Button } from '../components/Primitives';
 import { HeroCard, ModelCard } from '../components/Cards';
-import { Dialog } from '../components/Overlays';
+import { AppPortal, Dialog } from '../components/Overlays';
 import { Icon } from '../components/Icon';
 import { isListAdSlotAfter, LIST_AD, modelById, papers, pastelFor, type PaperTheme } from '../data/content';
 import { useBackHandler, useStore, TEXT_SIZE_SCALE } from '../data/store';
@@ -182,7 +182,7 @@ export function LanguageScreen() {
         {LANGS.map((l) => <LangRow key={l.tag} name={l.name} sub={l.en} flag={l.flag} on={sel === l.tag} onClick={() => setSel(l.tag)} />)}
       </div>
       <div style={{ height: 32 }} />
-      {busy && <div className="busy"><span className="spinner" /><span className="t-card">{S.translating}</span></div>}
+      {busy && <AppPortal><div className="busy"><span className="spinner" /><span className="t-card">{S.translating}</span></div></AppPortal>}
     </div>
   );
 }

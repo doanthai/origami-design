@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/Primitives';
 import { NativeSmallAd } from '../components/Ads';
+import { AppPortal } from '../components/Overlays';
 import { Icon } from '../components/Icon';
 import { Blob } from '../components/Primitives';
 import { useStore } from '../data/store';
@@ -138,7 +139,7 @@ export function LanguageSelectScreen() {
         ))}
       </div>
       {st.adsOn && <div className="funnel__ad funnel__ad--floating"><NativeSmallAd placement="native_language1" /></div>}
-      {busy && <div className="busy"><span className="spinner" /><span className="t-card">{S.translating}</span></div>}
+      {busy && <AppPortal><div className="busy"><span className="spinner" /><span className="t-card">{S.translating}</span></div></AppPortal>}
     </div>
   );
 }

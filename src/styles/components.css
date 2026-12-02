@@ -787,3 +787,19 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; d
 
 .coin-pill__store { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; min-width: 52px; }
 .coin-pill__store::after { content: ''; position: absolute; inset: -2px -4px; } /* ≥ 48×48 touch */
+
+/* Sheets: anchored to the bottom even when content is taller than max-height (flex shrink happens before the clamp,
+   so justify-content:flex-end alone left tall sheets pinned to the top). Overlays end above the system nav bar. */
+.sheet { margin-top: auto; flex-shrink: 0; }
+.sheet-wrap, .dialog-wrap { bottom: var(--sysnav-h, 0px); top: var(--statusbar-h, 0px); }
+.sheet { max-height: 92%; }
+
+/* Card meta row = the app's ModelMetaRow: one line only. Items that don't fit are dropped (clip icon first, then the
+   step count) instead of wrapping onto a new line or being truncated — keeps every card in a grid/rail the same shape. */
+.model-card__meta { flex-wrap: wrap; height: 24px; min-height: 0; overflow: hidden; row-gap: 24px; }
+.model-card__meta > * { flex: none; }
+
+/* Horizontal lists: draggable with a mouse in the desktop preview (touch already swipes natively). */
+.rail, .chip-row, .tabs, .step-rail, .catalog-switch { cursor: grab; }
+.is-dragging, .is-dragging * { cursor: grabbing !important; user-select: none; }
+.is-dragging { scroll-snap-type: none !important; scroll-behavior: auto !important; }

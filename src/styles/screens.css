@@ -450,3 +450,6 @@
 .splash__halo { background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55) 60%, rgb(255 255 255 / 0)); opacity: 1; width: 340px; height: 340px; }
 .splash__shadow { position: absolute; width: 200px; height: 26px; margin-top: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgb(52 40 92 / 0.16), transparent); animation: fade-in 600ms var(--ease-standard) 300ms both; }
 .splash__center, .splash__loader { position: relative; z-index: var(--z-raised); }
+/* the ad cell keeps its CTA on the meta line (advertiser name truncates instead) */
+.native-card .model-card__meta { flex-wrap: nowrap; height: auto; min-height: 28px; overflow: visible; }
+.native-card .model-card__meta > .clamp-1 { flex: 1 1 auto; min-width: 0; }

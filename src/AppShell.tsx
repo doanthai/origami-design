@@ -60,6 +60,52 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const isTab = TABS.includes(route.name);
 
+  // Mouse drag-to-scroll for horizontal lists (rails, chip rows, tabs, step rail). Touch already swipes natively;
+  // this makes the desktop preview behave the same. A drag of > 6px suppresses the click that would follow.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const SEL = '.rail, .chip-row, .tabs, .step-rail';
+    let drag: { box: HTMLElement; x: number; left: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const box = (e.target as HTMLElement).closest<HTMLElement>(SEL);
+      if (!box || box.scrollWidth <= box.clientWidth) return;
+      drag = { box, x: e.clientX, left: box.scrollLeft, moved: false };
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const scale = el.getBoundingClientRect().width / el.offsetWidth || 1;
+      const dx = (e.clientX - drag.x) / scale;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; drag.box.classList.add('is-dragging'); }
+      if (drag.moved) { drag.box.scrollLeft = drag.left - dx; e.preventDefault(); }
+    };
+    const up = () => {
+      if (drag?.moved) { suppressClick = true; drag.box.classList.remove('is-dragging'); setTimeout(() => { suppressClick = false; }, 0); }
+      drag = null;
+    };
+    const click = (e: MouseEvent) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } };
+    const wheel = (e: WheelEvent) => {
+      // vertical mouse wheel over a horizontal list scrolls it sideways (trackpads already send deltaX)
+      const box = (e.target as HTMLElement).closest<HTMLElement>(SEL);
+      if (!box || Math.abs(e.deltaX) > Math.abs(e.deltaY) || box.scrollWidth <= box.clientWidth || !e.shiftKey) return;
+      box.scrollLeft += e.deltaY; e.preventDefault();
+    };
+    el.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    el.addEventListener('click', click, true);
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      el.removeEventListener('click', click, true);
+      el.removeEventListener('wheel', wheel);
+    };
+  }, []);
+
   // Hardware back (Esc / Backspace when not typing)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -99,7 +145,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
       style={{
         ['--fs' as string]: st.fontScale,
         ['--grain' as string]: 'url(assets/ui/bg_washi_fiber.webp)',
-        ...(simulatedInsets ? { ['--inset-top' as string]: '28px', ['--inset-bottom' as string]: '0px' } : {}),
+        ...(simulatedInsets ? { ['--inset-top' as string]: '28px', ['--inset-bottom' as string]: '0px', ['--sysnav-h' as string]: '40px', ['--statusbar-h' as string]: '28px' } : {}),
       }}
     >
       {simulatedInsets && <StatusBar />}

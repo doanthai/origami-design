@@ -7,9 +7,13 @@ import { Button } from './Primitives';
 import { S } from '../data/strings';
 import { useStore as useStoreLazy } from '../data/store';
 
+/**
+ * Dialogs and sheets always render at the app root (portal), never inside a screen: a screen is a scroll container,
+ * so an overlay inside it would be positioned against the scrolled content and stop short of the system bars.
+ */
 export function Dialog({ children, onDismiss, label, closeButton = true }: { children: ReactNode; onDismiss: () => void; label: string; closeButton?: boolean }) {
   return (
-    <>
+    <AppPortal>
       <div className="scrim" onClick={onDismiss} />
       <div className="dialog-wrap" onClick={onDismiss}>
         <section className="dialog" role="dialog" aria-modal aria-label={label} onClick={(e) => e.stopPropagation()}>
@@ -21,13 +25,13 @@ export function Dialog({ children, onDismiss, label, closeButton = true }: { chi
           {children}
         </section>
       </div>
-    </>
+    </AppPortal>
   );
 }
 
 export function BottomSheet({ children, onDismiss, label }: { children: ReactNode; onDismiss: () => void; label: string }) {
   return (
-    <>
+    <AppPortal>
       <div className="scrim" onClick={onDismiss} />
       <div className="sheet-wrap" onClick={onDismiss}>
         <section className="sheet" role="dialog" aria-modal aria-label={label} onClick={(e) => e.stopPropagation()}>
@@ -35,7 +39,7 @@ export function BottomSheet({ children, onDismiss, label }: { children: ReactNod
           {children}
         </section>
       </div>
-    </>
+    </AppPortal>
   );
 }
 
