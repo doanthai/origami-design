@@ -134,23 +134,7 @@
 .app[data-compact] .game-header__actions .btn { flex: 1; }
 .game-header__row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .game-header .btn--sm { padding: 0 12px; }
-.map { position: relative; margin: var(--sp-4) 0 0; overflow: hidden; }
-.map__path { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map__trail { fill: none; stroke: var(--c-outline-strong); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; stroke-linejoin: round; }
-.map__trail--done { stroke: var(--c-game-progress); stroke-dasharray: none; stroke-width: 5; opacity: 0.55; }
-.level-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.level-node__disc { width: 50px; height: 50px; margin: 10px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; background: var(--c-surface); box-shadow: var(--shadow-2); color: var(--c-text-secondary); transform: rotate(45deg); }
-.level-node__disc > * { transform: rotate(-45deg); }
-.level-node__disc img { width: 92%; height: 92%; object-fit: contain; }
-.level-node__num { padding: 1px 8px; border-radius: var(--r-pill); background: var(--c-surface); color: var(--c-text-secondary); box-shadow: var(--shadow-1); }
-.level-node__check { position: absolute; top: 0; right: -8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--c-success); color: #fff; box-shadow: 0 0 0 2px var(--c-surface); }
 /* Current level: lavender paper square turned 45° (echoes the fold board) with a tactile inner edge and 3 pulses. */
-.level-node--current .level-node__disc { width: 64px; height: 64px; margin: 13px; border-radius: 18px; background: var(--c-primary); color: var(--c-on-primary); box-shadow: inset -3px -3px 0 var(--c-primary-lavender-edge), 0 0 0 5px var(--c-surface), var(--shadow-3); }
-.level-node--current::before { content: ''; position: absolute; top: 13px; width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 0 0 3px var(--c-primary); opacity: 0; animation: ring-diamond 1800ms ease-out 3; transform: rotate(45deg); }
-.level-node--current .level-node__num { background: var(--c-primary-strong); color: #fff; }
-.level-node--locked .level-node__disc { width: 40px; height: 40px; margin: 8px; border-radius: 11px; background: var(--c-disabled-container); box-shadow: none; color: var(--c-disabled-content); }
-.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + var(--nav-gap) + 16px); display: flex; justify-content: center; z-index: var(--z-sticky); pointer-events: none; }
-.game-map__cta .btn { pointer-events: auto; box-shadow: var(--shadow-3); }
 
 /* ── Mini Fold: level play + fold board ── */
 .level { display: flex; flex-direction: column; overflow: hidden; }
@@ -373,26 +357,6 @@
 .native-card .native-card__media { place-items: center; aspect-ratio: auto; }
 .native-card__cta { margin-left: auto; height: 28px; padding: 0 10px; font-weight: 700; }
 
-/* ══════════════ Review B9 — Mini Fold map: paper hills, paper-strip trail, chapters ══════════════ */
-.hills { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
-.hills path { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.hills--back path { fill: var(--c-pastel-lavender); opacity: 0.55; }
-.hills--mid path { fill: var(--c-pastel-blue); opacity: 0.6; }
-.hills--front path { fill: var(--c-pastel-mint); opacity: 0.75; }
-.map__strip-edge { fill: none; stroke: var(--c-outline); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
-.map__strip { fill: none; stroke: var(--c-surface); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-.map__strip--done { stroke: #bfe5d8; }
-.map__crease { fill: none; stroke: rgb(52 50 61 / 0.22); stroke-width: 1.5; stroke-dasharray: 4 6; stroke-linecap: round; }
-.chapter-sign { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translateY(-50%); z-index: var(--z-raised); pointer-events: none; }
-.chapter-sign--left { left: 8%; }
-.chapter-sign--right { right: 8%; }
-.chapter-sign__flag {
-  display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 12px;
-  background: var(--c-surface); box-shadow: var(--shadow-1), inset 0 -3px 0 var(--c-primary-container);
-  transform: rotate(-3deg); color: var(--c-primary-strong);
-}
-.chapter-sign--right .chapter-sign__flag { transform: rotate(3deg); }
-.chapter-sign__stick { width: 4px; height: 22px; border-radius: 2px; background: var(--c-outline-strong); opacity: 0.5; }
 .native-card .model-card__art::before { display: none; }
 
 /* ══════════════ Review B12 — purposeful motion ══════════════ */
@@ -453,3 +417,101 @@
 /* the ad cell keeps its CTA on the meta line (advertiser name truncates instead) */
 .native-card .model-card__meta { flex-wrap: nowrap; height: auto; min-height: 28px; overflow: visible; }
 .native-card .model-card__meta > .clamp-1 { flex: 1 1 auto; min-width: 0; }
+
+/* ══════════════ Mini Fold map — “Paper Trail” (redesign 2026-12-02) ══════════════
+   Chapter = one generated paper-cut scene (meadow / forest / lake / blossom / dunes). Trail = paper ribbon with a white running stitch;
+   the cleared part turns mint. Nodes = round paper discs with a tactile bottom edge (B2), number inside or on a tag. */
+.map { position: relative; margin: var(--sp-2) 0 0; overflow: hidden; }
+
+/* Chapter scene: generated paper-cut art (map_chapter_<tone>.webp, 393×1190 dp @3x). Base colour fills while it loads. */
+.map-scene { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--sheet) no-repeat top center / 100% 100%; }
+.map-scene--lavender, .map-chapter--lavender { --sheet: #efe8fd; --sheet-ear: #e2d6fa; --tone: #b9a5f0; }
+.map-scene--mint, .map-chapter--mint         { --sheet: #e6f5ef; --sheet-ear: #cfeadf; --tone: #8fcfb6; }
+.map-scene--blue, .map-chapter--blue         { --sheet: #e6effd; --sheet-ear: #cfdffa; --tone: #93b6ec; }
+.map-scene--pink, .map-chapter--pink         { --sheet: #fbe9f1; --sheet-ear: #f4d2e1; --tone: #e7a3c2; }
+.map-scene--yellow, .map-chapter--yellow     { --sheet: #fff3d6; --sheet-ear: #ffe5a8; --tone: #e9c46e; }
+
+/* Trail — Compose: drawPath(Stroke(width, cap = Round, join = Round, pathEffect = dashPathEffect for the stitch)) */
+.trail { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.trail path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trail__shadow { stroke: rgb(52 40 92 / 0.07); stroke-width: 22px; transform: translateY(3px); }
+.trail__base { stroke: #fff; stroke-width: 18px; }
+.trail__done { stroke: var(--c-trail-done); stroke-width: 18px; }
+.trail__stitch { stroke: var(--c-trail-stitch); stroke-width: 2px; stroke-dasharray: 7 7; }
+.trail__stitch--done { stroke: #fff; }
+
+/* Chapter ribbon */
+.map-chapter { position: absolute; left: 0; right: 0; display: flex; justify-content: center; transform: translateY(-50%); z-index: var(--z-raised); pointer-events: none; }
+.map-chapter__ribbon { position: relative; display: flex; padding: 0 26px; }
+.map-chapter__face {
+  position: relative; display: flex; align-items: center; gap: var(--sp-4); min-width: 216px; padding: 8px 10px 8px 18px;
+  border-radius: 16px; background: var(--c-surface);
+  box-shadow: inset 0 -3px 0 var(--sheet-ear), var(--shadow-2);
+}
+.map-chapter__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.map-chapter__title { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 22px; color: var(--c-text-primary); }
+.map-chapter__count {
+  display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 10px; border-radius: var(--r-pill);
+  background: var(--sheet); color: var(--c-text-secondary); font-weight: 700; font-size: 13px;
+}
+.map-chapter__count--done { background: var(--c-success-container); color: var(--c-success); }
+/* notched ribbon tails tucked behind the face */
+.map-chapter__tail { position: absolute; top: 12px; bottom: -6px; width: 44px; background: var(--tone); }
+.map-chapter__tail--l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%); border-radius: 4px 0 0 4px; }
+.map-chapter__tail--r { right: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%); border-radius: 0 4px 4px 0; }
+
+/* Nodes */
+.map-node { position: absolute; transform: translate(-50%, -50%); width: 72px; height: 72px; display: grid; place-items: center; z-index: var(--z-raised); -webkit-tap-highlight-color: transparent; }
+.map-node__disc {
+  position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: var(--c-surface); color: var(--c-text-secondary);
+  box-shadow: 0 4px 0 var(--node-edge, #ddd4ec), 0 6px 14px rgb(52 40 92 / 0.10);
+  transition: transform var(--d-press) var(--ease-standard), box-shadow var(--d-press) var(--ease-standard);
+}
+.map-node:active .map-node__disc { transform: translateY(3px); box-shadow: 0 1px 0 var(--node-edge, #ddd4ec), 0 2px 6px rgb(52 40 92 / 0.10); }
+.map-node__disc img { width: 80%; height: 80%; object-fit: contain; }
+.map-node__num { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1; }
+.map-node__tag {
+  position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); min-width: 28px; height: 20px; padding: 0 7px;
+  display: grid; place-items: center; border-radius: var(--r-pill); font-weight: 800; font-size: 12px; line-height: 1;
+  background: var(--c-surface); color: var(--c-text-secondary); box-shadow: var(--shadow-1);
+}
+.map-node__badge {
+  position: absolute; top: 4px; right: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 0 0 2.5px var(--c-surface);
+}
+
+/* done — white disc with a mint ring, the revealed picture inside */
+.map-node--done { --node-edge: #bfe3d5; }
+.map-node--done .map-node__disc { box-shadow: inset 0 0 0 3px var(--c-trail-done), 0 4px 0 var(--node-edge), 0 6px 14px rgb(52 40 92 / 0.10); }
+.map-node--done .map-node__tag { background: var(--c-success-container); color: var(--c-success); }
+.map-node__badge--done { background: var(--c-success); color: #fff; }
+
+/* locked — paper disc with a dashed fold line, number stays readable (≥4.5:1) */
+.map-node--locked .map-node__disc { width: 52px; height: 52px; background: #fdfcff; color: var(--c-text-secondary); box-shadow: 0 3px 0 #e6e0ef, 0 4px 10px rgb(52 40 92 / 0.06); }
+.map-node--locked .map-node__disc::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px dashed #d3cade; }
+.map-node--locked .map-node__badge { top: 8px; right: 6px; width: 20px; height: 20px; }
+.map-node__badge--lock { background: var(--c-disabled-container); color: var(--c-disabled-content); }
+
+/* current — big lavender disc, halo, bouncing pin */
+.map-node--current { width: 96px; height: 96px; z-index: calc(var(--z-raised) + 1); --node-edge: var(--c-primary-lavender-edge); }
+.map-node--current .map-node__disc {
+  width: 80px; height: 80px; background: var(--c-primary); color: var(--c-on-primary);
+  box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.9), 0 5px 0 var(--node-edge), 0 10px 24px rgb(104 71 199 / 0.32);
+}
+.map-node--current:active .map-node__disc { box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.9), 0 2px 0 var(--node-edge), 0 4px 10px rgb(104 71 199 / 0.3); }
+.map-node--current .map-node__tag { bottom: 0; height: 22px; font-size: 13px; background: var(--c-primary-strong); color: #fff; box-shadow: 0 0 0 2.5px var(--c-surface); }
+.map-node__halo { position: absolute; width: 80px; height: 80px; border-radius: 50%; background: var(--c-primary); opacity: 0; animation: node-halo 2200ms var(--ease-decelerate) infinite; }
+.map-node__halo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: node-halo 2200ms var(--ease-decelerate) 700ms infinite; }
+@keyframes node-halo { 0% { opacity: 0.35; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+@media (prefers-reduced-motion: reduce) { .map-node__halo, .map-node__halo::after { animation: none; } }
+
+/* the trail keeps going: fade the last levels into the desk */
+.map__more { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(rgb(249 246 255 / 0), var(--c-background)); pointer-events: none; z-index: calc(var(--z-raised) + 2); }
+
+/* Play CTA docked above the nav on a fade, so it never sits on top of a node */
+.game-map__fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h-nav) + var(--nav-gap) + 120px); background: linear-gradient(rgb(249 246 255 / 0), rgb(249 246 255 / 0.92) 45%, var(--c-background)); pointer-events: none; z-index: var(--z-sticky); }
+.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + var(--nav-gap) + 16px); display: flex; justify-content: center; z-index: var(--z-sticky); pointer-events: none; }
+.game-map__cta .btn { pointer-events: auto; min-width: 220px; box-shadow: 0 var(--edge) 0 var(--c-primary-edge), var(--shadow-3); }
+/* On the map the toast sits above the Play CTA instead of on top of it (Compose: SnackbarHost padding = CTA height + 16). */
+.app:has(.game-map__cta) .toast { bottom: calc(var(--h-nav) + var(--nav-gap) + 16px + var(--h-btn-primary) + 14px); }
