@@ -10,8 +10,8 @@ order a new user meets them, and each image is a recognisable piece of real UI (
 | # | Feature | Headline (highlight) | Body | Image | Tone |
 |---|---|---|---|---|---|
 | 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — fan of model cards (Cute Cat centre, Crown, Kirigami snowflake, Tulip, 3D Goose), favourite heart | blue `#D9E8FC` |
-| 2 | Step-by-step Viewer | **One clear step** at a time | Big photo steps, a progress bar and a video when you need it. | `ob_2_steps` — white step panel (segmented progress, numeral 6, Before/After photo step, Prev/Next), play disc, two steps behind | lavender `#E7DDFB` |
-| 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — diamond paper (theme `paper_9`), one corner folded in, picture revealed in the dashed square, coin stack + “+10” chip | mint `#D9F0E9` |
+| 2 | Step-by-step Viewer | **One clear step** at a time | Big photo steps, a progress bar and a video when you need it. | `ob_2_steps` — folding journey: numbered step tiles 1→2→3 (square → triangle → kite in blue paper) along a dashed path to the finished **Whale** card, green check, progress pill (3/8) with play | lavender `#E7DDFB` |
+| 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — a level: 2 of 3 stars, pink diamond paper (`paper_9`) with the top corner folded in, **Mushroom** revealed in the dashed square, curved swipe arrow on the next corner, coin stack + “+10” chip | mint `#D9F0E9` |
 | 4 | Creations | Keep **what you make** | Snap your finished model and save it to Creations. | `ob_4_creations` — three polaroids (user photos `cat_user`, `crystal_user`, a model cutout), washi tape, camera + heart discs | pink `#F6D9E7` |
 
 Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed copy needs translation ×13
@@ -57,15 +57,16 @@ Shared style block — append to every prompt:
    well (pink, butter yellow, sky blue, mint, lavender) holding a different paper model: a pink-and-white origami cat pair
    in the centre card (largest, front), a black paper crown, a blue kirigami snowflake, a red origami tulip, a rainbow 3D
    origami swan. A small white circle with a red heart overlaps the centre card's corner.”
-2. **Steps** — “One tall white paper panel on a pale lavender (#E7DDFB) background showing an origami instruction step:
-   a row of eight short rounded progress segments (six filled violet #6847C7), a big friendly numeral area left blank, a
-   before/after photo of a cream paper strip with an orange folded tip, and two rounded buttons at the bottom (outlined
-   circle, violet pill). A violet round play button with a white ring sits on the panel's top-right corner; two smaller
-   tilted step cards peek out behind.”
-3. **Mini Fold** — “A large square sheet of pink origami paper turned as a diamond on a pale mint (#D9F0E9) background;
-   the centre square is outlined with a grey dashed line and shows a paper cat model, the top corner of the diamond is
-   folded down into the square (lighter paper back, crisp white crease). Beside it, a stack of three faceted gold
-   origami-style coins and a small white pill chip with a gold coin icon.”
+2. **Steps** — “On a pale lavender (#E7DDFB) background, a folding journey: three small white rounded tiles climb a
+   dotted violet path from bottom-left, each with a violet number badge (1, 2, 3) and a piece of bright cyan origami paper
+   at that stage — a square, a folded triangle, a kite. The path ends at a large white card (top-right, slightly tilted,
+   butter-yellow well) holding a finished blue origami whale with a pink cheek, a round green check badge on its corner.
+   Below the card, a white pill with eight short progress segments (three filled violet #6847C7) and a violet play button.”
+3. **Mini Fold** — “A game level on a pale mint (#D9F0E9) background: three stars at the top (two gold, one empty);
+   below, a square sheet of pink origami paper turned as a diamond, the centre square outlined with a grey dashed line and
+   showing a purple-and-white paper mushroom, the top corner already folded down into the square (lighter paper back,
+   crisp white crease), a bold curved violet arrow showing the left corner about to fold in. Bottom-right, a stack of
+   three faceted gold origami-style coins and a small white pill chip with a gold coin icon.”
 4. **Creations** — “Three instant-photo polaroids fanned on a pale pink (#F6D9E7) background, the front one taped at the
    top with a strip of lavender washi tape, showing a photo of an orange origami cat face on handmade paper; the back two
    show a blue kirigami crystal on dark paper and a lavender origami model. A white round button with a violet camera
