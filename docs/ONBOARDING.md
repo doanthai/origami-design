@@ -9,9 +9,9 @@ order a new user meets them, and each image is a recognisable piece of real UI (
 
 | # | Feature | Headline (highlight) | Body | Image | Tone |
 |---|---|---|---|---|---|
-| 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — the **hero** (Cute Cat pair) big on a white paper pedestal; Dragon, red kirigami, Tulip, 3D Swan out of focus behind | blue `#D9E8FC` |
+| 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — one model per catalogue on its own paper pedestal: **3D Swan** (centre, tallest), **Whale** (origami), **purple kirigami** rosette; Rose Box, Magic Spin, Eagle out of focus behind | blue `#D9E8FC` |
 | 2 | Step-by-step Viewer | **One clear step** at a time | Big photo steps, a progress bar and a video when you need it. | `ob_2_steps` — the **pink sheet** mid-fold: corner folded over a glowing crease, fold arrow; one step card (same paper, before → after, badge 1); goal badge with the hero | lavender `#E7DDFB` |
-| 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — the **win moment**: pink diamond, flap just folded, Mushroom revealed, 3 gold stars, coins bursting out over a soft sunburst, “+10” chip | mint `#D9F0E9` |
+| 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — the **win moment**: pink diamond, flap just folded, **Koi** revealed; two pictures collected earlier (**Bunny**, **Star**) with green checks; 3 gold stars, coins, “+10” chip | mint `#D9F0E9` |
 | 4 | Creations | Keep **what you make** | Snap your finished model and save it to Creations. | `ob_4_creations` — the **finished hero** standing in front of its own taped polaroid; a real user photo (`cat_user`) behind; heart | pink `#F6D9E7` |
 
 Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed copy needs translation ×13
@@ -44,7 +44,7 @@ Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed 
 `public/assets/onboarding/ob_{1_library,2_steps,3_minifold,4_creations}.webp` — 786 × 1704 (393 × 852 dp @2x),
 35–50 KB each. Ship as `res/drawable-nodpi/ob_feature_1..4.webp` (replacing `ob_hero_1..3`).
 
-They are **composed from the app's own assets** around one story — a pink sheet (`paper_9`) that becomes the hero model (Cute Cat pair) on pages 1 → 2 → 4, with Mini Fold in between (model cutouts, paper themes, coin art, user photos) in
+They are **composed from the app's own assets** around one story — a pink sheet (`paper_9`) that becomes the Cute Cat pair on pages 2 → 4; pages 1 and 3 show other models so that no model repeats outside that story (1: Swan, Whale, kirigami, Rose Box, Magic Spin, Eagle · 3: Koi, Bunny, Star) (model cutouts, paper themes, coin art, user photos) in
 `scripts/onboarding-art/scenes.html` and rendered with `npm run render:onboarding` (headless Chrome) — no image-generation
 model was available. Rules baked in: art in the top ~60 %, bottom fades to `#F9F6FF`, **no text in the image** (nothing
 to translate), washi grain at 18 %, white dashed crease lines, small paper bits (diamond/triangle) for rhythm.
@@ -57,15 +57,17 @@ Shared style block — append to every prompt:
 > lower 40 % a plain gradient into #F9F6FF for overlaid text. No words, no letters, no logos, no UI text. Light, airy,
 > friendly, not childish.
 
-1. **Library** — “A pair of origami cats (white, black, pink) standing on a low round white paper pedestal, centre
-   stage, sharp and well lit, on a pale blue (#D9E8FC) background; behind them, softly out of focus, a green origami
-   dragon, a red paper-cut rosette, a red origami tulip and a rainbow 3D origami swan.”
+1. **Library** — “Three low round white paper pedestals of different heights on a pale blue (#D9E8FC) background: a
+   rainbow 3D origami swan on the tallest one in the centre, a cute blue origami whale on the left, a purple paper-cut
+   kirigami rosette on the right; behind, softly out of focus, a pink-green origami box, a colourful modular origami
+   ring and a red origami eagle.”
 2. **Steps** — “Close-up of a square sheet of pink origami paper on a pale lavender (#E7DDFB) background, one corner
    being folded over along a softly glowing crease, a hand's fingertips holding the flap; a small white card above shows
    the same pink sheet before and after the fold.”
 3. **Mini Fold** — “Celebration moment of a paper puzzle game on a pale mint (#D9F0E9) background: a pink origami sheet
-   turned as a diamond whose top flap has just folded down, revealing a purple paper mushroom in the centre; three gold
-   stars arc above, gold coins burst outward over a soft white sunburst.”
+   turned as a diamond whose top flap has just folded down, revealing two red-and-white origami koi in the centre; two
+   small white cards behind it show pictures already won (white origami bunnies, a purple origami star) with green check
+   badges; three gold stars arc above and gold coins burst outward over a soft white sunburst.”
 4. **Creations** — “The finished pink-white-black origami cats standing on a table in front of an instant photo of
    themselves taped to a pale pink (#F6D9E7) wall; a second photo of an orange origami cat face behind; warm, soft light.”
 
