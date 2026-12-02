@@ -204,7 +204,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
 function StatusBar() {
   return (
     <div style={{ height: 28, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px 0 22px', color: 'var(--c-text-primary)', zIndex: 'var(--z-system-bars)' as unknown as number }}
-      className="t-meta tabular" aria-hidden>
+      className="t-meta tabular sys-statusbar" aria-hidden>
       <span>9:41</span>
       <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 0.5 3.5a10.6 10.6 0 0 1 15 0z" fill="currentColor" /></svg>

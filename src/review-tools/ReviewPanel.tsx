@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { freshPlayer, returningPlayer, useStore, type RouteName } from '../data/store';
 import { TokenInspector } from './TokenInspector';
-import { NO_ADS } from '../variant';
+import { NO_ADS, THEME } from '../variant';
 
 type ScreenLink = { label: string; route: RouteName; params?: Record<string, string> };
 const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
@@ -64,7 +64,7 @@ export function ReviewPanel() {
       <header className="rp-head">
         <div>
           <div className="rp-title">Origami Lab · Dreamy Paper</div>
-          <div className="rp-sub">{NO_ADS ? <><b>No-ads build</b> · full onboarding on first visit · </> : null}Design prototype — review tools (not part of the app)</div>
+          <div className="rp-sub">{NO_ADS ? <><b>No-ads build</b> · full onboarding on first visit · </> : null}{THEME === 'vibrant' ? <><b>Vibrant Dreamy Paper</b> · </> : null}Design prototype — review tools (not part of the app)</div>
         </div>
         <Seg value={tab} onChange={setTab} options={[{ v: 'state', l: 'Review' }, { v: 'tokens', l: 'Tokens' }]} />
       </header>

@@ -24,6 +24,10 @@ import {
 import { resolveHero, useStore } from '../data/store';
 import { S } from '../data/strings';
 import { useOpenDiscover, useOpenViewer } from './flows';
+import { THEME } from '../variant';
+
+/** Vibrant Dreamy Paper: visible “Explore” header + yellow 3D card (four distinct content colours). */
+const VIBRANT = THEME === 'vibrant';
 
 const idNum = (id: string) => Number(id.split('_').pop()) || 0;
 
@@ -184,10 +188,11 @@ export function HomeScreen() {
 
           {/* Modes (reference Home): four paper cards — three catalogs + Easy folds (the Beginner picks filter) */}
           <section className="screen__pad home__section" style={{ ['--i' as string]: 2 }} aria-label={S.home_explore}>
+            {VIBRANT && <SectionHeader title={S.home_explore} id="h-explore" />}
             <div className="mode-grid">
               <ModeCard title={S.congrats_tile_origami} sub={S.model_count(counts.origami)} art={catalogArt('origami')} tone="var(--c-pastel-blue)"
                 coach="home_tile_origami" onClick={() => openDiscover('origami')} />
-              <ModeCard title={CATALOGS[2].label} sub={S.model_count(counts['origami-3d'])} art={catalogArt('origami-3d')} tone="var(--c-pastel-lavender)"
+              <ModeCard title={CATALOGS[2].label} sub={S.model_count(counts['origami-3d'])} art={catalogArt('origami-3d')} tone={VIBRANT ? 'var(--c-pastel-yellow)' : 'var(--c-pastel-lavender)'}
                 onClick={() => openDiscover('origami-3d')} />
               <ModeCard title={S.congrats_tile_kirigami} sub={S.model_count(counts.kirigami)} art={catalogArt('kirigami')} tone="var(--c-pastel-mint)"
                 coach="home_tile_kirigami" onClick={() => openDiscover('kirigami')} />

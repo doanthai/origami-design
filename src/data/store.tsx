@@ -5,7 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { beginnerPicks, modelById } from './content';
-import { NO_ADS } from '../variant';
+import { NO_ADS, THEME } from '../variant';
 
 export type RouteName =
   // MainActivity NavHost
@@ -197,7 +197,7 @@ function reducer(s: State, a: Action): State {
 }
 
 // ── URL <-> state ──
-const PLAYER_KEY = NO_ADS ? 'origami-proto-player-v2-clean' : 'origami-proto-player-v2';
+const PLAYER_KEY = NO_ADS ? 'origami-proto-player-v2-clean' : THEME === 'vibrant' ? 'origami-proto-player-v2-vibrant' : 'origami-proto-player-v2';
 const REVIEW_KEYS: (keyof Review)[] = ['width', 'ads', 'premium', 'hero', 'screen', 'bottomAd', 'cta', 'daily', 'fontScale'];
 
 function parseHash(): { route: Route; review: Partial<Review> } {

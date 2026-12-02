@@ -1,0 +1,252 @@
+/*
+ * Vibrant Dreamy Paper — theme layer (build with VITE_THEME=vibrant → /vibrant/).
+ * Everything here is scoped to html[data-theme='vibrant']; the Dreamy Paper build is untouched.
+ *
+ * Why: Dreamy Paper read as pale and flat. Same paper-craft concept, but with a colour hierarchy:
+ *   ~60 % neutral (background #FAF8FF / white surfaces) · ~25 % colourful content (category cards, art wells)
+ *   ~10 % brand purple (primary actions, selection, the one focal card per screen) · ~5 % yellow accent (rewards, highlights)
+ * Principle: Soft UI + Geometric Content — rounded, layered surfaces; the origami itself stays crisp and geometric.
+ *
+ * Contrast (WCAG AA, computed — see docs/VIBRANT.md):
+ *   white on #7952E8 5.02 · white on #5835BE 7.87 · #252039 on #FAF8FF 14.8 · #706980 on #FAF8FF 4.96 / on white 5.22
+ *   #706980 FAILS on every tint (3.5–3.9) → text on colour uses --c-text-on-tint #4D4663 (5.9–6.9)
+ *   yellow is never a text background for white: dark text only (#252039 10.3 · #5C3B00 6.7 on #FFCA57)
+ */
+
+/* ════════════════════════════ 1. Tokens ════════════════════════════ */
+:root[data-theme='vibrant'] {
+  /* Brand */
+  --c-primary: #7952e8;              /* Brand Primary — filled actions, selection, focal surfaces (white text 5.02) */
+  --c-primary-strong: #5835be;       /* Primary Dark — purple text/icons on light, pressed, tactile edges */
+  --c-primary-pressed: #6a44d8;
+  --c-primary-container: #ede5ff;    /* selected nav pill, chips (#5835BE on it 6.5) */
+  --c-on-primary: #ffffff;
+  --c-primary-edge: #5835be;
+  --c-primary-lavender-edge: #5835be;
+  --c-accent: #ffca57;               /* Accent Yellow — rewards, achievements, highlights (dark text only) */
+  --c-on-accent: #252039;
+
+  /* Neutrals */
+  --c-background: #faf8ff;
+  --c-surface: #ffffff;
+  --c-text-primary: #252039;
+  --c-text-secondary: #706980;
+  --c-text-muted: #706980;
+  --c-text-on-tint: #4d4663;         /* secondary text on any coloured card */
+  --c-outline: #e7e0f5;
+  --c-outline-strong: #857c99;
+  --c-disabled-container: #ece8f3;
+  --c-disabled-content: #6e6880;
+  --c-scrim: rgb(37 32 57 / 0.45);
+
+  /* Content colour (category surfaces — backgrounds only) */
+  --c-hero: #dcceff;
+  --c-cat-animals: #ffc2da;          /* pink */
+  --c-cat-flowers: #bbd9ff;          /* blue */
+  --c-cat-airplanes: #ffe08a;        /* yellow */
+  --c-cat-toys: #b0ebdd;             /* mint */
+  --c-pastel-lavender: #dcceff;
+
+  /* Status */
+  --c-success: #1f6b52;
+  --c-success-container: #b0ebdd;
+  --c-error: #b0244a;
+  --c-error-container: #ffd9e5;
+  --c-warning: #6b4a00;
+  --c-warning-container: #ffe08a;
+
+  /* Rewards: yellow accent */
+  --c-reward-container: #ffe08a;
+  --c-on-reward: #5c3b00;
+  --c-reward-edge: #e8b13c;
+
+  /* Ads: neutral grey-violet, flat — never mistaken for colourful content */
+  --c-ad-surface: #f5f3f9;
+  --c-ad-badge: #ffe08a;
+  --c-ad-badge-text: #5c3b00;
+
+  --c-skeleton: #eee8fb;
+  --c-skeleton-highlight: #f8f5ff;
+
+  /* Type: more contrast between headings and the rest */
+  --t-display-size: 30px;  --t-display-lh: 36px;
+  --t-screen-size: 26px;   --t-screen-lh: 32px;
+  --t-section-size: 21px;  --t-section-lh: 26px;
+
+  /* Shape */
+  --r-hero: 28px;
+  --r-card: 26px;
+  --r-inner: 18px;
+
+  /* Depth: layered, violet-tinted */
+  --shadow-1: 0 1px 2px rgb(64 38 140 / 0.06), 0 4px 12px rgb(64 38 140 / 0.07);
+  --shadow-2: 0 2px 4px rgb(64 38 140 / 0.07), 0 10px 24px rgb(64 38 140 / 0.11);
+  --shadow-3: 0 4px 10px rgb(64 38 140 / 0.10), 0 18px 40px rgb(64 38 140 / 0.15);
+  --shadow-primary: 0 6px 16px rgb(121 82 232 / 0.32);
+
+  --grain-opacity: 0.08;
+}
+
+/* ════════════════════════════ 2. Shared components ════════════════════════════ */
+/* Primary action = Brand Primary pill + Primary Dark tactile edge + a coloured lift (both CTA review modes). */
+:root[data-theme='vibrant'] .app .btn--primary { background: var(--c-primary); color: #fff; box-shadow: 0 var(--edge) 0 var(--c-primary-strong), var(--shadow-primary); }
+:root[data-theme='vibrant'] .app .btn--primary:active { background: var(--c-primary-pressed); }
+:root[data-theme='vibrant'] .app .btn--primary.press:active { box-shadow: 0 var(--edge-pressed) 0 var(--c-primary-strong), 0 3px 8px rgb(121 82 232 / 0.28); }
+:root[data-theme='vibrant'] .app .btn--reward { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 var(--edge) 0 var(--c-reward-edge), 0 6px 14px rgb(232 177 60 / 0.35); }
+:root[data-theme='vibrant'] .app .btn--funnel,
+:root[data-theme='vibrant'] .app .btn--funnel.btn--sm { border-radius: var(--r-pill); padding: 0 var(--sp-6); }
+:root[data-theme='vibrant'] .app .btn--funnel.btn--sm { padding: 0 var(--sp-5); }
+
+:root[data-theme='vibrant'] .icon-btn__disc { box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .icon-btn__dot { background: #ff5f8f; }
+:root[data-theme='vibrant'] .section-head__title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+
+/* Ads: flat neutral panel with an outline, no lift — clearly separate from the colourful cards around it. */
+:root[data-theme='vibrant'] .native-ad { box-shadow: inset 0 0 0 1px #e6e1ee; }
+:root[data-theme='vibrant'] .native-ad__icon { background: #e9e5f0; color: #8a8399; }
+:root[data-theme='vibrant'] .native-ad__cta { background: #ebe6f3; color: var(--c-text-primary); }
+
+/* Bottom navigation: white floating bar, Brand-Primary selection, the Game disc as the brand accent. */
+:root[data-theme='vibrant'] .bottom-nav { box-shadow: var(--shadow-3); }
+:root[data-theme='vibrant'] .nav-item[aria-current='page'] .nav-item__icon { background: var(--c-primary-container); color: var(--c-primary-strong); }
+:root[data-theme='vibrant'] .nav-item--game .nav-item__disc,
+:root[data-theme='vibrant'] .nav-item--game[aria-current='page'] .nav-item__disc {
+  background: linear-gradient(145deg, #8b66f2, var(--c-primary)); color: #fff;
+  box-shadow: inset 0 -3px 0 var(--c-primary-strong), 0 0 0 5px var(--c-surface), var(--shadow-primary);
+}
+:root[data-theme='vibrant'] .nav-item--game .nav-item__label { color: var(--c-primary-strong); }
+
+/* ════════════════════════════ 3. Splash ════════════════════════════ */
+/* Brand moment: a full Brand-Purple sheet, the white crane card on a fanned stack of the four category colours,
+   big white wordmark, a yellow loader. Desk sheets become soft organic blobs. */
+:root[data-theme='vibrant'] .splash {
+  background:
+    radial-gradient(120% 70% at 50% 32%, #8a64f4 0, rgb(138 100 244 / 0) 60%),
+    linear-gradient(180deg, #7952e8 0%, #6a43d6 55%, #5835be 100%);
+}
+:root[data-theme='vibrant'] .splash.paper-grain::before { opacity: 0.06; }
+:root[data-theme='vibrant'] .splash__mat { display: none; }
+:root[data-theme='vibrant'] .desk-sheet { border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; box-shadow: none; opacity: 0.95; }
+:root[data-theme='vibrant'] .desk-sheet--tr { background: #9b7bf6 !important; }
+:root[data-theme='vibrant'] .desk-sheet--l  { background: var(--c-accent) !important; opacity: 0.9; }
+:root[data-theme='vibrant'] .desk-sheet--bl { background: #ff9fc4 !important; }
+:root[data-theme='vibrant'] .desk-sheet--br { background: #8fd9c7 !important; }
+:root[data-theme='vibrant'] .paper-bit { filter: drop-shadow(0 3px 4px rgb(30 12 80 / 0.25)); }
+:root[data-theme='vibrant'] .splash__halo { background: radial-gradient(closest-side, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.10) 60%, rgb(255 255 255 / 0)); }
+:root[data-theme='vibrant'] .splash__shadow { background: radial-gradient(closest-side, rgb(30 12 80 / 0.35), transparent); }
+:root[data-theme='vibrant'] .splash-sheet { box-shadow: 0 10px 22px rgb(30 12 80 / 0.22); }
+:root[data-theme='vibrant'] .splash-sheet--brand {
+  background: #fff; color: var(--c-primary);
+  box-shadow: inset 0 -4px 0 #e4dbff, 0 16px 34px rgb(30 12 80 / 0.35);
+}
+:root[data-theme='vibrant'] .splash-sheet--brand.paper-ear::after { background: linear-gradient(to top right, #e4dbff 50%, transparent 50%); }
+:root[data-theme='vibrant'] .splash__name { color: #fff; font-size: calc(42px * var(--fs)); text-shadow: 0 3px 0 rgb(40 18 120 / 0.35); }
+:root[data-theme='vibrant'] .splash__text .t-body { color: #fff; font-weight: 600; }
+:root[data-theme='vibrant'] .splash__track { background: rgb(255 255 255 / 0.22); box-shadow: none; }
+:root[data-theme='vibrant'] .splash__fill { background: var(--c-accent); box-shadow: 0 0 12px rgb(255 202 87 / 0.6); }
+:root[data-theme='vibrant'] .splash__rider { color: #fff; }
+/* Edge-to-edge: the (simulated) status bar sits on the brand purple with light icons. */
+:root[data-theme='vibrant'] .app[data-route='splash'] .sys-statusbar { background: #7952e8; color: #fff !important; }
+
+/* ════════════════════════════ 4. Onboarding ════════════════════════════ */
+/* Illustration = the focal point; text block calm and high-contrast; one Brand-Primary pill CTA;
+   highlight = Primary Dark text on a yellow marker (the accent); progress = brand pill + lavender dots. */
+:root[data-theme='vibrant'] .ob-page__overlay--soft { background: linear-gradient(180deg, rgb(250 248 255 / 0) 0, rgb(250 248 255 / 0.85) 40px, var(--c-background) 56px); }
+:root[data-theme='vibrant'] .ob-page__text { gap: 10px; }
+:root[data-theme='vibrant'] .ob-page__text h1 { letter-spacing: -0.015em; }
+:root[data-theme='vibrant'] .ob-page__overlay .ob-page__text .t-body { color: var(--c-text-secondary); font-size: calc(17px * var(--fs)); line-height: 1.45; }
+:root[data-theme='vibrant'] .hl {
+  color: var(--c-primary-strong);
+  background: linear-gradient(transparent 60%, rgb(255 202 87 / 0.75) 60%, rgb(255 202 87 / 0.75) 92%, transparent 92%);
+  border-radius: 2px; padding: 0 2px; margin: 0 -2px;
+}
+:root[data-theme='vibrant'] .ob-steps { gap: 6px; align-items: center; }
+:root[data-theme='vibrant'] .ob-steps span { width: 8px; height: 8px; border-radius: 4px; background: #dccdff; transition: width var(--d-state) var(--ease-standard), background-color var(--d-state); }
+:root[data-theme='vibrant'] .ob-steps span.on { background: #b9a2f7; }
+:root[data-theme='vibrant'] .ob-steps span.ob-steps__cur { width: 28px; background: var(--c-primary); }
+:root[data-theme='vibrant'] .app .ob-page__nav .btn--funnel { min-height: 54px; padding: 0 var(--sp-6); font-size: calc(17px * var(--fs)); }
+
+/* ════════════════════════════ 5. Home ════════════════════════════ */
+/* Calm canvas with two soft organic washes at the top (lavender right, pink left) behind the top bar + hero. */
+:root[data-theme='vibrant'] .screen.home {
+  background:
+    radial-gradient(70% 300px at 100% -40px, #e6dbff 0, rgb(230 219 255 / 0) 100%),
+    radial-gradient(55% 240px at -10% 0, #ffe3ef 0, rgb(255 227 239 / 0) 100%),
+    var(--c-background);
+  background-attachment: local;
+}
+:root[data-theme='vibrant'] .top-bar--elevated { background: rgb(250 248 255 / 0.96); box-shadow: 0 1px 0 var(--c-outline), 0 6px 16px rgb(64 38 140 / 0.06); }
+:root[data-theme='vibrant'] .brand__mark { background: var(--c-primary); color: #fff; box-shadow: inset 0 -2px 0 var(--c-primary-strong), 0 4px 10px rgb(121 82 232 / 0.3); }
+:root[data-theme='vibrant'] .brand__name { font-size: 21px; }
+:root[data-theme='vibrant'] .coin-pill { background: var(--c-surface); box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .coin-pill__plus { background: var(--c-accent); color: var(--c-on-accent); box-shadow: inset 0 -2px 0 var(--c-reward-edge); }
+
+/* Focal point: the featured fold is the one Brand-Purple card — white title, yellow eyebrow, white CTA. */
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__paper {
+  background:
+    radial-gradient(120px 120px at 82% 46%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 100%),
+    linear-gradient(135deg, #7952e8 0%, #6a43d6 60%, #5835be 100%) !important;
+  box-shadow: 0 12px 28px rgb(88 53 190 / 0.32);
+}
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__paper.paper-ear::after { background: linear-gradient(to top right, #a68bf7 50%, transparent 50%); }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .crease line { stroke: rgb(255 255 255 / 0.25); }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__eyebrow { background: var(--c-accent); color: var(--c-on-accent); }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__title,
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__meta { color: #fff; }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .hero__blob { color: #fff; opacity: 0.16; }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .progress { background: rgb(255 255 255 / 0.25); }
+:root[data-theme='vibrant'] .hero[data-coach='home_hero'] .progress > * { background: var(--c-accent); }
+:root[data-theme='vibrant'] .app .hero[data-coach='home_hero'] .btn--primary {
+  background: #fff; color: var(--c-primary-strong);
+  box-shadow: 0 var(--edge) 0 #c9b8ff, 0 6px 14px rgb(30 12 80 / 0.25);
+}
+:root[data-theme='vibrant'] .app .hero[data-coach='home_hero'] .btn--primary:active { background: #f3eeff; }
+/* Other slides: brighter category paper, white blob, the same type scale; text on tint = on-tint colour. */
+:root[data-theme='vibrant'] .hero .hero__paper { box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .hero .hero__meta { color: var(--c-text-on-tint); }
+:root[data-theme='vibrant'] .hero .hero__title { font-family: var(--font-display); font-weight: 600; }
+:root[data-theme='vibrant'] .hero__eyebrow--new { color: #1d4f99; }
+:root[data-theme='vibrant'] .carousel__dot--on span { background: var(--c-primary); }
+
+/* Ad slot between hero and categories: more air above/below so content groups read as separate blocks. */
+:root[data-theme='vibrant'] .home__ad { margin-top: var(--sp-5); }
+
+/* Section headers (Explore · Beginner picks · clips): Fredoka 21, strong; See-all = Primary Dark. */
+:root[data-theme='vibrant'] .home__section { margin-top: 28px; }
+:root[data-theme='vibrant'] .home__section .section-head { margin-bottom: var(--sp-1); }
+
+/* Category cards: the four content colours, white organic blob behind the model, dark text, white "Start now" pill. */
+:root[data-theme='vibrant'] .mode-card { min-height: 164px; box-shadow: var(--shadow-1), inset 0 1px 0 rgb(255 255 255 / 0.6); }
+:root[data-theme='vibrant'] .mode-card__title { font-size: calc(20px * var(--fs)); }
+:root[data-theme='vibrant'] .mode-card__sub { color: var(--c-text-on-tint); }
+:root[data-theme='vibrant'] .mode-card__blob { color: #fff; opacity: 0.7; }
+:root[data-theme='vibrant'] .mode-card__art img { filter: drop-shadow(0 8px 10px rgb(64 38 140 / 0.22)); }
+:root[data-theme='vibrant'] .mode-card__go { background: #fff; color: var(--c-primary-strong); box-shadow: 0 3px 0 rgb(64 38 140 / 0.14); }
+
+/* Mini Fold: lavender game card with a yellow coin line and a white level track; current level = brand purple. */
+:root[data-theme='vibrant'] .game-card { background: linear-gradient(160deg, #e6dbff 0%, #dcceff 100%); box-shadow: var(--shadow-1), inset 0 0 0 1px rgb(255 255 255 / 0.7); }
+:root[data-theme='vibrant'] .game-card__cloud--b { color: #ffd2e4; }
+:root[data-theme='vibrant'] .game-card__icon { background: var(--c-primary); color: #fff; box-shadow: inset 0 -3px 0 var(--c-primary-strong), 0 4px 10px rgb(121 82 232 / 0.3); }
+:root[data-theme='vibrant'] .game-card__line { color: var(--c-text-on-tint) !important; }
+:root[data-theme='vibrant'] .game-card__line svg { color: #e0a420; }
+:root[data-theme='vibrant'] .level-strip { background: rgb(255 255 255 / 0.92); box-shadow: 0 2px 6px rgb(64 38 140 / 0.06); }
+:root[data-theme='vibrant'] .level-strip__node--current .level-strip__dot { background: var(--c-primary); color: #fff; box-shadow: 0 0 0 4px var(--c-primary-container), 0 4px 10px rgb(121 82 232 / 0.35); }
+:root[data-theme='vibrant'] .level-strip__node--done .level-strip__dot { background: #2f9b77; }
+
+/* Model rails: each model on its own white card (art well = category colour), soft lift. */
+:root[data-theme='vibrant'] .model-card { padding: 8px 8px 12px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .model-card__art { border-radius: var(--r-inner); }
+:root[data-theme='vibrant'] .model-card__body { padding-left: 4px; padding-right: 4px; }
+:root[data-theme='vibrant'] .model-card__clips { color: var(--c-primary-strong); }
+:root[data-theme='vibrant'] .rail { padding-top: 6px; padding-bottom: 14px; }
+
+/* ════════════════════════════ 6. Compact (width < 380 or font scale > 1.1) ════════════════════════════ */
+/* Splash wordmark is a logo: fixed size (does not follow font scale); smaller stack so tagline + loader clear the ad. */
+:root[data-theme='vibrant'] .splash__name { font-size: 42px; }
+:root[data-theme='vibrant'] .app[data-compact] .splash__name { font-size: 34px; }
+:root[data-theme='vibrant'] .app[data-compact] .splash__stage { height: 230px; }
+:root[data-theme='vibrant'] .app[data-compact] .paper-stack { transform: scale(0.82); }
+:root[data-theme='vibrant'] .app[data-compact] .splash__center { gap: var(--sp-3); }
+:root[data-theme='vibrant'] .app[data-compact] .splash__text .t-body { font-size: 15px; line-height: 20px; }
+/* Category titles stay on one line on narrow phones / large text. */
+:root[data-theme='vibrant'] .app[data-compact] .mode-card__title { font-size: calc(16px * var(--fs)); max-width: 100%; }

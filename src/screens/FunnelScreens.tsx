@@ -260,7 +260,7 @@ function OnboardingPage({ i, ad, onNext }: { i: number; ad: string; onNext: () =
         </div>
         <div className="ob-page__nav screen__pad">
           <div className="ob-steps" role="img" aria-label={`Page ${i + 1} of ${OB_COUNT}`}>
-            {OB_ART.map((_, d) => <span key={d} className={d <= i ? 'on' : ''} />)}
+            {OB_ART.map((_, d) => <span key={d} className={`${d <= i ? 'on' : ''} ${d === i ? 'ob-steps__cur' : ''}`} />)}
           </div>
           <Button size="md" className="btn--funnel" trailing={lastPage ? undefined : 'arrowRight'} onClick={onNext}>
             {lastPage ? S.onboarding_start : S.next}

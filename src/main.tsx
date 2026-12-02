@@ -12,8 +12,12 @@ import './styles/home.css';
 import './styles/screens.css';
 import './animations/motion.css';
 import './review-tools/review.css';
+import './styles/vibrant.css';
 import { StoreProvider } from './data/store';
+import { THEME } from './variant';
 import { App } from './App';
+
+document.documentElement.dataset.theme = THEME;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

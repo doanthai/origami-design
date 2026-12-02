@@ -28,6 +28,7 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
       - run: npm run build
       - run: npm run build:clean   # no-ads build with full onboarding → /clean/
+      - run: npm run build:vibrant # Vibrant Dreamy Paper theme → /vibrant/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
