@@ -1,9 +1,9 @@
 /**
  * Funnel (XML activities in funnel/, copy-mode bbl1) re-skinned: Splash · Language · Onboarding · Welcome back ·
- * Uninstall warning / reason. Onboarding = 4 feature pages (Library · Steps · Mini Fold · Creations). Ad placements
+ * Uninstall warning / reason. Onboarding = 4 feature pages (Library · Steps · Mini Fold · Creations) in a swipeable pager. Ad placements
  * extend OnboardingActivity: content 1 (native_ob1) · FULL native (native_full_ob_1, 3-2-1 countdown) · content 2
  * (native_ob2 — NEW placement) · content 3 (native_ob3) · FULL native (native_full_ob_2) · content 4 (native_ob4);
- * leaving (Get started or Skip) ⇒ inter_onboarding ⇒ Home.
+ * leaving (Get started) ⇒ inter_onboarding ⇒ Home.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/Primitives';
@@ -163,9 +163,79 @@ export function OnboardingScreen() {
         { kind: 'full', ad: 'native_full_ob_2' }, { kind: 'content', i: 3, ad: 'native_ob4' },
       ]
     : OB_ART.map((_, i) => ({ kind: 'content', i, ad: '' }));
+  const last = pages.length - 1;
   const [idx, setIdx] = useState(0);
-  const start = useRef<number | null>(null);
-  const page = pages[idx];
+  // Full natives can't be left (either way) until their 3-2-1 countdown has finished.
+  const [ready, setReady] = useState<Record<number, boolean>>({});
+  const locked = pages[idx].kind === 'full' && !ready[idx];
+  const finish = () => { st.setPlayer({ onboarded: true }); st.withInter(() => st.goto({ name: 'home' })); };
+  const next = () => (idx >= last ? finish() : setIdx(idx + 1));
+  const prev = () => { if (idx > 0 && !locked) setIdx(idx - 1); };
+  // Android back = previous page (first page: system default).
+  useBackHandler(idx > 0, prev);
+
+  /* Pager (ViewPager2-like): the track follows the finger horizontally; release past 25 % of the width or with a
+     flick (> 0.4 px/ms over the last 100 ms) snaps to the neighbour, otherwise springs back. Ends and locked pages rubber-band (× 0.3).
+     Swiping past the last page does nothing — “Get started” is the only exit. Vertical gestures are left alone. */
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [dx, setDx] = useState<number | null>(null);
+  const g = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; dx: number; trail: { x: number; t: number }[] } | null>(null);
+  const suppressClick = useRef(false);
+  const onDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    g.current = { x: e.clientX, y: e.clientY, axis: null, dx: 0, trail: [{ x: e.clientX, t: performance.now() }] };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const s = g.current;
+    if (!s) return;
+    const mx = e.clientX - s.x, my = e.clientY - s.y;
+    if (!s.axis) {
+      if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) { s.axis = 'x'; trackRef.current?.setPointerCapture(e.pointerId); }
+      else if (Math.abs(my) > 8) s.axis = 'y';
+      else return;
+    }
+    if (s.axis !== 'x') return;
+    const now = performance.now();
+    s.trail.push({ x: e.clientX, t: now });
+    while (s.trail.length > 2 && now - s.trail[0].t > 100) s.trail.shift();
+    const blocked = locked || (mx > 0 && idx === 0) || (mx < 0 && idx === last);
+    s.dx = blocked ? mx * 0.3 : mx;
+    setDx(s.dx);
+  };
+  const onUp = () => {
+    const s = g.current;
+    g.current = null;
+    if (!s || s.axis !== 'x') return;
+    suppressClick.current = true;
+    const w = trackRef.current?.clientWidth ?? 393;
+    // Release velocity over the last ~100 ms (a short fast flick counts even if the finger travelled < 25 %).
+    const a = s.trail[0], z = s.trail[s.trail.length - 1];
+    const v = (z.x - a.x) / Math.max(16, z.t - a.t);
+    if (!locked && (s.dx < -w * 0.25 || v < -0.4) && idx < last) setIdx(idx + 1);
+    else if (!locked && (s.dx > w * 0.25 || v > 0.4) && idx > 0) setIdx(idx - 1);
+    setDx(null);
+  };
+
+  return (
+    <div className="screen funnel onboarding">
+      <div ref={trackRef} className={`ob-track ${dx == null ? 'ob-track--settle' : ''}`}
+        style={{ transform: `translateX(calc(${-idx * 100}% + ${dx ?? 0}px))` }}
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onClickCapture={(e) => { if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); suppressClick.current = false; } }}
+        onDragStart={(e) => e.preventDefault()}>
+        {pages.map((p, k) => (
+          <div key={k} className="ob-slide" aria-hidden={k !== idx} {...(k !== idx ? { inert: '' } as object : {})}>
+            {p.kind === 'full'
+              ? <FullNative placement={p.ad} active={k === idx} onReady={() => setReady((r) => ({ ...r, [k]: true }))} onClose={next} />
+              : <OnboardingPage i={p.i} ad={p.ad} onNext={next} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OnboardingPage({ i, ad, onNext }: { i: number; ad: string; onNext: () => void }) {
   // Centre the art in the free space above the text block (more room without the inline ad → art moves down/grows).
   const overlayRef = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
@@ -175,43 +245,29 @@ export function OnboardingScreen() {
     const ro = new ResizeObserver(() => setAvail(el.offsetTop + 56));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [idx]);
-  const finish = () => { st.setPlayer({ onboarded: true }); st.withInter(() => st.goto({ name: 'home' })); };
-  const next = () => (idx >= pages.length - 1 ? finish() : setIdx(idx + 1));
-  const prev = () => { if (idx > 0) setIdx(idx - 1); };
-  // Android back = previous page (first page: system default).
-  useBackHandler(idx > 0, prev);
-
+  }, []);
+  const lastPage = i === OB_COUNT - 1;
   return (
-    <div className="screen funnel onboarding"
-      onPointerDown={(e) => { start.current = e.clientX; }}
-      onPointerUp={(e) => { const s0 = start.current; start.current = null; if (s0 == null) return; const dx = e.clientX - s0; if (dx < -50) next(); if (dx > 50) prev(); }}>
-      {page.kind === 'full' ? <FullNative key={idx} placement={page.ad} onClose={next} /> : (
-        <div key={idx} className="ob-page anim-screen-push">
-          <div className="ob-page__art ob-page__art--full ob-page__art--feature"
-            style={{ background: OB_TONE[page.i], ['--ob-avail' as string]: `${avail || 600}px` }}>
-            <img src={`assets/onboarding/${OB_ART[page.i]}.webp`} alt="" />
-          </div>
-          {page.i < OB_COUNT - 1 && (
-            <button type="button" className="ob-page__skip t-button" onClick={finish}>{S.a_skip}</button>
-          )}
-          <div ref={overlayRef} className="ob-page__overlay ob-page__overlay--soft">
-            <div className="ob-page__text screen__pad">
-              <h1 className="t-display"><Highlight text={S.ob[page.i][0]} hi={S.ob[page.i][1]} /></h1>
-              <p className="t-body c-secondary">{S.ob[page.i][2]}</p>
-            </div>
-            <div className="ob-page__nav screen__pad">
-              <div className="ob-steps" role="img" aria-label={`Page ${page.i + 1} of ${OB_COUNT}`}>
-                {OB_ART.map((_, d) => <span key={d} className={d <= page.i ? 'on' : ''} />)}
-              </div>
-              <Button size="md" className="btn--funnel" trailing={page.i === OB_COUNT - 1 ? undefined : 'arrowRight'} onClick={next}>
-                {page.i === OB_COUNT - 1 ? S.onboarding_start : S.next}
-              </Button>
-            </div>
-            {page.ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={page.ad} /></div>}
-          </div>
+    <div className="ob-page">
+      <div className="ob-page__art ob-page__art--full ob-page__art--feature"
+        style={{ background: OB_TONE[i], ['--ob-avail' as string]: `${avail || 600}px` }}>
+        <img src={`assets/onboarding/${OB_ART[i]}.webp`} alt="" draggable={false} />
+      </div>
+      <div ref={overlayRef} className="ob-page__overlay ob-page__overlay--soft">
+        <div className="ob-page__text screen__pad">
+          <h1 className="t-display"><Highlight text={S.ob[i][0]} hi={S.ob[i][1]} /></h1>
+          <p className="t-body c-secondary">{S.ob[i][2]}</p>
         </div>
-      )}
+        <div className="ob-page__nav screen__pad">
+          <div className="ob-steps" role="img" aria-label={`Page ${i + 1} of ${OB_COUNT}`}>
+            {OB_ART.map((_, d) => <span key={d} className={d <= i ? 'on' : ''} />)}
+          </div>
+          <Button size="md" className="btn--funnel" trailing={lastPage ? undefined : 'arrowRight'} onClick={onNext}>
+            {lastPage ? S.onboarding_start : S.next}
+          </Button>
+        </div>
+        {ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={ad} /></div>}
+      </div>
     </div>
   );
 }
@@ -223,9 +279,14 @@ function Highlight({ text, hi }: { text: string; hi: string }) {
 }
 
 /** Full-screen native page with 3-2-1 countdown before the close button appears. */
-function FullNative({ placement, onClose }: { placement: string; onClose: () => void }) {
+function FullNative({ placement, active, onReady, onClose }: { placement: string; active: boolean; onReady: () => void; onClose: () => void }) {
   const [n, setN] = useState(3);
-  useEffect(() => { if (n <= 0) return; const t = setTimeout(() => setN(n - 1), 1000); return () => clearTimeout(t); }, [n]);
+  useEffect(() => {
+    if (!active) return;
+    if (n <= 0) { onReady(); return; }
+    const t = setTimeout(() => setN(n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [n, active]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="full-native" title={`native · ${placement}`}>
       <div className="fullscreen-ad__bar">

@@ -60,7 +60,7 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **Radio** | sort / reasons | 22 ring 2 dp `outlineStrong`; on = `primaryStrong` dot with white gap | — |
 | **FullNativePage** | `funnel_native_onboarding_full` | full-bleed white page, media r24, info row, tonal CTA, “Ad” badge + 3-2-1 countdown then close | — |
 | **Snackbar (Undo)** | Creations remove | dark pill + `hero`-coloured action | 4 s |
-| **OnboardingPage** | `item_ob_content.xml` | 4 feature pages (docs/ONBOARDING.md): page tone + static `ob_feature_*` image centred above the text (78–108 % width); text block with a 56 dp fade transparent → `background`; headline Display 28 with `primaryStrong` highlight; body `textPrimary`; 4-segment progress + Next; Skip pill top-right on pages 1–3 | inline native per page (ads build) |
+| **OnboardingPage** | `item_ob_content.xml` | 4 feature pages (docs/ONBOARDING.md): page tone + static `ob_feature_*` image centred above the text (78–108 % width); text block with a 56 dp fade transparent → `background`; headline Display 28 with `primaryStrong` highlight; body `textPrimary`; 4-segment progress + Next; no Skip; pages in a swipeable pager (both directions) | inline native per page (ads build) |
 | **FunnelNextButton** | Language / Onboarding “Next” | compact: md h48 pad 16 r14 (Onboarding), sm h40 pad 12 r12 (Language) — rounded rectangle, not a pill | disabled until a language is picked |
 
 ## Review update (A1–A5, B1–B3)

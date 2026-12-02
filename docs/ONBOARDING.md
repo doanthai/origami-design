@@ -23,18 +23,22 @@ Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed 
   `primaryStrong` highlight, body `textPrimary`.
 - Bottom row: 4-segment progress (20×6 dp, gap 6, filled up to the current page) + compact Next (md h48, pad 16, r14).
   Last page: “Get started”, no arrow.
-- **Skip** (top-right, 48 dp tall, white 72 % pill) on pages 1–3 → same exit as Get started.
-- Art is centred in the band between the Skip row and the text (measured), width 78–108 % of the screen, so the inline
+- **No Skip** — the only exit is “Get started” on page 4.
+- Art is centred in the band between the top inset (status bar + 48 dp) and the text (measured), width 78–108 % of the screen, so the inline
   ad / short screens / large fonts shrink it instead of colliding. Compose: `Box(Modifier.weight(1f))` with
   `Image(ContentScale.Fit)` centred, page tone behind.
-- Swipe left/right and system Back move between pages; Back on page 1 = system default.
+- **Swipeable pager (ViewPager2)**, both directions: the pages follow the finger (the neighbour peeks in), release
+  past 25 % of the width or a flick > 0.4 px/ms (≈ 400 dp/s, measured over the last 100 ms) snaps to it, otherwise it
+  springs back (320 ms, `cubic-bezier(.2,.8,.2,1)`). First/last page and a full native still counting down
+  rubber-band (× 0.3); swiping past page 4 does nothing. Vertical drags are ignored (axis locks after 8 dp).
+  Compose: `HorizontalPager(userScrollEnabled = !fullNativeCountingDown)`. System Back = previous page.
 
 ## Ads (full build)
 `content 1 (native_ob1)` → `FULL native_full_ob_1` → `content 2 (native_ob2)` → `content 3 (native_ob3)` →
-`FULL native_full_ob_2` → `content 4 (native_ob4)` → Get started / Skip → `inter_onboarding` → Home.
+`FULL native_full_ob_2` → `content 4 (native_ob4)` → Get started → `inter_onboarding` → Home.
 - **`native_ob2` is a new placement** (the app has `native_ob1/3/4` only). Needs: Ads Plan entry, ad unit, Remote Config
   key. Alternative if no new unit is wanted: reuse `native_ob1` via its reload (`native_ob_reload`).
-- Skip uses the same `inter_onboarding` as finishing, so skipping does not bypass the funnel's interstitial.
+- Full native pages can be swiped into from either side; they can be left (swipe or ✕) only after the 3-2-1 countdown.
 
 ## Images
 `public/assets/onboarding/ob_{1_library,2_steps,3_minifold,4_creations}.webp` — 786 × 1704 (393 × 852 dp @2x),
