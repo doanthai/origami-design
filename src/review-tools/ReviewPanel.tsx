@@ -6,16 +6,28 @@ import { useState } from 'react';
 import { freshPlayer, returningPlayer, useStore, type RouteName } from '../data/store';
 import { TokenInspector } from './TokenInspector';
 
-const SCREENS: { route: RouteName; label: string; ready: boolean }[] = [
-  { route: 'home', label: 'Home', ready: true },
-  { route: 'discover', label: 'Discover', ready: false },
-  { route: 'game', label: 'Mini Fold map', ready: false },
-  { route: 'creations', label: 'Creations', ready: false },
-  { route: 'profile', label: 'Profile', ready: false },
-  { route: 'store', label: 'Coin store', ready: false },
-  { route: 'viewer', label: 'Viewer (tutorial)', ready: false },
-  { route: 'congrats', label: 'Congrats', ready: false },
-  { route: 'onboarding', label: 'Onboarding funnel', ready: false },
+type ScreenLink = { label: string; route: RouteName; params?: Record<string, string> };
+const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
+  { title: 'Tabs', items: [
+    { label: 'Home', route: 'home' }, { label: 'Discover', route: 'discover' }, { label: 'Mini Fold map', route: 'game' },
+    { label: 'Creations', route: 'creations' }, { label: 'Profile', route: 'profile' },
+  ] },
+  { title: 'Folding', items: [
+    { label: 'Viewer · Penguin (real steps)', route: 'viewer', params: { id: 'origami_1' } },
+    { label: 'Viewer · Cute Cat step 6', route: 'viewer', params: { id: 'origami_98', step: '5' } },
+    { label: 'Congrats', route: 'congrats', params: { id: 'origami_3' } },
+    { label: 'Camera', route: 'camera', params: { id: 'origami_98' } },
+    { label: 'Photo preview', route: 'preview', params: { id: 'origami_98' } },
+  ] },
+  { title: 'Mini Fold & coins', items: [
+    { label: 'Level 1', route: 'level', params: { id: '1' } }, { label: 'Level 16', route: 'level', params: { id: '16' } },
+    { label: 'Coin store', route: 'store' },
+  ] },
+  { title: 'Settings', items: [{ label: 'Language', route: 'language' }, { label: 'Appearance', route: 'appearance' }] },
+  { title: 'Funnel', items: [
+    { label: 'Splash', route: 'splash' }, { label: 'Language (1st run)', route: 'lang-select' }, { label: 'Onboarding', route: 'onboarding' },
+    { label: 'Welcome back', route: 'welcome' }, { label: 'Uninstall', route: 'uninstall' }, { label: 'Uninstall reason', route: 'uninstall-reason' },
+  ] },
 ];
 const WIDTHS = [320, 360, 375, 393, 412, 430];
 
@@ -60,13 +72,17 @@ export function ReviewPanel() {
         <div className="rp-body">
           <section>
             <h3>Screens</h3>
-            <div className="rp-grid">
-              {SCREENS.map((s) => (
-                <button key={s.route} type="button" className={`rp-chip ${st.route.name === s.route ? 'on' : ''}`} onClick={() => st.goto({ name: s.route })}>
-                  {s.label}{!s.ready && <i>Phase 4</i>}
-                </button>
-              ))}
-            </div>
+            {SCREEN_GROUPS.map((g) => (
+              <div key={g.title} style={{ marginBottom: 8 }}>
+                <div className="rp-label" style={{ marginTop: 4 }}>{g.title}</div>
+                <div className="rp-grid">
+                  {g.items.map((s) => {
+                    const on = st.route.name === s.route && (!s.params?.id || st.route.params?.id === s.params.id);
+                    return <button key={s.label} type="button" className={`rp-chip ${on ? 'on' : ''}`} onClick={() => st.goto({ name: s.route, params: s.params })}>{s.label}</button>;
+                  })}
+                </div>
+              </div>
+            ))}
           </section>
 
           <section>
@@ -86,13 +102,13 @@ export function ReviewPanel() {
           </section>
 
           <section>
-            <h3>Home states</h3>
+            <h3>Screen states</h3>
             <div className="rp-label">Hero</div>
             <Seg value={review.hero} onChange={(v) => st.setReview({ hero: v })}
               options={[{ v: 'auto', l: 'From data' }, { v: 'first', l: 'First fold' }, { v: 'resume', l: 'Resume' }, { v: 'again', l: 'Completed' }]} />
-            <div className="rp-label">Screen</div>
+            <div className="rp-label">Data state <small>(Home · Discover · Creations)</small></div>
             <Seg value={review.screen} onChange={(v) => st.setReview({ screen: v })}
-              options={[{ v: 'default', l: 'Loaded' }, { v: 'loading', l: 'Loading' }, { v: 'error', l: 'Offline / error' }]} />
+              options={[{ v: 'default', l: 'Loaded' }, { v: 'loading', l: 'Loading' }, { v: 'empty', l: 'Empty' }, { v: 'error', l: 'Offline / error' }]} />
             <div className="rp-label">Daily bonus</div>
             <Seg value={review.daily} onChange={(v) => st.setReview({ daily: v })}
               options={[{ v: 'auto', l: 'From data' }, { v: 'claimable', l: 'Claimable' }, { v: 'claimed', l: 'Claimed' }]} />

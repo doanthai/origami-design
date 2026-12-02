@@ -61,6 +61,19 @@ for (const [name, note] of Object.entries(drawables)) {
 }
 copy(path.join(MIRROR, 'ic_crane_glyph.svg'), 'ui/ic_crane_glyph.svg', 'Crane glyph (vector) — fallback thumb + Game tab');
 
+// Fold-type diagrams for the Basic folds guide (vector twins of res/drawable/ic_fold_*.xml)
+for (const f of ['valley', 'mountain', 'squash', 'petal', 'inside_reverse', 'outside_reverse']) {
+  copy(path.join(MIRROR, `ic_fold_${f}.svg`), `ui/ic_fold_${f}.svg`, `Basic folds guide — ${f.replace('_', ' ')}`);
+}
+// Language flags (res/drawable-nodpi/flag_*.png)
+for (const f of fs.readdirSync(RES).filter((n) => n.startsWith('flag_') && n.endsWith('.png'))) {
+  copy(path.join(RES, f), `flags/${f}`, `Language flag ${f.slice(5, -4)}`);
+}
+// Sample user photos (design mirror) — stand-ins for CameraX captures / Creations
+for (const f of ['cat_user.jpg', 'crystal_user.jpg']) copy(path.join(MIRROR, 'photos', f), `photos/${f}`, 'Simulated user photo (Creations / camera capture)');
+// One frame of a step clip (origami_1 step 5) — the clip player poster
+copy(path.join(MIRROR, 'clip', 'origami_1_step5_frame.jpg'), 'clips/origami_1_step5_frame.jpg', 'Step clip poster — Penguin step 5');
+
 // ── 2. Models from the manifest seed ──
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const catalogRank = { origami: 0, kirigami: 1, 'origami-3d': 2 };
@@ -74,10 +87,12 @@ for (const e of manifest) {
   }
   const steps = (e.steps ?? []).slice().sort((a, b) => a.stepNumber - b.stepNumber);
   const clipCount = e.hasVideo && e.video ? steps.filter((s) => (s.endTimeMs ?? 0) > (s.startTimeMs ?? 0)).length : 0;
-  const thumbOk = copy(path.join(MIRROR, 'thumbs', `${e.id}.webp`), `models/${e.id}.webp`, `Thumbnail — ${e.name}`);
+  const thumbOk = copy(path.join(MIRROR, 'thumbs', `${e.id}.webp`), `models/${e.id}.webp`, `Thumbnail — ${e.name}`)
+    || copy(path.join(MIRROR, 'steps', `${e.id}_thumb.webp`), `models/${e.id}.webp`, `Thumbnail — ${e.name} (from steps mirror)`);
   // Step images: only mirrored for a few models (origami_1 Penguin fully).
   const stepImages = steps.map((s) => {
-    const src = path.join(MIRROR, 'steps', `${e.id}_${s.stepNumber}.webp`);
+    let src = path.join(MIRROR, 'steps', `${e.id}_${s.stepNumber}.webp`);
+    if (!fs.existsSync(src)) src = path.join(MIRROR, 'c_steps', `${e.id}_${s.stepNumber}.webp`);
     return copy(src, `steps/${e.id}_${s.stepNumber}.webp`, `Step ${s.stepNumber} — ${e.name}`)
       ? `assets/steps/${e.id}_${s.stepNumber}.webp`
       : null;
@@ -94,6 +109,7 @@ for (const e of manifest) {
     isHot: !!e.showReward,
     thumb: thumbOk ? `assets/models/${e.id}.webp` : null,
     stepImages,
+    clipMs: clipCount ? steps.map((s) => Math.max(0, (s.endTimeMs ?? 0) - (s.startTimeMs ?? 0))) : [],
   });
 }
 models.sort((a, b) => (catalogRank[a.catalog] ?? 9) - (catalogRank[b.catalog] ?? 9) || a.order - b.order);

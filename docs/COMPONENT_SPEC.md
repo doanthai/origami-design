@@ -1,4 +1,4 @@
-# Component spec (Home phase)
+# Component spec
 
 All sizes in dp (1 CSS px in the device frame = 1 dp). Tokens: `src/styles/tokens.css`. CSS: `src/styles/components.css`.
 Suggested Compose names in **bold**; existing Android component it replaces in `code`.
@@ -33,3 +33,30 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **StateView** | offline/empty states | 168 lavender circle art, Screen title, body `textSecondary` ≤280, primary Retry | — |
 | **Skeleton** | — | `skeleton #EFE9FB` blocks with matching radii, shimmer 1.3 s | — |
 | **Toast** | `MainActions.toast` | dark pill (`textPrimary`), white Supporting text, above nav | in/out 2.4 s |
+
+## Added in Phase 4
+| Component | Replaces | Anatomy & key values | States |
+|---|---|---|---|
+| **AppTopBar** | `AppTopBar` | h64; back = 44 white disc; title Fredoka 600 20 (or centred Card 16/700 + Meta subtitle for the Viewer); trailing icon discs; transparent variant on art | elevated on scroll |
+| **TabTitleBar** | tab headers | Screen 24 title + CoinPill | elevated |
+| **Tabs** | `CatalogTabs`, Creations tabs | label (Card 16 or Section 20) + count Meta; 4 dp `primaryStrong` pill indicator under the selected tab | indicator scaleX 0→1, 200 ms |
+| **SearchField** | search `TextField` | h52, r16, white + 1 dp `outline`, leading search 20, clear 40 disc | focus: 2 dp `primaryStrong` ring |
+| **Switch** | `PaperSwitch` | 52×32 track; off = `disabledContainer` + 2 dp `outlineStrong`, 16 thumb; on = `primaryStrong` track, 24 white thumb with check | spring thumb |
+| **Group / Row** | Profile rows | Group title Badge `textSecondary`; card r24 white shadow-1; Row min-h 64, 40 icon well r14 `primaryContainer`, title Card, sub Supporting, value Supporting, chevron | danger row = `error` + `errorContainer` icon |
+| **Segmented** | Appearance text size, AM/PM | pill track `primaryContainer`, items min-h 44, selected = white + shadow-1 | — |
+| **Polaroid** | `PolaroidFrame` | white r18, pad 10, photo r12 square, caption Card + date Meta; slight ±1.5–4° tilt | press |
+| **MetaPill** | `MetaPill` | h28 pill white + 1 dp outline, Meta | strong / muted |
+| **SegmentedProgress** | `FoldProgress(segments)` | ≤24 steps: segments h8 gap 3 `primaryContainer` → `primaryStrong`; >24: continuous bar | — |
+| **StepFrame** | `StepFrame` | white r24 shadow-1, inset 12, image `contain`, max-h 1.15× width; swipe ←/→ | step change: 240 ms fade + 14 % slide |
+| **WatchChip** | `WatchChip` | white pill h44 overlapping the frame bottom by 22 dp, 32 `primaryStrong` play disc + “Watch this step · 0:13” | — |
+| **StepRail** | `StepRail` | 52 r14 thumbs; done `primaryContainer`; current 2.5 dp `primaryStrong` ring + number badge; grid button opens Select-step sheet (3-col) | auto-centres current |
+| **RoundNavButton** | `RoundNavButton` | 56 white circle, 1.5 dp `outlineStrong`; disabled = `outline` + `disabledContent` | — |
+| **FoldBoard** | `FoldPaper` | diamond = centre square (½) + 4 flaps; flap rotationX 0→180° about its fold line (520 ms); back face = ¼ hidden image; reveal fade 500 ms after 420 ms; dashed target square | hint arrows bob 1.2 s |
+| **FoldPad** | fold pad | white r24 card; caption + 4 corner dots; 4 RoundNavButtons (selected = `primaryContainer`) | — |
+| **LevelNode** | `LevelNode` | done 60 r22 white + picture + mint check; current 80 r28 `primary` + crane + pulse ring; locked 52 r18 `disabledContainer` + lock; number chip | — |
+| **ThemeTile** | `ThemeTile` | r16 aspect 0.8 paper texture; badge pill: In use (`primaryStrong`, check) / Owned / coin price; selected 3 dp ring | — |
+| **WalletCard** | store header | r28 `pastelYellow`, Badge `warning`, Fredoka 40 count + coin 34, coin-stack art | — |
+| **LangRow** | language rows | min-h 64 r16 white + outline, 36 round flag, radio 22; selected `primaryContainer` + 2 dp `primaryStrong` | — |
+| **Radio** | sort / reasons | 22 ring 2 dp `outlineStrong`; on = `primaryStrong` dot with white gap | — |
+| **FullNativePage** | `funnel_native_onboarding_full` | full-bleed white page, media r24, info row, tonal CTA, “Ad” badge + 3-2-1 countdown then close | — |
+| **Snackbar (Undo)** | Creations remove | dark pill + `hero`-coloured action | 4 s |

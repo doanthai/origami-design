@@ -1,12 +1,11 @@
-/** Dialogs reachable from Home: Rate reward · Free coins · Reward Calendar · Exit confirm · Model sheet (Phase-4 stub). */
-import { useEffect, useState } from 'react';
-import { Dialog, BottomSheet } from '../components/Overlays';
-import { Button, DifficultyBadge, LockBadge, ModelArt } from '../components/Primitives';
+/** Dialogs reachable from Home: Rate reward · Free coins · Reward Calendar · Exit confirm. */
+import { useState } from 'react';
+import { Dialog } from '../components/Overlays';
+import { Button, ModelArt } from '../components/Primitives';
 import { Icon } from '../components/Icon';
 import { beginnerPicks, modelById, models, pastelFor, priceOf, type Model } from '../data/content';
 import { todayKey, useStore } from '../data/store';
 import { S } from '../data/strings';
-import { useOpenViewer, useRewarded } from './flows';
 
 export function RateDialog() {
   const st = useStore();
@@ -31,7 +30,6 @@ export function RateDialog() {
 
 export function BalancePlusDialog() {
   const st = useStore();
-  const rewarded = useRewarded();
   const close = () => st.close('balancePlus');
   return (
     <Dialog onDismiss={close} label={S.rw_free_coins_title}>
@@ -39,7 +37,7 @@ export function BalancePlusDialog() {
       <h2 className="dialog__title t-screen">{S.rw_free_coins_title}</h2>
       <p className="dialog__body t-body">{S.rw_free_coins_body(100)}</p>
       <div className="dialog__actions">
-        <Button full icon="adPlay" onClick={() => { close(); rewarded('coins', { n: '100' }); }}>{S.rw_watch_plus_coins(100)}</Button>
+        <Button full icon="adPlay" onClick={() => { close(); st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); }); }}>{S.rw_watch_plus_coins(100)}</Button>
         <Button full variant="secondary" size="md" onClick={() => { close(); st.navigate({ name: 'store' }); }}>{S.a_coin_store}</Button>
         <Button full variant="text" size="md" onClick={close}>{S.a_not_now}</Button>
       </div>
@@ -77,35 +75,24 @@ function giftCandidate(maxPrice: number, unlocked: string[]): Model | null {
 
 export function CalendarDialog() {
   const st = useStore();
-  const rewarded = useRewarded();
   const { player } = st.s;
   const todayIndex = player.calendarClaims % 7;
   const day = WEEK[todayIndex];
-  const [result, setResult] = useState<{ day: number; coins: number; modelId: string | null; doubled: boolean } | null>(null);
+  const [result, setResult] = useState<{ day: number; coins: number; modelId: string | null } | null>(null);
   const close = () => st.close('calendar');
 
-  useEffect(() => {
-    const on = (e: Event) => {
-      const d = (e as CustomEvent).detail as Record<string, string>;
-      if (d.reward === 'calendar') {
-        const gift = day.model ? giftCandidate(day.model, player.unlocked) : null;
-        st.setPlayer({
-          coins: player.coins + day.coins,
-          lastDailyDay: todayKey(),
-          calendarClaims: player.calendarClaims + 1,
-          unlocked: gift ? [...player.unlocked, gift.id] : player.unlocked,
-        });
-        setResult({ day: day.day, coins: day.coins, modelId: gift?.id ?? null, doubled: false });
-      } else if (d.reward === 'calendarDouble' && result) {
-        const bonus = result.coins > 0 ? result.coins : 100;
-        st.addCoins(bonus);
-        st.toast(S.a_plus_coins(bonus));
-        close();
-      }
-    };
-    window.addEventListener('proto-reward', on);
-    return () => window.removeEventListener('proto-reward', on);
+  // Reward is granted only after the rewarded ad completes (RewardGate onEarned) — or directly when ads are off.
+  const claim = () => st.withReward(() => {
+    const gift = day.model ? giftCandidate(day.model, player.unlocked) : null;
+    st.updatePlayer((p) => ({
+      coins: p.coins + day.coins,
+      lastDailyDay: todayKey(),
+      calendarClaims: p.calendarClaims + 1,
+      unlocked: gift ? [...p.unlocked, gift.id] : p.unlocked,
+    }));
+    setResult({ day: day.day, coins: day.coins, modelId: gift?.id ?? null });
   });
+  const double = (bonus: number) => st.withReward(() => { st.addCoins(bonus); st.toast(S.a_plus_coins(bonus)); close(); });
 
   if (result) {
     const m = result.modelId ? modelById(result.modelId) : null;
@@ -131,7 +118,7 @@ export function CalendarDialog() {
         )}
         {st.adsOn && <p className="t-support c-strong" style={{ marginTop: 16, fontWeight: 700 }}>{S.rc_bonus_title(bonus)}</p>}
         <div className="dialog__actions" style={st.adsOn ? { marginTop: 8 } : undefined}>
-          {st.adsOn && <Button full icon="adPlay" onClick={() => rewarded('calendarDouble')}>{S.rw_watch_double_bonus}</Button>}
+          {st.adsOn && <Button full icon="adPlay" onClick={() => double(bonus)}>{S.rw_watch_double_bonus}</Button>}
           <Button full variant={st.adsOn ? 'text' : 'primary'} size={st.adsOn ? 'md' : 'lg'} onClick={close}>{st.adsOn ? S.rc_no_thanks : S.a_got_it}</Button>
         </div>
       </Dialog>
@@ -166,40 +153,12 @@ export function CalendarDialog() {
       </div>
       <div className="dialog__actions">
         {st.canClaimDaily ? (
-          <Button full icon={st.adsOn ? 'adPlay' : 'gift'} onClick={() => rewarded('calendar')}>{S.rc_claim_cta}</Button>
+          <Button full icon={st.adsOn ? 'adPlay' : 'gift'} onClick={claim}>{S.rc_claim_cta}</Button>
         ) : (
           <p className="t-support c-secondary">{S.rc_come_back(((player.calendarClaims) % 7) + 1)}</p>
         )}
         <Button full variant="text" size="md" onClick={close}>{S.a_not_now}</Button>
       </div>
     </Dialog>
-  );
-}
-
-/** Model detail is Phase 4. This stub keeps Home's tap targets testable and previews the sheet component. */
-export function ModelSheetStub({ id }: { id: string }) {
-  const st = useStore();
-  const openViewer = useOpenViewer();
-  const m = modelById(id);
-  if (!m) return null;
-  const locked = st.isLocked(m.id);
-  const close = () => st.close('modelSheet');
-  return (
-    <BottomSheet onDismiss={close} label={m.name}>
-      <span className="placeholder__tag t-badge" style={{ display: 'inline-block', marginBottom: 12 }}>Phase 4 · detail not designed yet</span>
-      <div style={{ background: pastelFor(m.category, m.categoryId), borderRadius: 24, height: 200, display: 'grid', placeItems: 'center' }}>
-        <ModelArt model={m} style={{ height: 160, objectFit: 'contain' }} />
-      </div>
-      <h2 className="t-screen" style={{ marginTop: 16 }}>{m.name}</h2>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }} className="t-support c-secondary">
-        <DifficultyBadge model={m} /> {S.a_n_steps(m.stepCount)} {locked && <LockBadge price={priceOf(m)} />}
-      </div>
-      <div style={{ marginTop: 24 }}>
-        <Button full icon={locked ? 'lock' : 'play'} onClick={() => {
-          if (locked) { st.toast('Unlock flow — Phase 4'); return; }
-          close(); openViewer(m.id);
-        }}>{locked ? `Unlock · ${priceOf(m)} coins` : 'Start fold'}</Button>
-      </div>
-    </BottomSheet>
   );
 }

@@ -4,7 +4,7 @@ Interactive HTML5 prototype of the Origami Lab Android app re-skinned with the *
 (`DESIGN.md`). It is a design-validation tool, not a replacement for the native app (no WebView embedding).
 
 **Live review build:** https://doanthai.github.io/origami-design/
-**Status:** Phase 3 — Home screen ready for review. Other screens are navigable stubs (Phase 4, after approval).
+**Status:** Phase 4 — every existing screen, sheet and dialog is prototyped. Next: final approval → Phase 5 handoff.
 
 ## Run locally
 ```bash
@@ -19,9 +19,13 @@ Other scripts: `npm run build` (static build in `dist/`), `npm run sync-assets` 
   (320–430), font scale, ads on/off, Premium, bottom ad mode, hero/loading/offline/daily states, CTA colour option, opens
   any Home dialog, and resets user data. A **Tokens** tab shows live design tokens.
 - Phone: open the same URL — the app fills the screen, no frame or panel.
-- Every view is a link: `#/home?hero=resume&ads=0&width=360`. Useful params: `hero=first|resume|again`,
+- Every view is a link: `#/home?hero=resume&ads=0&width=360`, `#/viewer/origami_1?step=4`, `#/level/16`,
+  `#/creations?user=returning&tab=favs`, `#/onboarding`. Useful params: `hero=first|resume|again`,
   `screen=loading|error`, `premium=1`, `ads=0`, `bottomAd=native|banner|off`, `daily=claimable|claimed`,
-  `fontScale=1.3`, `cta=lavender`, `intro=0` (skip coach + calendar), `coach=done`, `scroll=640`.
+  `fontScale=1.3`, `cta=lavender`, `intro=0` (skip coach tours + calendar), `coach=done`, `scroll=640`,
+  `user=returning` (seeded progress, photos, favourites, level 16), `screen=empty`.
+- Best demo paths: Viewer → **Penguin** (all 8 real step photos) · Mini Fold → **Level 1** (swipe or arrows) ·
+  Discover → any locked model → Unlock → watch ads → Start fold → finish → Take photo → Save.
 - `Esc` or the ◁ in the simulated nav bar = Android Back (dismiss → pop → exit confirm).
 
 ## Structure

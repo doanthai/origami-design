@@ -20,6 +20,8 @@ export interface Model {
   isHot: boolean;
   thumb: string | null;
   stepImages: (string | null)[];
+  /** Per-step clip duration (ms); empty when the model has no video. */
+  clipMs: number[];
 }
 
 export interface Category {
@@ -125,3 +127,78 @@ export const CATALOG_PASTEL: Record<CatalogId, string> = {
   kirigami: 'var(--c-pastel-blue)',
   'origami-3d': 'var(--c-pastel-yellow)',
 };
+
+// ── Discover filtering (ContentRepo.filter + DiscoverLaunch.discoverResults) ──
+export type Sort = 'popular' | 'newest' | 'time' | 'difficulty';
+export type TimeBucket = 'quick' | 'standard' | 'long';
+export interface FilterState { sort: Sort; difficulties: Difficulty[]; times: TimeBucket[]; categories: number[] }
+export const DEFAULT_FILTER: FilterState = { sort: 'popular', difficulties: [], times: [], categories: [] };
+export const filterCount = (f: FilterState) => f.difficulties.length + f.times.length + f.categories.length + (f.sort !== 'popular' ? 1 : 0);
+
+/** ≈ 40 s per step. */
+export const estimatedMin = (m: Model) => Math.max(1, Math.ceil((m.stepCount * 40) / 60));
+export const timeBucket = (m: Model): TimeBucket => { const t = estimatedMin(m); return t < 5 ? 'quick' : t <= 15 ? 'standard' : 'long'; };
+const idNumber = (id: string) => Number(id.split('_').pop()) || 0;
+
+function matches(m: Model, q: string) {
+  const s = q.toLowerCase();
+  const cat = CATALOGS.find((c) => c.id === m.catalog)?.label ?? '';
+  return m.name.toLowerCase().includes(s) || (m.category ?? '').toLowerCase().includes(s) || difficultyOf(m).includes(s) || cat.toLowerCase().includes(s);
+}
+
+export function discoverResults(catalog: CatalogId, chip: number | null, f: FilterState, query: string): Model[] {
+  const q = query.trim();
+  let list = modelsIn(catalog)
+    .filter((m) => f.difficulties.length === 0 || f.difficulties.includes(difficultyOf(m)))
+    .filter((m) => f.times.length === 0 || f.times.includes(timeBucket(m)))
+    .filter((m) => !q || matches(m, q));
+  const cats = new Set([...f.categories, ...(chip != null ? [chip] : [])]);
+  if (cats.size) list = list.filter((m) => (m.categoryId != null && cats.has(m.categoryId)) || (cats.has(HOT_CATEGORY) && m.isHot));
+  switch (f.sort) {
+    case 'popular': return list.sort((a, b) => a.order - b.order);
+    case 'newest': return list.sort((a, b) => idNumber(b.id) - idNumber(a.id));
+    case 'time': return list.sort((a, b) => a.stepCount - b.stepCount || a.order - b.order);
+    case 'difficulty': return list.sort((a, b) => a.stepCount - b.stepCount || a.name.localeCompare(b.name));
+  }
+}
+
+/** Ads Plan list rule: first ad after 3 items, then every 5; only when ≥ 8 items. */
+export const LIST_AD = { first: 3, every: 5, min: 8 };
+export const isListAdSlotAfter = (count: number) => count === LIST_AD.first || (count > LIST_AD.first && (count - LIST_AD.first) % LIST_AD.every === 0);
+
+export const PAPER_SPEC: Record<CatalogId, { size: string; ratio: string; gsm: string; type: string }> = {
+  origami: { size: '15 × 15 cm', ratio: '1 : 1 square', gsm: '70–80 GSM', type: 'Kami' },
+  kirigami: { size: '15 × 15 cm', ratio: '1 : 1 square', gsm: '80–120 GSM', type: 'Copy paper or light card' },
+  'origami-3d': { size: '7.5 × 3.75 cm units', ratio: '2 : 1 rectangle', gsm: '70–80 GSM', type: 'Kami, many units' },
+};
+
+/** Next model in the same catalog by order (wraps) — ContentRepo.nextModel. */
+export function nextModel(id: string): Model | null {
+  const m = modelById(id); if (!m) return null;
+  const list = modelsIn(m.catalog).slice().sort((a, b) => a.order - b.order);
+  if (list.length < 2) return null;
+  return list[(list.findIndex((x) => x.id === id) + 1) % list.length];
+}
+/** n models of the same category (excluding id), topped up from the same catalog — ContentRepo.related. */
+export function related(id: string, n = 8): Model[] {
+  const m = modelById(id); if (!m) return [];
+  const same = modelsIn(m.catalog).filter((x) => x.id !== id);
+  const byCat = same.filter((x) => x.categoryId === m.categoryId);
+  return [...byCat, ...same.filter((x) => x.categoryId !== m.categoryId)].slice(0, n);
+}
+/** Hidden picture of Mini Fold level n: models[(n-1) % size] in manifest order (origami → kirigami → 3d). */
+export function levelModel(level: number): Model {
+  return models[(((level - 1) % models.length) + models.length) % models.length];
+}
+/** Prototype: nearest model with an offline thumbnail (only 40/145 are mirrored). */
+export function levelArt(level: number): string | null {
+  for (let i = 0; i < models.length; i++) {
+    const m = levelModel(level + i);
+    if (m.thumb) return m.thumb;
+  }
+  return null;
+}
+
+export interface PaperTheme { id: string; name: string; order: number; image: string | null }
+export const papers: PaperTheme[] = (raw as { papers: PaperTheme[] }).papers;
+export const THEME_PRICE = 500;

@@ -1,19 +1,24 @@
 import { useStore } from '../data/store';
 
-/** Opening the viewer from Home/Detail goes through inter_function when ads are on (MainScreen FunctionInter.showThen). */
+/**
+ * Open the viewer the way MainScreen does: a locked model goes to the detail sheet (where it can be bought);
+ * otherwise `inter_function` runs first (FunctionInter.showThen) and then the viewer opens.
+ */
 export function useOpenViewer() {
   const st = useStore();
-  return (id: string) => {
-    if (st.adsOn) st.open({ kind: 'interstitial', data: { next: 'viewer', id } });
-    else st.navigate({ name: 'viewer', params: { id } });
+  return (id: string, step?: number) => {
+    if (st.isLocked(id)) { st.open({ kind: 'modelSheet', data: { id } }); return; }
+    st.withInter(() => st.navigate({ name: 'viewer', params: { id, ...(step != null ? { step: String(step) } : {}) } }));
   };
 }
 
-/** Rewarded flow: run the simulated rewarded ad, then grant. Ads off / premium ⇒ grant immediately. */
-export function useRewarded() {
+export function useOpenModel() {
   const st = useStore();
-  return (reward: string, data: Record<string, string> = {}) => {
-    if (st.adsOn) st.open({ kind: 'rewarded', data: { reward, ...data } });
-    else window.dispatchEvent(new CustomEvent('proto-reward', { detail: { reward, ...data } }));
-  };
+  return (id: string) => st.open({ kind: 'modelSheet', data: { id } });
+}
+
+/** Discover opens with popUpTo(startDestination) like MainActions.openDiscover. */
+export function useOpenDiscover() {
+  const st = useStore();
+  return (params: Record<string, string> = {}) => st.navigate({ name: 'discover', params }, { popToHome: true });
 }

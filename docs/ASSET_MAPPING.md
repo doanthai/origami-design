@@ -43,7 +43,44 @@ Not copied / rendered differently
 | `public/assets/ui/avatar_crane.webp` | `app/src/main/res/drawable-nodpi/avatar_crane.webp` | Profile avatar |
 | `public/assets/ui/placeholder_paper.webp` | `app/src/main/res/drawable-nodpi/placeholder_paper.webp` | Image placeholder |
 | `public/assets/ui/ic_crane_glyph.svg` | `blueprint/design_previews/assets/ic_crane_glyph.svg` | Crane glyph (vector) — fallback thumb + Game tab |
+| `public/assets/ui/ic_fold_valley.svg` | `blueprint/design_previews/assets/ic_fold_valley.svg` | Basic folds guide — valley |
+| `public/assets/ui/ic_fold_mountain.svg` | `blueprint/design_previews/assets/ic_fold_mountain.svg` | Basic folds guide — mountain |
+| `public/assets/ui/ic_fold_squash.svg` | `blueprint/design_previews/assets/ic_fold_squash.svg` | Basic folds guide — squash |
+| `public/assets/ui/ic_fold_petal.svg` | `blueprint/design_previews/assets/ic_fold_petal.svg` | Basic folds guide — petal |
+| `public/assets/ui/ic_fold_inside_reverse.svg` | `blueprint/design_previews/assets/ic_fold_inside_reverse.svg` | Basic folds guide — inside reverse |
+| `public/assets/ui/ic_fold_outside_reverse.svg` | `blueprint/design_previews/assets/ic_fold_outside_reverse.svg` | Basic folds guide — outside reverse |
+| `public/assets/flags/flag_ar.png` | `app/src/main/res/drawable-nodpi/flag_ar.png` | Language flag ar |
+| `public/assets/flags/flag_de.png` | `app/src/main/res/drawable-nodpi/flag_de.png` | Language flag de |
+| `public/assets/flags/flag_de_at.png` | `app/src/main/res/drawable-nodpi/flag_de_at.png` | Language flag de_at |
+| `public/assets/flags/flag_de_ch.png` | `app/src/main/res/drawable-nodpi/flag_de_ch.png` | Language flag de_ch |
+| `public/assets/flags/flag_en_au.png` | `app/src/main/res/drawable-nodpi/flag_en_au.png` | Language flag en_au |
+| `public/assets/flags/flag_en_ca.png` | `app/src/main/res/drawable-nodpi/flag_en_ca.png` | Language flag en_ca |
+| `public/assets/flags/flag_en_gb.png` | `app/src/main/res/drawable-nodpi/flag_en_gb.png` | Language flag en_gb |
+| `public/assets/flags/flag_en_in.png` | `app/src/main/res/drawable-nodpi/flag_en_in.png` | Language flag en_in |
+| `public/assets/flags/flag_en_us.png` | `app/src/main/res/drawable-nodpi/flag_en_us.png` | Language flag en_us |
+| `public/assets/flags/flag_es.png` | `app/src/main/res/drawable-nodpi/flag_es.png` | Language flag es |
+| `public/assets/flags/flag_es_ar.png` | `app/src/main/res/drawable-nodpi/flag_es_ar.png` | Language flag es_ar |
+| `public/assets/flags/flag_es_mx.png` | `app/src/main/res/drawable-nodpi/flag_es_mx.png` | Language flag es_mx |
+| `public/assets/flags/flag_fr.png` | `app/src/main/res/drawable-nodpi/flag_fr.png` | Language flag fr |
+| `public/assets/flags/flag_hi.png` | `app/src/main/res/drawable-nodpi/flag_hi.png` | Language flag hi |
+| `public/assets/flags/flag_ja.png` | `app/src/main/res/drawable-nodpi/flag_ja.png` | Language flag ja |
+| `public/assets/flags/flag_ko.png` | `app/src/main/res/drawable-nodpi/flag_ko.png` | Language flag ko |
+| `public/assets/flags/flag_pt.png` | `app/src/main/res/drawable-nodpi/flag_pt.png` | Language flag pt |
+| `public/assets/flags/flag_pt_br.png` | `app/src/main/res/drawable-nodpi/flag_pt_br.png` | Language flag pt_br |
+| `public/assets/flags/flag_ru.png` | `app/src/main/res/drawable-nodpi/flag_ru.png` | Language flag ru |
+| `public/assets/flags/flag_vi.png` | `app/src/main/res/drawable-nodpi/flag_vi.png` | Language flag vi |
+| `public/assets/flags/flag_zh.png` | `app/src/main/res/drawable-nodpi/flag_zh.png` | Language flag zh |
+| `public/assets/flags/flag_zh_tw.png` | `app/src/main/res/drawable-nodpi/flag_zh_tw.png` | Language flag zh_tw |
+| `public/assets/photos/cat_user.jpg` | `blueprint/design_previews/assets/photos/cat_user.jpg` | Simulated user photo (Creations / camera capture) |
+| `public/assets/photos/crystal_user.jpg` | `blueprint/design_previews/assets/photos/crystal_user.jpg` | Simulated user photo (Creations / camera capture) |
+| `public/assets/clips/origami_1_step5_frame.jpg` | `blueprint/design_previews/assets/clip/origami_1_step5_frame.jpg` | Step clip poster — Penguin step 5 |
 | `public/assets/models/origami_98.webp` | `blueprint/design_previews/assets/thumbs/origami_98.webp` | Thumbnail — Cute Cat |
+| `public/assets/steps/origami_98_5.webp` | `blueprint/design_previews/assets/c_steps/origami_98_5.webp` | Step 5 — Cute Cat |
+| `public/assets/steps/origami_98_6.webp` | `blueprint/design_previews/assets/c_steps/origami_98_6.webp` | Step 6 — Cute Cat |
+| `public/assets/steps/origami_98_7.webp` | `blueprint/design_previews/assets/c_steps/origami_98_7.webp` | Step 7 — Cute Cat |
+| `public/assets/steps/origami_98_8.webp` | `blueprint/design_previews/assets/c_steps/origami_98_8.webp` | Step 8 — Cute Cat |
+| `public/assets/steps/origami_98_9.webp` | `blueprint/design_previews/assets/c_steps/origami_98_9.webp` | Step 9 — Cute Cat |
+| `public/assets/steps/origami_98_10.webp` | `blueprint/design_previews/assets/c_steps/origami_98_10.webp` | Step 10 — Cute Cat |
 | `public/assets/models/origami_91.webp` | `blueprint/design_previews/assets/thumbs/origami_91.webp` | Thumbnail — Eagle |
 | `public/assets/models/origami_90.webp` | `blueprint/design_previews/assets/thumbs/origami_90.webp` | Thumbnail — Koi Fish |
 | `public/assets/models/origami_87.webp` | `blueprint/design_previews/assets/thumbs/origami_87.webp` | Thumbnail — Bunny |
@@ -58,9 +95,12 @@ Not copied / rendered differently
 | `public/assets/steps/origami_1_6.webp` | `blueprint/design_previews/assets/steps/origami_1_6.webp` | Step 6 — Penguin |
 | `public/assets/steps/origami_1_7.webp` | `blueprint/design_previews/assets/steps/origami_1_7.webp` | Step 7 — Penguin |
 | `public/assets/steps/origami_1_8.webp` | `blueprint/design_previews/assets/steps/origami_1_8.webp` | Step 8 — Penguin |
+| `public/assets/models/origami_2.webp` | `blueprint/design_previews/assets/steps/origami_2_thumb.webp` | Thumbnail — Sea Lion (from steps mirror) |
 | `public/assets/models/origami_3.webp` | `blueprint/design_previews/assets/thumbs/origami_3.webp` | Thumbnail — Whale |
 | `public/assets/models/origami_5.webp` | `blueprint/design_previews/assets/thumbs/origami_5.webp` | Thumbnail — Rabbit |
 | `public/assets/models/origami_28.webp` | `blueprint/design_previews/assets/thumbs/origami_28.webp` | Thumbnail — Duck |
+| `public/assets/models/origami_73.webp` | `blueprint/design_previews/assets/steps/origami_73_thumb.webp` | Thumbnail — Cat (from steps mirror) |
+| `public/assets/models/origami_4.webp` | `blueprint/design_previews/assets/steps/origami_4_thumb.webp` | Thumbnail — Elephant (from steps mirror) |
 | `public/assets/models/origami_95.webp` | `blueprint/design_previews/assets/thumbs/origami_95.webp` | Thumbnail — Snowflake |
 | `public/assets/models/origami_7.webp` | `blueprint/design_previews/assets/thumbs/origami_7.webp` | Thumbnail — Tulip |
 | `public/assets/models/origami_8.webp` | `blueprint/design_previews/assets/thumbs/origami_8.webp` | Thumbnail — Grass |

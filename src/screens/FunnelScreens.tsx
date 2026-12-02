@@ -1,0 +1,234 @@
+/**
+ * Funnel (XML activities in funnel/, copy-mode bbl1) re-skinned: Splash · Language · Onboarding · Welcome back ·
+ * Uninstall warning / reason. Ad placements follow OnboardingActivity: 5 pages = content (native_ob1) · FULL native
+ * (native_full_ob_1, 3-2-1 countdown) · content (native_ob3) · FULL native (native_full_ob_2) · content (native_ob4);
+ * leaving ⇒ inter_onboarding ⇒ Home.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../components/Primitives';
+import { NativeSmallAd } from '../components/Ads';
+import { Icon } from '../components/Icon';
+import { Blob } from '../components/Primitives';
+import { useStore } from '../data/store';
+import { S } from '../data/strings';
+import { LangRow } from './SettingsScreens';
+
+/* ═════════════ Splash ═════════════ */
+export function SplashScreen() {
+  const st = useStore();
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setP((v) => Math.min(1, v + 0.04)), 90);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (p < 1) return;
+    // inter_splash / app-open after load, then first run ⇒ Language, else Home.
+    st.withInter(() => st.navigate({ name: st.route.params?.next === 'home' ? 'home' : 'lang-select' }, { popToHome: true }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p >= 1]);
+  return (
+    <div className="screen funnel splash">
+      <Blob className="splash__blob splash__blob--a" />
+      <Blob className="splash__blob splash__blob--b" variant={1} />
+      <div className="splash__center">
+        <span className="splash__mark"><Icon name="crane" size={64} /></span>
+        <h1 className="t-display" style={{ fontSize: 'calc(34px * var(--fs))', lineHeight: 1.15 }}>{S.app_name}</h1>
+        <p className="t-body c-secondary" style={{ textAlign: 'center', maxWidth: 260 }}>{S.splash_tagline}</p>
+        <div className="splash__progress"><div style={{ width: `${p * 100}%` }} /></div>
+      </div>
+      {st.adsOn && <div className="funnel__ad"><NativeSmallAd placement="native_splash" /></div>}
+    </div>
+  );
+}
+
+/* ═════════════ Language (first run) ═════════════ */
+const FUNNEL_LANGS: { name: string; tag: string; flag: string; variants?: [string, string, string][] }[] = [
+  { name: 'English', tag: 'en', flag: 'en_us', variants: [['United States', 'en-US', 'en_us'], ['United Kingdom', 'en-GB', 'en_gb'], ['India', 'en-IN', 'en_in'], ['Australia', 'en-AU', 'en_au'], ['Canada', 'en-CA', 'en_ca']] },
+  { name: 'Español', tag: 'es', flag: 'es', variants: [['España', 'es-ES', 'es'], ['México', 'es-MX', 'es_mx'], ['Argentina', 'es-AR', 'es_ar']] },
+  { name: 'Português', tag: 'pt', flag: 'pt', variants: [['Portugal', 'pt-PT', 'pt'], ['Brasil', 'pt-BR', 'pt_br']] },
+  { name: 'Français', tag: 'fr', flag: 'fr', variants: [['France', 'fr-FR', 'fr'], ['Canada', 'fr-CA', 'en_ca']] },
+  { name: 'Deutsch', tag: 'de', flag: 'de', variants: [['Deutschland', 'de-DE', 'de'], ['Österreich', 'de-AT', 'de_at'], ['Schweiz', 'de-CH', 'de_ch']] },
+  { name: 'Tiếng Việt', tag: 'vi', flag: 'vi' },
+  { name: '日本語', tag: 'ja', flag: 'ja' },
+  { name: '한국어', tag: 'ko', flag: 'ko' },
+  { name: '中文', tag: 'zh', flag: 'zh', variants: [['简体', 'zh-CN', 'zh'], ['繁體', 'zh-TW', 'zh_tw']] },
+  { name: 'हिन्दी', tag: 'hi', flag: 'hi' },
+  { name: 'Русский', tag: 'ru', flag: 'ru' },
+  { name: 'العربية', tag: 'ar', flag: 'ar' },
+];
+
+export function LanguageSelectScreen() {
+  const st = useStore();
+  const [sel, setSel] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = (tag: string) => { setSel(tag); setBusy(true); setTimeout(() => setBusy(false), 700); };
+  return (
+    <div className="screen funnel">
+      <header className="top-bar">
+        <h1 className="t-screen" style={{ flex: 1 }}>{S.language}</h1>
+        <Button size="sm" disabled={!sel || busy} trailing="arrowRight" onClick={() => { st.setSettings({ language: sel!.split('-')[0] }); st.navigate({ name: 'onboarding' }); }}>{S.next}</Button>
+      </header>
+      <div className="screen__pad lang-list" role="radiogroup" style={{ paddingBottom: 120 }}>
+        {FUNNEL_LANGS.map((l) => (
+          <div key={l.tag}>
+            <LangRow name={l.name} flag={l.flag} on={sel === l.tag || (!!sel && sel.startsWith(l.tag + '-'))}
+              onClick={() => (l.variants ? setOpen(open === l.tag ? null : l.tag) : pick(l.tag))} />
+            {l.variants && open === l.tag && (
+              <div className="lang-variants">
+                {l.variants.map(([label, tag, flag]) => <LangRow key={tag} name={label} sub={tag} flag={flag} on={sel === tag} onClick={() => pick(tag)} />)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      {st.adsOn && <div className="funnel__ad funnel__ad--floating"><NativeSmallAd placement="native_language1" /></div>}
+      {busy && <div className="busy"><span className="spinner" /><span className="t-card">{S.translating}</span></div>}
+    </div>
+  );
+}
+
+/* ═════════════ Onboarding ═════════════ */
+type Page = { kind: 'content'; i: number; ad: string } | { kind: 'full'; ad: string };
+
+export function OnboardingScreen() {
+  const st = useStore();
+  const pages: Page[] = st.adsOn
+    ? [{ kind: 'content', i: 0, ad: 'native_ob1' }, { kind: 'full', ad: 'native_full_ob_1' }, { kind: 'content', i: 1, ad: 'native_ob3' }, { kind: 'full', ad: 'native_full_ob_2' }, { kind: 'content', i: 2, ad: 'native_ob4' }]
+    : [{ kind: 'content', i: 0, ad: '' }, { kind: 'content', i: 1, ad: '' }, { kind: 'content', i: 2, ad: '' }];
+  const [idx, setIdx] = useState(0);
+  const start = useRef<number | null>(null);
+  const page = pages[idx];
+  const contentIdx = pages.slice(0, idx + 1).filter((p) => p.kind === 'content').length - 1;
+  const finish = () => st.withInter(() => st.goto({ name: 'home' }));
+  const next = () => (idx >= pages.length - 1 ? finish() : setIdx(idx + 1));
+
+  return (
+    <div className="screen funnel onboarding"
+      onPointerDown={(e) => { start.current = e.clientX; }}
+      onPointerUp={(e) => { const s0 = start.current; start.current = null; if (s0 == null) return; const dx = e.clientX - s0; if (dx < -50) next(); if (dx > 50 && idx > 0) setIdx(idx - 1); }}>
+      {page.kind === 'full' ? <FullNative key={idx} placement={page.ad} onClose={next} /> : (
+        <div key={idx} className="ob-page anim-screen-push">
+          <div className="ob-page__art">
+            <Blob className="ob-page__blob" variant={page.i} />
+            <img src={`assets/ui/ob_hero_${page.i + 1}.webp`} alt="" />
+          </div>
+          <div className="ob-page__text screen__pad">
+            <h1 className="t-display"><Highlight text={S.ob[page.i][0]} hi={S.ob[page.i][1]} /></h1>
+            <p className="t-body c-secondary">{S.ob[page.i][2]}</p>
+          </div>
+          <div className="ob-page__nav screen__pad">
+            <div className="dots" aria-label={`Page ${contentIdx + 1} of 3`}>{[0, 1, 2].map((d) => <span key={d} className={d === page.i ? 'on' : ''} />)}</div>
+            <Button trailing={page.i === 2 ? undefined : 'arrowRight'} onClick={next}>{page.i === 2 ? S.onboarding_start : S.next}</Button>
+          </div>
+          {page.ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={page.ad} /></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Highlight({ text, hi }: { text: string; hi: string }) {
+  const i = text.toLowerCase().indexOf(hi.toLowerCase());
+  if (i < 0) return <>{text}</>;
+  return <>{text.slice(0, i)}<span className="hl">{text.slice(i, i + hi.length)}</span>{text.slice(i + hi.length)}</>;
+}
+
+/** Full-screen native page with 3-2-1 countdown before the close button appears. */
+function FullNative({ placement, onClose }: { placement: string; onClose: () => void }) {
+  const [n, setN] = useState(3);
+  useEffect(() => { if (n <= 0) return; const t = setTimeout(() => setN(n - 1), 1000); return () => clearTimeout(t); }, [n]);
+  return (
+    <div className="full-native" title={`native · ${placement}`}>
+      <div className="fullscreen-ad__bar">
+        <span className="ad-badge">Ad</span>
+        {n > 0 ? <span className="countdown t-meta tabular">{n}</span> : (
+          <button type="button" className="icon-btn" aria-label="Close ad" onClick={onClose}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
+        )}
+      </div>
+      <div className="full-native__media"><Icon name="adPlay" size={56} /></div>
+      <div className="full-native__info">
+        <span className="native-ad__icon" style={{ width: 56, height: 56 }}><Icon name="grid" size={24} /></span>
+        <div><div className="t-section">Ad headline goes here</div><div className="t-support c-secondary">Advertiser · Short body text for the full-screen native.</div></div>
+      </div>
+      <button type="button" className="btn btn--full t-button full-native__cta">Install</button>
+    </div>
+  );
+}
+
+/* ═════════════ Welcome back ═════════════ */
+export function WelcomeBackScreen() {
+  const st = useStore();
+  return (
+    <div className="screen funnel welcome">
+      <div className="ob-page__art" style={{ flex: 'none', height: 300 }}>
+        <Blob className="ob-page__blob" variant={1} />
+        <img src="assets/ui/ob_hero_1.webp" alt="" />
+      </div>
+      <div className="screen__pad" style={{ textAlign: 'center' }}>
+        <h1 className="t-display">{S.welcome_back_title}</h1>
+        <p className="t-body c-secondary" style={{ marginTop: 8 }}>{S.welcome_back_sub}</p>
+        <div style={{ marginTop: 24 }}><Button full onClick={() => st.withInter(() => st.goto({ name: 'home' }))}>{S.welcome_back_continue}</Button></div>
+      </div>
+      {st.adsOn && <div className="funnel__ad"><NativeSmallAd placement="native_welcome_back" /></div>}
+    </div>
+  );
+}
+
+/* ═════════════ Uninstall warning / reason ═════════════ */
+export function UninstallScreen() {
+  const st = useStore();
+  return (
+    <div className="screen funnel">
+      <header className="top-bar app-bar">
+        <button type="button" className="icon-btn press" aria-label="Back" onClick={() => st.goto({ name: 'profile' })}><span className="icon-btn__disc"><Icon name="arrowLeft" size={22} /></span></button>
+        <h1 className="t-card" style={{ flex: 1 }}>{S.funnel_uninstall_shortcut}</h1>
+      </header>
+      <div className="screen__pad">
+        <div className="uninstall-hero">
+          <img src="assets/ui/empty_creations.webp" alt="" />
+        </div>
+        <h2 className="t-screen" style={{ textAlign: 'center' }}>{S.funnel_uninstall_caution_title}</h2>
+        <ul className="caution-list">
+          {S.funnel_uninstall_cautions.map((c, i) => (
+            <li key={i}><span className="caution-list__icon"><Icon name={i === 1 ? 'images' : i === 2 ? 'refresh' : 'coin'} size={20} /></span><span className="t-body">{c}</span></li>
+          ))}
+        </ul>
+        <div className="dialog__actions">
+          <Button full icon="heart" onClick={() => st.goto({ name: 'home' })}>{S.funnel_uninstall_keep}</Button>
+          <Button full variant="text" size="md" onClick={() => st.navigate({ name: 'uninstall-reason' })}>{S.funnel_uninstall_continue}</Button>
+        </div>
+        {st.adsOn && <div style={{ marginTop: 16 }}><NativeSmallAd placement="native_delete_app_1" /></div>}
+      </div>
+    </div>
+  );
+}
+
+export function UninstallReasonScreen() {
+  const st = useStore();
+  const [sel, setSel] = useState<number | null>(null);
+  return (
+    <div className="screen funnel">
+      <header className="top-bar app-bar">
+        <button type="button" className="icon-btn press" aria-label="Back" onClick={() => st.goto({ name: 'uninstall' })}><span className="icon-btn__disc"><Icon name="arrowLeft" size={22} /></span></button>
+        <h1 className="t-card" style={{ flex: 1 }}>{S.funnel_uninstall_shortcut}</h1>
+      </header>
+      <div className="screen__pad">
+        <h2 className="t-screen" style={{ margin: '8px 0 16px' }}>{S.funnel_uninstall_reason_prompt}</h2>
+        <div className="radio-card" role="radiogroup">
+          {S.funnel_uninstall_reasons.map((r, i) => (
+            <button key={r} type="button" role="radio" aria-checked={sel === i} className="radio-row" onClick={() => setSel(i)}>
+              <span className={`radio ${sel === i ? 'radio--on' : ''}`} /><span className="t-body">{r}</span>
+            </button>
+          ))}
+        </div>
+        <div className="dialog__actions">
+          <Button full icon="heart" onClick={() => st.goto({ name: 'home' })}>{S.funnel_uninstall_keep}</Button>
+          <Button full variant="text" size="md" disabled={sel == null} onClick={() => st.withInter(() => { st.toast('System uninstall screen would open'); st.goto({ name: 'home' }); })}>{S.funnel_uninstall_continue}</Button>
+        </div>
+        {st.adsOn && <div style={{ marginTop: 16 }}><NativeSmallAd placement="native_delete_app_2" /></div>}
+      </div>
+    </div>
+  );
+}

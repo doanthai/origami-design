@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" fill="none" color="#1F2A44" stroke-linecap="round" stroke-linejoin="round">
+<!-- S21 valley · Origami Lab 05d · asset-designer tier 3 (tự vẽ, reference-informed: quy ước sơ đồ Yoshizawa–Randlett).
+     Grammar Lucide: lưới 48 (=96dp), nét giấy 1.75 (3.5dp), nét gấp 1.5, đầu tròn. Ink = currentColor (#1F2A44 ⇒ tint onSurface),
+     mũi tên = brandVermilion #D9480F, mặt giấy = surface #FFFBF3, mặt sau/lớp gấp = vàng giấy nhạt #F1E2C4.
+     Quy ước: valley = nét đứt (2.6/3) + mũi tên đầu ĐẶC · mountain = gạch-chấm + mũi tên nửa-đầu RỖNG · push = mũi tên rỗng có đuôi. -->
+<title>Valley fold</title>
+<path d="M8.00 8.00 L40.00 8.00 L40.00 40.00 L8.00 40.00 Z" fill="#FFFBF3" stroke="currentColor" stroke-width="1.75"/>
+<path d="M8.00 40.00 L40.00 8.00" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 3"/>
+<path d="M33.00 33.00 Q41.00 13.00 19.70 13.42" stroke="#D9480F" stroke-width="1.6"/>
+<path d="M15.50 13.50 L19.65 10.82 L19.75 16.02 Z" fill="#D9480F" stroke="#D9480F" stroke-width="0.8"/>
+</svg>

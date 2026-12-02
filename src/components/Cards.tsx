@@ -52,10 +52,13 @@ export function HeroCard({
 
 /* ── Tile: pastel card with art + title + count (CatalogCard / CategoryCard) ── */
 export function Tile({
-  title, count, art, color, onClick, coach, blobVariant = 0, style,
+  title, count, art, color, onClick, coach, blobVariant = 0, style, photo,
 }: {
   title: string;
+  /** < 0 hides the count line. */
   count: number;
+  /** Photographic art (e.g. Mini Fold banner) shown as a rounded inset plate instead of a cutout. */
+  photo?: boolean;
   art: string | null;
   color: string;
   onClick: () => void;
@@ -66,11 +69,10 @@ export function Tile({
   return (
     <button type="button" className="tile press" style={{ background: color, ...style }} onClick={onClick} data-coach={coach}>
       <span className="tile__art">
-        <Blob className="tile__blob" variant={blobVariant} />
-        <ModelArt src={art} alt="" />
+        {photo ? <img src={art ?? ''} alt="" className="tile__photo" /> : <><Blob className="tile__blob" variant={blobVariant} /><ModelArt src={art} alt="" /></>}
       </span>
       <span className="tile__title t-card">{title}</span>
-      <span className="tile__count t-meta">{S.model_count(count)}</span>
+      {count >= 0 && <span className="tile__count t-meta">{S.model_count(count)}</span>}
     </button>
   );
 }

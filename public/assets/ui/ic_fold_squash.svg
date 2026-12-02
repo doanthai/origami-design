@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" fill="none" color="#1F2A44" stroke-linecap="round" stroke-linejoin="round">
+<!-- S21 squash · Origami Lab 05d · asset-designer tier 3 (tự vẽ, reference-informed: quy ước sơ đồ Yoshizawa–Randlett).
+     Grammar Lucide: lưới 48 (=96dp), nét giấy 1.75 (3.5dp), nét gấp 1.5, đầu tròn. Ink = currentColor (#1F2A44 ⇒ tint onSurface),
+     mũi tên = brandVermilion #D9480F, mặt giấy = surface #FFFBF3, mặt sau/lớp gấp = vàng giấy nhạt #F1E2C4.
+     Quy ước: valley = nét đứt (2.6/3) + mũi tên đầu ĐẶC · mountain = gạch-chấm + mũi tên nửa-đầu RỖNG · push = mũi tên rỗng có đuôi. -->
+<title>Squash fold</title>
+<path d="M5.00 40.00 L43.00 40.00 L24.00 15.00 Z" fill="#F1E2C4" stroke="currentColor" stroke-width="1.5"/>
+<path d="M24.00 15.00 L33.00 40.00 L15.00 40.00 Z" fill="#FFFBF3" stroke="currentColor" stroke-width="1.75"/>
+<path d="M24.00 15.00 L24.00 40.00" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 3"/>
+<path d="M24.00 14.00 L21.00 9.80 L22.90 9.80 L22.90 5.00 L25.10 5.00 L25.10 9.80 L27.00 9.80 Z" fill="#FFFBF3" stroke="#D9480F" stroke-width="1.3"/>
+<path d="M21.50 31.00 Q16.00 25.00 12.65 31.03" stroke="#D9480F" stroke-width="1.4"/>
+<path d="M11.00 34.00 L10.82 30.01 L14.49 32.05 Z" fill="#D9480F" stroke="#D9480F" stroke-width="0.8"/>
+<path d="M26.50 31.00 Q32.00 25.00 35.35 31.03" stroke="#D9480F" stroke-width="1.4"/>
+<path d="M37.00 34.00 L33.51 32.05 L37.18 30.01 Z" fill="#D9480F" stroke="#D9480F" stroke-width="0.8"/>
+</svg>

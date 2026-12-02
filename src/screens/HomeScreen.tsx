@@ -23,7 +23,7 @@ import {
 } from '../data/content';
 import { resolveHero, useStore } from '../data/store';
 import { S } from '../data/strings';
-import { useOpenViewer } from './flows';
+import { useOpenDiscover, useOpenViewer } from './flows';
 
 function untilMidnight(now: number) {
   const d = new Date(now);
@@ -82,8 +82,9 @@ export function HomeScreen() {
   }, [origamiCats]);
 
   const openModel = (m: Model) => st.open({ kind: 'modelSheet', data: { id: m.id } });
+  const goDiscover = useOpenDiscover();
   const openDiscover = (catalog?: string, category?: string) =>
-    st.navigate({ name: 'discover', params: { ...(catalog ? { catalog } : {}), ...(category ? { category } : {}) } });
+    goDiscover({ ...(catalog ? { catalog } : {}), ...(category ? { category } : {}) });
   const toggleFav = (id: string) => {
     const was = player.favourites.includes(id);
     st.toggleFav(id);
@@ -110,7 +111,7 @@ export function HomeScreen() {
       coins={player.coins}
       giftDot={!player.ratedClaimed}
       showPlus={adsOn}
-      onSearch={() => st.navigate({ name: 'discover', params: { focus: 'search' } })}
+      onSearch={() => goDiscover({ focus: 'search' })}
       onGift={() => st.open({ kind: 'rate' })}
       onStore={() => st.navigate({ name: 'store' })}
       onPlus={() => st.open({ kind: 'balancePlus' })}
@@ -140,9 +141,9 @@ export function HomeScreen() {
                 kind={hero.kind}
                 model={hero.model}
                 step={hero.step}
-                onPrimary={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id))}
+                onPrimary={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))}
                 onSecondary={() => (hero.kind === 'first' ? openDiscover('origami') : openModel(hero.model!))}
-                onArt={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id))}
+                onArt={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))}
               />
             </section>
           )}
@@ -168,7 +169,7 @@ export function HomeScreen() {
 
           {/* Categories */}
           <section className="screen__pad home__section" style={{ ['--i' as string]: 3 }} aria-labelledby="h-cat">
-            <SectionHeader title={S.a_categories} id="h-cat" onSeeAll={() => st.navigate({ name: 'discover', params: { catalog: 'origami', filter: 'categories' } })} seeAllLabel={S.a_see_all} />
+            <SectionHeader title={S.a_categories} id="h-cat" onSeeAll={() => goDiscover({ catalog: 'origami', filter: 'categories' })} seeAllLabel={S.a_see_all} />
             <div className="category-grid">
               {gridCats.map((c, i) => (
                 <Tile key={c.id} title={c.label} count={c.count} art={categoryArt('origami', c.id)} color={pastelFor(c.label, c.id)} blobVariant={i + 1}
@@ -188,7 +189,7 @@ export function HomeScreen() {
             <section className="home__section" style={{ ['--i' as string]: 4 }} aria-labelledby="h-beg">
               <div className="screen__pad">
                 <SectionHeader title={S.a_beginner_picks} id="h-beg" seeAllLabel={S.a_see_all}
-                  onSeeAll={() => st.navigate({ name: 'discover', params: { catalog: 'origami', sort: 'difficulty', difficulty: 'easy' } })} />
+                  onSeeAll={() => goDiscover({ catalog: 'origami', sort: 'difficulty', difficulty: 'easy' })} />
               </div>
               <div className="rail">
                 {beginner.map((m) => (

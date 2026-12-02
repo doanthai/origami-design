@@ -33,5 +33,16 @@ Folding tutorial timing is **not** changed by the reskin.
 | Toast | opacity, translationY | 0, 12 dp → 1, 0 … → 0 | 2.4 s total (10 % in / 15 % out) | |
 | Skeleton shimmer | translationX | −100 % → 100 % | 1.3 s ease-in-out loop | |
 | Top bar elevation | background, divider | transparent → `background` + 1 dp `outline` | 200 ms | when scroll > 8 dp |
-
-Completion confetti (`paper_confetti_*`) and folding-step motion belong to Phase 4 (Congrats / Viewer).
+| Viewer step change | opacity + translationX | 0, ±14 % → 1, 0 | 240 ms standard | direction follows next/previous; swipe ≥ 40 dp |
+| Viewer numeral | opacity + translationY | 0, 10 dp → 1, 0 | 200 ms decelerate | |
+| Halfway confetti | scale + opacity | 0.6 → 1.15, 0 → 1 → 0 | 1.4 s decelerate | once, at step n/2 |
+| Congrats confetti | scale, rotation, opacity | 0.6, −8°, 0 → 1, 0°, 0.35 | 1.4 s decelerate | restrained burst, settles faint |
+| Congrats / level polaroid | dialog-in | as Dialog enter | 500 ms spring | +120 ms delay on Level complete |
+| Fold flap | rotationX | 0° → 180° about fold line | 520 ms standard | `cameraDistance ≈ 12 × density`; back face visible past 90° |
+| Fold reveal | opacity | 0 → 1 | 500 ms, delay 420 ms | covers the seams of the 4 quarters |
+| Coin count-up (level complete) | integer | 0 → 10 | 45 ms per coin | |
+| Level node pulse | scale + opacity of ring | 1 → 1.12, 0.9 → 0 | 1.8 s loop | current level only |
+| Shutter flash | white overlay opacity | 1 → 0 | 120 ms | |
+| Switch thumb | position + size | 16 → 24 dp, x 8 → 24 | 200 ms spring | |
+| Tabs indicator | scaleX | 0 → 1 | 200 ms standard | |
+| Splash mark | dialog-in | scale 0.96 → 1 + rise | 600 ms spring | |

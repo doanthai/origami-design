@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" fill="none" color="#1F2A44" stroke-linecap="round" stroke-linejoin="round">
+<!-- S21 outside_reverse · Origami Lab 05d · asset-designer tier 3 (tự vẽ, reference-informed: quy ước sơ đồ Yoshizawa–Randlett).
+     Grammar Lucide: lưới 48 (=96dp), nét giấy 1.75 (3.5dp), nét gấp 1.5, đầu tròn. Ink = currentColor (#1F2A44 ⇒ tint onSurface),
+     mũi tên = brandVermilion #D9480F, mặt giấy = surface #FFFBF3, mặt sau/lớp gấp = vàng giấy nhạt #F1E2C4.
+     Quy ước: valley = nét đứt (2.6/3) + mũi tên đầu ĐẶC · mountain = gạch-chấm + mũi tên nửa-đầu RỖNG · push = mũi tên rỗng có đuôi. -->
+<title>Outside reverse fold</title>
+<path d="M6.00 42.00 L22.00 42.00 L42.00 10.00 L36.00 6.00 Z" fill="#FFFBF3" stroke="currentColor" stroke-width="1.75"/>
+<path d="M27.98 15.63 L35.19 20.89" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3.6 2.7 0.01 2.7"/>
+<path d="M38.00 4.00 Q47.00 1.00 45.57 12.40" stroke="#D9480F" stroke-width="1.4"/>
+<path d="M45.50 13.00 L43.81 9.56 L45.90 9.82" stroke="#D9480F" stroke-width="1.4"/>
+<path d="M45.50 17.00 Q45.00 29.00 40.90 29.00" stroke="#D9480F" stroke-width="1.5"/>
+<path d="M37.50 29.00 L40.90 26.80 L40.90 31.20 Z" fill="#D9480F" stroke="#D9480F" stroke-width="0.8"/>
+</svg>

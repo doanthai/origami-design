@@ -4,28 +4,28 @@ Source of truth for functionality: `app/src/main/java/com/paper/folding/origamil
 plus the XML funnel activities in `funnel/`. Navigation reference: `blueprint/design_previews/navigation_map.md`.
 
 ## Status legend
-✅ designed in the prototype · 🟡 stub (navigable placeholder) · ⏳ Phase 4
+✅ designed in the prototype (all screens, Phase 4 complete 2026-12-02)
 
 ## App-owned screens (MainActivity NavHost)
 | Route | Composable | Entry points | Prototype |
 |---|---|---|---|
 | `home` (tab 1) | `features/home/HomeScreen.kt` | start destination | ✅ `#/home` |
-| `discover` (tab 2) | `features/discover/DiscoverScreen.kt` + `FilterSheet` | Home tiles/chips/See all/search, tab | 🟡 `#/discover` |
-| — (sheet) | `features/modeldetail/ModelDetailSheet.kt` | any model card, hero | 🟡 sheet stub |
-| `viewer/{id}` | `features/viewer/ViewerScreen.kt` + `StepClipDialog`, `FoldsGuideSheet`, Leave dialog | detail Start, hero Resume/Fold again (via `inter_function`) | 🟡 `#/viewer/origami_3` |
-| `congrats/{id}` | `features/congrats/CongratsScreen.kt` + `RatePromptDialog` | viewer finish | ⏳ |
-| `game` (tab 3) | `features/game/GameMapScreen.kt` + `ThemeSheet`, `CollectSheet` | tab, Mini Fold banner | 🟡 `#/game` |
-| `level/{n}` | `features/game/LevelPlayScreen.kt` + `LevelCompleteDialog` | game map | ⏳ |
-| `camera/{id}` · `preview/{id}` | `features/camera/*` | congrats | ⏳ |
-| `creations` (tab 4) | `features/creations/CreationsScreen.kt` | tab | 🟡 `#/creations` |
-| `photo/{id}` | `features/creations/PhotoViewerScreen.kt` | creations | ⏳ |
-| `store` | `features/store/CoinStoreScreen.kt` | coin pill, viewer coin icon | 🟡 `#/store` |
-| `profile` (tab 5) | `features/profile/ProfileScreen.kt` | tab | 🟡 `#/profile` |
-| `language` · `appearance` | `features/profile/*`, `features/appearance/*` | profile | ⏳ |
+| `discover` (tab 2) | `features/discover/DiscoverScreen.kt` + `FilterSheet` | Home tiles/chips/See all/search, tab | ✅ `#/discover` |
+| — (sheet) | `features/modeldetail/ModelDetailSheet.kt` | any model card, hero | ✅ sheet (any model card) |
+| `viewer/{id}` | `features/viewer/ViewerScreen.kt` + `StepClipDialog`, `FoldsGuideSheet`, Leave dialog | detail Start, hero Resume/Fold again (via `inter_function`) | ✅ `#/viewer/origami_3` |
+| `congrats/{id}` | `features/congrats/CongratsScreen.kt` + `RatePromptDialog` | viewer finish | ✅ |
+| `game` (tab 3) | `features/game/GameMapScreen.kt` + `ThemeSheet`, `CollectSheet` | tab, Mini Fold banner | ✅ `#/game` |
+| `level/{n}` | `features/game/LevelPlayScreen.kt` + `LevelCompleteDialog` | game map | ✅ |
+| `camera/{id}` · `preview/{id}` | `features/camera/*` | congrats | ✅ |
+| `creations` (tab 4) | `features/creations/CreationsScreen.kt` | tab | ✅ `#/creations` |
+| `photo/{id}` | `features/creations/PhotoViewerScreen.kt` | creations | ✅ |
+| `store` | `features/store/CoinStoreScreen.kt` | coin pill, viewer coin icon | ✅ `#/store` |
+| `profile` (tab 5) | `features/profile/ProfileScreen.kt` | tab | ✅ `#/profile` |
+| `language` · `appearance` | `features/profile/*`, `features/appearance/*` | profile | ✅ |
 
 ## Funnel (XML activities, `funnel/` — copy-mode `bbl1`)
 Splash → Language (+ sub) → Onboarding (3 pages) → Main; Welcome-back; Uninstall warning/reason. These are View/XML screens
-with heavy native-ad placements (see `config/ads-reintegrate-2026-11-18-ket-qua.md`). Prototype: 🟡 `#/onboarding` (Phase 4).
+with heavy native-ad placements (see `config/ads-reintegrate-2026-11-18-ket-qua.md`). Prototype: ✅ `#/splash` · `#/lang-select` · `#/onboarding` · `#/welcome` · `#/uninstall` · `#/uninstall-reason`.
 
 ## Dialogs/overlays on Home (all ✅)
 | Dialog | Source | Trigger |
@@ -70,3 +70,23 @@ because none exists — ask if one is wanted.
    measures **4.46:1** (fails AA 4.5 for 16sp). Toggle in the review panel.
 5. `textMuted #706B73` fails AA on every pastel (3.96–4.37:1) → metadata on pastels uses `textSecondary`.
 6. “Airplanes” colour token bound to the app's **Vehicle** category (no Airplanes category exists).
+
+
+## Phase 4 — decisions taken (review these)
+7. **Mini Fold map** — the painted warm hills (`map_hills_tile`, `map_far_layer`) are replaced by pastel paper blobs + a
+   lavender trail; nodes: done = white tile with the revealed picture + mint check, current = lavender rounded square with
+   pulse, locked = grey with lock. Header (level · progress · Theme · Collect) wraps to two rows on narrow phones.
+8. **Fold board** — mechanic and geometry unchanged; the paper keeps the user's chosen theme texture.
+9. **Camera** keeps a dark viewfinder (camera UIs are dark by nature); controls sit on a light sheet below it.
+10. **Onboarding / Welcome back** keep the app's warm `ob_hero_*` photographs — they are real product art, but they are
+    the one place the old warm palette remains. Replace only if new illustrations are commissioned.
+11. **Congrats confetti** is one restrained burst that settles to 35 % opacity (DESIGN.md §6 “restrained”).
+12. **Viewer canvas** is plain white with no decoration; step images are never recoloured. The large step numeral uses
+    Fredoka 64 instead of the old Fraunces 88.
+13. **Profile header** becomes a lavender card (the old `profile_header` photo is not used); Coin store header becomes a
+    butter-yellow wallet card (old `store_header` not used).
+
+## Not reproducible offline (prototype limitations)
+- Step images exist for Penguin (all 8) and Cute Cat (steps 5–10) only; other models show a labelled placeholder.
+- Step clips are CDN video: the clip player is simulated (poster frame + timed progress, real per-step durations).
+- Camera/PhotoPicker use the design team's two sample photos.

@@ -1,23 +1,57 @@
 /**
  * The mobile app itself (what lives inside the device frame / fullscreen on a phone).
  * Mirrors MainActivity: NavHost + floating bottom nav on tab routes + ONE bottom ad slot under the nav
- * (BottomAdsHost; shrinks the viewport, never overlays content).
+ * (BottomAdsHost; shrinks the viewport, never overlays content). Funnel routes are separate activities (no nav/slot).
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { BottomNav } from './components/Chrome';
 import { BottomAdSlot, FullscreenAd } from './components/Ads';
 import { CoachOverlay, Toast } from './components/Overlays';
 import { Icon } from './components/Icon';
 import { HomeScreen, HOME_COACH_STEPS } from './screens/HomeScreen';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
-import { BalancePlusDialog, CalendarDialog, ExitDialog, ModelSheetStub, RateDialog } from './screens/HomeDialogs';
-import { TABS, useStore, type RouteName } from './data/store';
+import { BalancePlusDialog, CalendarDialog, ExitDialog, RateDialog } from './screens/HomeDialogs';
+import { DiscoverScreen } from './screens/DiscoverScreen';
+import { ModelDetailSheet } from './screens/ModelDetailSheet';
+import { ViewerScreen } from './screens/ViewerScreen';
+import { CongratsScreen } from './screens/CongratsScreen';
+import { GameMapScreen, LevelPlayScreen } from './screens/GameScreens';
+import { CameraScreen, CreationsScreen, PhotoPreviewScreen, PhotoViewerScreen } from './screens/MediaScreens';
+import { AppearanceScreen, CoinStoreScreen, LanguageScreen, ProfileScreen } from './screens/SettingsScreens';
+import { LanguageSelectScreen, OnboardingScreen, SplashScreen, UninstallReasonScreen, UninstallScreen, WelcomeBackScreen } from './screens/FunnelScreens';
+import { adCallbacks, FUNNEL, TABS, useStore, type RouteName } from './data/store';
+import { AppRootCtx } from './data/appRoot';
 import { S } from './data/strings';
 
-/** Routes.BOTTOM_AD_GROUPS */
+/** Routes.BOTTOM_AD_GROUPS — home = native_collapse_home ↔ banner_all · function = native_collapse_function ↔ banner_all · banner = banner_all only · null = no slot. */
 const AD_GROUP: Partial<Record<RouteName, 'home' | 'function' | 'banner' | null>> = {
   home: 'home', discover: 'home', game: 'home', creations: 'home',
-  store: 'function', viewer: 'function', congrats: 'function', profile: null,
+  store: 'function', viewer: 'function', congrats: 'function', preview: 'function', photo: 'function',
+  level: 'banner', camera: 'banner',
+  profile: null, language: null, appearance: null,
+};
+
+const SCREENS: Partial<Record<RouteName, () => ReactElement>> = {
+  home: () => <HomeScreen />,
+  discover: () => <DiscoverScreen />,
+  game: () => <GameMapScreen />,
+  creations: () => <CreationsScreen />,
+  profile: () => <ProfileScreen />,
+  store: () => <CoinStoreScreen />,
+  viewer: () => <ViewerScreen />,
+  congrats: () => <CongratsScreen />,
+  level: () => <LevelPlayScreen />,
+  camera: () => <CameraScreen />,
+  preview: () => <PhotoPreviewScreen />,
+  photo: () => <PhotoViewerScreen />,
+  language: () => <LanguageScreen />,
+  appearance: () => <AppearanceScreen />,
+  splash: () => <SplashScreen />,
+  'lang-select': () => <LanguageSelectScreen />,
+  onboarding: () => <OnboardingScreen />,
+  welcome: () => <WelcomeBackScreen />,
+  uninstall: () => <UninstallScreen />,
+  'uninstall-reason': () => <UninstallReasonScreen />,
 };
 
 export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
@@ -26,19 +60,10 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const isTab = TABS.includes(route.name);
 
-  // Central reward handler for coin rewards (dialogs handle their own reward types).
-  useEffect(() => {
-    const on = (e: Event) => {
-      const d = (e as CustomEvent).detail as Record<string, string>;
-      if (d.reward === 'coins') { const n = Number(d.n ?? 100); st.addCoins(n); st.toast(S.a_plus_coins(n)); }
-    };
-    window.addEventListener('proto-reward', on);
-    return () => window.removeEventListener('proto-reward', on);
-  });
-
   // Hardware back (Esc / Backspace when not typing)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (e.key === 'Escape') { e.preventDefault(); st.back(); }
     };
     window.addEventListener('keydown', on);
@@ -54,21 +79,24 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const compact = width < 380 || s.review.fontScale > 1.1;
+  const compact = width < 380 || st.fontScale > 1.1;
+  const funnel = FUNNEL.includes(route.name);
 
   const group = AD_GROUP[route.name];
   const sheetOpen = s.overlays.some((o) => o.kind === 'modelSheet');
-  const showBottomAd = st.adsOn && s.review.bottomAd !== 'off' && group && !sheetOpen;
+  const showBottomAd = st.adsOn && !funnel && s.review.bottomAd !== 'off' && group && !sheetOpen;
   const fullscreen = s.overlays.find((o) => o.kind === 'interstitial' || o.kind === 'rewarded');
 
   return (
+    <AppRootCtx.Provider value={root}>
     <div
       ref={root}
       className="app"
       data-cta={s.review.cta}
       data-compact={compact ? '' : undefined}
+      data-route={route.name}
       style={{
-        ['--fs' as string]: s.review.fontScale,
+        ['--fs' as string]: st.fontScale,
         ...(simulatedInsets ? { ['--inset-top' as string]: '28px', ['--inset-bottom' as string]: '0px' } : {}),
       }}
     >
@@ -77,10 +105,11 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
 
       <div className="app__viewport">
         <div key={route.name + (route.params?.id ?? '')} className={isTab ? 'anim-tab' : 'anim-screen-push'} style={{ position: 'absolute', inset: 0 }}>
-          {route.name === 'home' ? <HomeScreen /> : <PlaceholderScreen route={route} isTab={isTab} />}
+          {SCREENS[route.name]?.() ?? <PlaceholderScreen route={route} isTab={isTab} />}
         </div>
         {isTab && <BottomNav current={route.name} onSelect={st.tab} />}
-        {s.toast && <Toast msg={s.toast.msg} seq={s.toast.seq} />}
+        {s.toast && <Toast msg={s.toast.msg} seq={s.toast.seq} lifted={isTab}
+          action={s.toast.action?.startsWith('undo-fav:') ? { label: S.creations_undo, run: () => st.toggleFav(s.toast!.action!.slice(9)) } : undefined} />}
       </div>
 
       {showBottomAd && <BottomAdSlot mode={group === 'banner' ? 'banner' : (s.review.bottomAd as 'auto' | 'native' | 'banner')} group={group === 'function' ? 'function' : 'home'} />}
@@ -94,7 +123,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
           case 'balancePlus': return <BalancePlusDialog key="bp" />;
           case 'calendar': return <CalendarDialog key="cal" />;
           case 'exit': return <ExitDialog key="exit" />;
-          case 'modelSheet': return <ModelSheetStub key="sheet" id={o.data!.id} />;
+          case 'modelSheet': return <ModelDetailSheet key={`sheet-${o.data!.id}`} id={o.data!.id} />;
           default: return null;
         }
       })}
@@ -109,18 +138,18 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
           kind={fullscreen.kind as 'interstitial' | 'rewarded'}
           onClose={() => {
             st.close(fullscreen.kind);
-            if (fullscreen.kind === 'interstitial' && fullscreen.data?.next === 'viewer') st.navigate({ name: 'viewer', params: { id: fullscreen.data.id } });
+            if (fullscreen.kind === 'interstitial') { const f = adCallbacks.afterInter; adCallbacks.afterInter = undefined; f?.(); }
+            else { adCallbacks.onReward = undefined; st.toast(S.a_reward_failed); }
           }}
           onDone={() => {
             st.close(fullscreen.kind);
-            if (fullscreen.kind === 'rewarded') {
-              const d = fullscreen.data ?? {};
-              setTimeout(() => window.dispatchEvent(new CustomEvent('proto-reward', { detail: d })), 0);
-            }
+            const f = adCallbacks.onReward; adCallbacks.onReward = undefined;
+            setTimeout(() => f?.(), 0);
           }}
         />
       )}
     </div>
+    </AppRootCtx.Provider>
   );
 }
 
