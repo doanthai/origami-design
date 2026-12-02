@@ -31,13 +31,21 @@ export function SplashScreen() {
   }, [p >= 1]);
   return (
     <div className="screen funnel splash paper-grain" aria-busy={p < 1} aria-label={S.app_name}>
-      <svg className="crease crease--dark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <line x1="0" y1="18" x2="100" y2="52" /><line x1="0" y1="86" x2="100" y2="70" />
-      </svg>
+      {/* Background = a crafting desk: faint cutting-mat grid, big pastel sheets peeking in from the edges,
+          a few small folded paper bits around the stack. All decorative, all from the palette. */}
+      <div className="splash__mat" aria-hidden />
+      {DESK_SHEETS.map((d) => (
+        <span key={d.k} className={`desk-sheet desk-sheet--${d.k} paper-grain`} aria-hidden style={{ background: `var(${d.c})` }} />
+      ))}
+      {BITS.map((b, i) => (
+        <span key={i} className={`paper-bit paper-bit--${b.shape}`} aria-hidden
+          style={{ left: b.x, top: b.y, width: b.s, height: b.s, background: `var(${b.c})`, ['--rot' as string]: `${b.r}deg`, ['--d' as string]: `${b.d}ms` }} />
+      ))}
       <div className="splash__center">
       {/* A fanned stack of origami paper in the four category colours; the brand sheet lands on top. */}
       <div className="splash__stage" aria-hidden>
         <span className="splash__halo" />
+        <span className="splash__shadow" />
         <div className="paper-stack">
           {SHEETS.map((sh) => (
             <span key={sh.c} className="sheet" style={{ background: `var(${sh.c})`, ['--r' as string]: `${sh.r}deg`, ['--x' as string]: `${sh.x}px`, ['--y' as string]: `${sh.y}px`, ['--d' as string]: `${sh.d}ms` }} />
@@ -61,6 +69,24 @@ export function SplashScreen() {
     </div>
   );
 }
+
+/** Big sheets lying at the desk edges (positions/rotations in CSS). */
+const DESK_SHEETS = [
+  { k: 'tr', c: '--c-pastel-lavender' },
+  { k: 'l', c: '--c-pastel-yellow' },
+  { k: 'bl', c: '--c-pastel-pink' },
+  { k: 'br', c: '--c-pastel-mint' },
+];
+/** Small folded paper bits scattered around the stack (shape: diamond | tri | square). */
+const BITS = [
+  { shape: 'diamond', x: '16%', y: '17%', s: 18, c: '--c-primary', r: 12, d: 520 },
+  { shape: 'tri', x: '78%', y: '27%', s: 22, c: '--c-pastel-pink', r: -18, d: 600 },
+  { shape: 'square', x: '12%', y: '47%', s: 16, c: '--c-pastel-blue', r: 24, d: 680 },
+  { shape: 'tri', x: '84%', y: '50%', s: 18, c: '--c-pastel-yellow', r: 40, d: 760 },
+  { shape: 'diamond', x: '70%', y: '12%', s: 12, c: '--c-pastel-mint', r: 0, d: 840 },
+  { shape: 'square', x: '28%', y: '9%', s: 10, c: '--c-pastel-yellow', r: -14, d: 900 },
+  { shape: 'diamond', x: '88%', y: '38%', s: 10, c: '--c-primary-strong', r: 20, d: 960 },
+];
 
 /** Splash paper stack: category pastels, fanned (rotation / offset / entrance delay). */
 const SHEETS = [

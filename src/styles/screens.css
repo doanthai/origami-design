@@ -411,3 +411,42 @@
   animation: crease-out 900ms var(--ease-standard) 900ms both; pointer-events: none;
 }
 @keyframes crease-out { from { opacity: 1; } to { opacity: 0.25; } }
+
+/* ══════════════ Splash background — crafting desk ══════════════ */
+/* Cutting-mat grid (28dp), fading out toward the centre so the stack stays clean.
+   Compose: drawBehind { grid lines @ outlineStrong 8 % } + a radial alpha mask (BlendMode.DstIn). */
+.splash__mat {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgb(130 118 143 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(130 118 143 / 0.09) 1px, transparent 1px);
+  background-size: 28px 28px; background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 38%, transparent 30%, #000 75%);
+          mask-image: radial-gradient(ellipse 70% 55% at 50% 38%, transparent 30%, #000 75%);
+  animation: fade-in 700ms var(--ease-standard) both;
+}
+/* Big sheets lying at the desk edges, each with a soft lift shadow; they slide in a little on entry. */
+.desk-sheet {
+  position: absolute; border-radius: 22px; pointer-events: none;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 26px rgb(52 40 92 / 0.08);
+  animation: desk-in 900ms var(--ease-decelerate) both;
+}
+.desk-sheet--tr { width: 250px; height: 250px; top: -96px; right: -104px; --rot: 24deg; transform: rotate(24deg); }
+.desk-sheet--l  { width: 170px; height: 170px; top: 26%; left: -118px; --rot: -30deg; transform: rotate(-30deg); animation-delay: 80ms; }
+.desk-sheet--bl { width: 270px; height: 270px; bottom: -200px; left: -110px; --rot: -14deg; transform: rotate(-14deg); animation-delay: 140ms; }
+.desk-sheet--br { width: 220px; height: 220px; bottom: -168px; right: -96px; --rot: 16deg; transform: rotate(16deg); animation-delay: 200ms; }
+@keyframes desk-in { from { opacity: 0; transform: rotate(var(--rot)) scale(0.92); } }
+/* Small folded bits */
+.paper-bit {
+  position: absolute; pointer-events: none; transform: rotate(var(--rot));
+  filter: drop-shadow(0 3px 4px rgb(52 40 92 / 0.12));
+  animation: bit-in 700ms var(--ease-spring) var(--d) both;
+}
+.paper-bit--diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.paper-bit--tri { clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
+.paper-bit--square { border-radius: 3px; background-image: linear-gradient(135deg, rgb(255 255 255 / 0.55) 50%, transparent 50%) !important; }
+@keyframes bit-in { from { opacity: 0; transform: translateY(10px) rotate(calc(var(--rot) - 30deg)) scale(0.6); } }
+/* The stack sits on a soft white spotlight + a contact shadow instead of a flat lavender disc. */
+.splash__halo { background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.55) 60%, rgb(255 255 255 / 0)); opacity: 1; width: 340px; height: 340px; }
+.splash__shadow { position: absolute; width: 200px; height: 26px; margin-top: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgb(52 40 92 / 0.16), transparent); animation: fade-in 600ms var(--ease-standard) 300ms both; }
+.splash__center, .splash__loader { position: relative; z-index: var(--z-raised); }

@@ -62,3 +62,5 @@ Folding tutorial timing is **not** changed by the reskin.
 | Splash crane glyph | scale + opacity | 0.6, 0 → 1, 1 | 420 ms spring, delay 820 ms | |
 | Splash wordmark | rise-in | 10dp, 0 → 0, 1 | 420 ms decelerate, delay 700 ms | |
 | Splash loader | fill width + rider x | 0 → 100 % over the load (~2.3 s) | linear | appears at 900 ms; whole choreography fits inside the load, never delays it |
+| Splash desk sheets | scale + opacity | 0.92, 0 → 1, 1 (keeps rotation) | 900 ms decelerate, stagger 60–80 ms | |
+| Splash paper bits | translateY, rotation, scale, opacity | +10dp, −30°, 0.6, 0 → rest | 700 ms spring, delays 520–960 ms | entrance only, no loop |
