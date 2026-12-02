@@ -10,7 +10,7 @@ import { AppTopBar, TabTitleBar, ScrollScreen } from '../components/Screen';
 import { Button, ModelArt, ProgressBar } from '../components/Primitives';
 import { CoinPill } from '../components/Chrome';
 import { Icon } from '../components/Icon';
-import { AppPortal, BottomSheet, Dialog } from '../components/Overlays';
+import { AppPortal, BottomSheet, Dialog, useSheetDismiss } from '../components/Overlays';
 import { GAME_LEVEL_COUNT, levelArt, levelModel, papers, THEME_PRICE, type PaperTheme } from '../data/content';
 import { useBackHandler, useStore } from '../data/store';
 import { S } from '../data/strings';
@@ -38,7 +38,6 @@ function GameHeader({ level, onTheme, onCollect }: { level: number; onTheme: () 
 
 function useGameSheets() {
   const [sheet, setSheet] = useState<null | 'theme' | 'collect'>(null);
-  useBackHandler(sheet != null, () => setSheet(null));
   const el = sheet === 'theme' ? <ThemeSheet onDismiss={() => setSheet(null)} /> : sheet === 'collect' ? <CollectSheet onDismiss={() => setSheet(null)} /> : null;
   return { open: setSheet, el };
 }
@@ -348,35 +347,43 @@ export function useThemePicker(after?: () => void) {
 }
 
 function ThemeSheet({ onDismiss }: { onDismiss: () => void }) {
+  return <BottomSheet onDismiss={onDismiss} label={S.game_themes_title}><ThemeSheetBody /></BottomSheet>;
+}
+
+function ThemeSheetBody() {
   const st = useStore();
-  const picker = useThemePicker(onDismiss);
+  const dismiss = useSheetDismiss();
+  const picker = useThemePicker(dismiss);
   return (
     <>
-      <BottomSheet onDismiss={onDismiss} label={S.game_themes_title}>
         <div className="sheet__head">
           <div style={{ flex: 1 }}><h2 className="t-screen">{S.game_themes_title}</h2><p className="t-support c-secondary">{S.game_themes_sub}</p></div>
-          <CoinPill coins={st.s.player.coins} showPlus={false} onStore={() => { onDismiss(); st.navigate({ name: 'store' }); }} onPlus={() => undefined} />
-          <button type="button" className="icon-btn" aria-label="Close" onClick={onDismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
+          <CoinPill coins={st.s.player.coins} showPlus={false} onStore={() => { dismiss(); st.navigate({ name: 'store' }); }} onPlus={() => undefined} />
+          <button type="button" className="icon-btn" aria-label="Close" onClick={dismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
         </div>
         <div className="theme-grid">{papers.map((p) => <ThemeTile key={p.id} p={p} onPick={picker.pick} />)}</div>
-      </BottomSheet>
       {picker.dialogs}
     </>
   );
 }
 
 function CollectSheet({ onDismiss }: { onDismiss: () => void }) {
+  return <BottomSheet onDismiss={onDismiss} label={S.game_collection_title}><CollectSheetBody /></BottomSheet>;
+}
+
+function CollectSheetBody() {
   const st = useStore();
+  const dismiss = useSheetDismiss();
   const [open, setOpen] = useState<number | null>(null);
   const revealed = new Set(st.s.player.completedLevels);
   return (
-    <BottomSheet onDismiss={onDismiss} label={S.game_collection_title}>
+    <>
       <div className="sheet__head">
         <div style={{ flex: 1 }}>
           <h2 className="t-screen">{open ? S.game_level_title(open) : S.game_collection_title}</h2>
           {!open && <p className="t-support c-secondary tabular">{S.game_revealed(revealed.size, GAME_LEVEL_COUNT)}</p>}
         </div>
-        <button type="button" className="icon-btn" aria-label="Close" onClick={onDismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={dismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
       </div>
       {open ? (
         <div className="collect-big">
@@ -400,7 +407,7 @@ function CollectSheet({ onDismiss }: { onDismiss: () => void }) {
           </div>
         </>
       )}
-    </BottomSheet>
+    </>
   );
 }
 

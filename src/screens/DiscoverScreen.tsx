@@ -8,12 +8,12 @@ import { ScrollScreen, SearchField, Tabs, TabTitleBar } from '../components/Scre
 import { Chip, LinkAction, DifficultyBadge, Button } from '../components/Primitives';
 import { ModelMedia } from '../components/Cards';
 import { Icon } from '../components/Icon';
-import { BottomSheet, Skeleton, StateView } from '../components/Overlays';
+import { BottomSheet, Skeleton, StateView, useSheetDismiss } from '../components/Overlays';
 import {
   CATALOGS, categories, DEFAULT_FILTER, discoverResults, filterCount, HOT_CATEGORY, isListAdSlotAfter, LIST_AD,
   modelsIn, pastelFor, type CatalogId, type Difficulty, type FilterState, type Model, type Sort, type TimeBucket,
 } from '../data/content';
-import { useBackHandler, useStore } from '../data/store';
+import { useStore } from '../data/store';
 import { S } from '../data/strings';
 import { useOpenModel } from './flows';
 
@@ -35,7 +35,6 @@ export function DiscoverScreen() {
   const [elevated, setElevated] = useState(false);
   const [compactHeader, setCompactHeader] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  useBackHandler(sheet != null, () => setSheet(null));
 
   const results = useMemo(() => discoverResults(catalog, chip, filter, query), [catalog, chip, filter, query]);
   const cats = useMemo(() => categories(catalog), [catalog]);
@@ -125,7 +124,7 @@ export function DiscoverScreen() {
 
       {sheet && (
         <FilterSheet initial={filter} cats={cats} catalog={catalog} chip={chip} query={query} focus={sheet}
-          onApply={(f) => { setFilter(f); setSheet(null); }} onDismiss={() => setSheet(null)} />
+          onApply={(f) => setFilter(f)} onDismiss={() => setSheet(null)} />
       )}
     </ScrollScreen>
   );
@@ -177,9 +176,21 @@ function FilterSheet({ initial, cats, catalog, chip, query, focus, onApply, onDi
   const allCats = [{ id: HOT_CATEGORY, label: S.a_hot }, ...cats];
   return (
     <BottomSheet onDismiss={onDismiss} label={S.a_filter_sort}>
+      <FilterSheetBody f={f} setF={setF} n={n} cats={cats} allCats={allCats} toggle={toggle} onApply={onApply} />
+    </BottomSheet>
+  );
+}
+
+function FilterSheetBody({ f, setF, n, cats, allCats, toggle, onApply }: {
+  f: FilterState; setF: (f: FilterState) => void; n: number; cats: ReturnType<typeof categories>; allCats: { id: number; label: string }[];
+  toggle: <T>(arr: T[], v: T) => T[]; onApply: (f: FilterState) => void;
+}) {
+  const dismiss = useSheetDismiss();
+  return (
+    <>
       <div className="sheet__head">
         <h2 className="t-screen">{S.a_filter_sort}</h2>
-        <button type="button" className="icon-btn" aria-label="Close" onClick={onDismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={dismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
       </div>
       <h3 className="sheet__label t-badge">{S.a_sort_by}</h3>
       <div className="radio-card" role="radiogroup">
@@ -211,9 +222,9 @@ function FilterSheet({ initial, cats, catalog, chip, query, focus, onApply, onDi
       </div>
       <div className="sheet__footer">
         <Button variant="secondary" size="md" onClick={() => setF({ sort: 'popular', difficulties: [], times: [], categories: [] })}>{S.a_reset_all}</Button>
-        <Button size="md" disabled={n === 0} onClick={() => onApply(f)} className="sheet__footer-main">{n === 0 ? S.a_no_matches : S.a_show_n(n)}</Button>
+        <Button size="md" disabled={n === 0} onClick={() => { onApply(f); dismiss(); }} className="sheet__footer-main">{n === 0 ? S.a_no_matches : S.a_show_n(n)}</Button>
       </div>
-    </BottomSheet>
+    </>
   );
 }
 

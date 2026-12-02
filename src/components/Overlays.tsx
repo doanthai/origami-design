@@ -1,11 +1,11 @@
 /** Dialog · BottomSheet · Toast · CoachOverlay · StateView · Skeleton */
-import { useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppRoot } from '../data/appRoot';
 import { Icon, type IconName } from './Icon';
 import { Button } from './Primitives';
 import { S } from '../data/strings';
-import { useStore as useStoreLazy } from '../data/store';
+import { useBackHandler, useStore as useStoreLazy } from '../data/store';
 
 /**
  * Dialogs and sheets always render at the app root (portal), never inside a screen: a screen is a scroll container,
@@ -29,19 +29,74 @@ export function Dialog({ children, onDismiss, label, closeButton = true }: { chi
   );
 }
 
-export function BottomSheet({ children, onDismiss, label }: { children: ReactNode; onDismiss: () => void; label: string }) {
+/** Animated dismiss of the enclosing BottomSheet (slide down, then unmount). Falls back to a no-op outside a sheet. */
+const SheetDismissCtx = createContext<() => void>(() => undefined);
+export const useSheetDismiss = () => useContext(SheetDismissCtx);
+
+const SHEET_EXIT_MS = 220;
+
+/**
+ * Bottom sheet (ModalBottomSheet). Rises from the bottom; every close path — scrim, X/“Got it” via useSheetDismiss(),
+ * system Back, or dragging the top area down past 96dp — slides it back down before it unmounts.
+ * Compose: ModalBottomSheet / AnimatedVisibility(slideInVertically { it } + fadeIn scrim, slideOutVertically { it }),
+ * drag via anchoredDraggable.
+ */
+export function BottomSheet({ children, onDismiss, label, className = '', bare = false }: {
+  children: ReactNode; onDismiss: () => void; label: string; className?: string;
+  /** No default handle (the content supplies its own grab area via data-sheet-grab). */
+  bare?: boolean;
+}) {
+  const [closing, setClosing] = useState(false);
+  const [drag, setDrag] = useState(0);
+  const sheetRef = useRef<HTMLElement>(null);
+  const start = useRef<{ y: number; t: number } | null>(null);
+  const dismiss = useCallback(() => {
+    setClosing((c) => {
+      if (!c) setTimeout(onDismiss, prefersReduced() ? 0 : SHEET_EXIT_MS);
+      return true;
+    });
+  }, [onDismiss]);
+  useBackHandler(true, dismiss);
+
+  const onDown = (e: React.PointerEvent) => {
+    const grab = (e.target as HTMLElement).closest('[data-sheet-grab], .sheet__handle-zone');
+    const sheet = sheetRef.current;
+    if (!grab && !(sheet && sheet.scrollTop <= 0 && (e.target as HTMLElement).closest('.sheet__head'))) return;
+    start.current = { y: e.clientY, t: performance.now() };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    const scale = sheetRef.current ? sheetRef.current.getBoundingClientRect().width / sheetRef.current.offsetWidth || 1 : 1;
+    setDrag(Math.max(0, (e.clientY - start.current.y) / scale));
+  };
+  const onUp = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    const dt = performance.now() - start.current.t;
+    const velocity = drag / Math.max(1, dt); // px per ms
+    start.current = null;
+    if (drag > 96 || (drag > 24 && velocity > 0.6)) dismiss();
+    else setDrag(0);
+    void e;
+  };
+
   return (
     <AppPortal>
-      <div className="scrim" onClick={onDismiss} />
-      <div className="sheet-wrap" onClick={onDismiss}>
-        <section className="sheet" role="dialog" aria-modal aria-label={label} onClick={(e) => e.stopPropagation()}>
-          <div className="sheet__handle" aria-hidden />
-          {children}
+      <div className={`scrim ${closing ? 'scrim--closing' : ''}`} onClick={dismiss} />
+      <div className="sheet-wrap" onClick={dismiss}>
+        <section ref={sheetRef} className={`sheet ${className} ${closing ? 'sheet--closing' : ''} ${drag ? 'sheet--dragging' : ''}`}
+          role="dialog" aria-modal aria-label={label} onClick={(e) => e.stopPropagation()}
+          style={drag && !closing ? { transform: `translateY(${drag}px)` } : closing && drag ? { ['--from' as string]: `${drag}px` } : undefined}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          {!bare && <div className="sheet__handle-zone" aria-hidden><div className="sheet__handle" /></div>}
+          <SheetDismissCtx.Provider value={dismiss}>{children}</SheetDismissCtx.Provider>
         </section>
       </div>
     </AppPortal>
   );
 }
+
+const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function Toast({ msg, seq, action, lifted }: { msg: string; seq: number; action?: { label: string; run: () => void }; lifted?: boolean }) {
   const [visible, setVisible] = useState(true);

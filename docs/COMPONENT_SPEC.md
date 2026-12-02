@@ -102,3 +102,4 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **ModelMetaRow** | single line, never wraps or truncates: difficulty · steps · clip icon; items that don't fit are dropped (icon first) — same rule as the app's `ModelMetaRow` Layout |
 | **Horizontal lists** | rails, chip rows, tabs, step rail: native swipe on touch; mouse drag + Shift-wheel in the desktop preview; a drag never triggers the item's click |
 | **Overlays** | every Dialog / BottomSheet / busy overlay is portalled to the app root (never inside a screen's scroll container); sheets anchored to the bottom (`margin-top: auto`, max-height 92 %), ending above the system navigation bar |
+| **BottomSheet handle** | 44×5 pill `outlineStrong` 35 %, in a 26dp grab zone; no visible scrollbar inside sheets (Android shows only a transient edge indicator) |

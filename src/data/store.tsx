@@ -361,7 +361,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     tab: (t) => d({ t: 'tab', tab: t }),
     back: () => {
       // Overlays owned by the store close first; then the newest screen-level BackHandler; then pop.
-      if (s.overlays.length === 0 && backHandlers.length) { backHandlers[backHandlers.length - 1].fn(); return; }
+      const top = s.overlays[s.overlays.length - 1];
+      if ((s.overlays.length === 0 || top.kind === 'modelSheet') && backHandlers.length) { backHandlers[backHandlers.length - 1].fn(); return; }
       d({ t: 'back' });
     },
     pop: () => d({ t: 'back' }),

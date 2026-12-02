@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Button, DifficultyBadge, ModelArt, ProgressBar, Blob } from '../components/Primitives';
 import { MetaPill } from '../components/Screen';
-import { Dialog } from '../components/Overlays';
+import { BottomSheet, Dialog, useSheetDismiss } from '../components/Overlays';
 import { Icon } from '../components/Icon';
 import { CATALOGS, estimatedMin, modelById, PAPER_SPEC, pastelFor, priceOf, type Model } from '../data/content';
 import { useBackHandler, useStore } from '../data/store';
@@ -16,6 +16,18 @@ import { S } from '../data/strings';
 export function ModelDetailSheet({ id }: { id: string }) {
   const st = useStore();
   const m = modelById(id);
+  if (!m) return null;
+  return (
+    <BottomSheet bare className="detail" label={m.name} onDismiss={() => st.close('modelSheet')}>
+      <DetailBody id={id} />
+    </BottomSheet>
+  );
+}
+
+function DetailBody({ id }: { id: string }) {
+  const st = useStore();
+  const m = modelById(id);
+  const dismiss = useSheetDismiss();
   const [need, setNeed] = useState(false);
   useBackHandler(need, () => setNeed(false));
   if (!m) return null;
@@ -26,9 +38,9 @@ export function ModelDetailSheet({ id }: { id: string }) {
   const savedStep = saved != null ? saved + 1 : null;
   const price = priceOf(m);
   const spec = PAPER_SPEC[m.catalog];
-  const close = () => st.close('modelSheet');
+  const close = dismiss;
   const start = () => {
-    close();
+    st.close('modelSheet');
     // adsHost 4.7 — Detail → Viewer: inter before navigating.
     st.withInter(() => st.navigate({ name: 'viewer', params: { id: m.id, ...(saved != null ? { step: String(saved) } : {}) } }));
   };
@@ -41,11 +53,8 @@ export function ModelDetailSheet({ id }: { id: string }) {
 
   return (
     <>
-      <div className="scrim" onClick={close} />
-      <div className="sheet-wrap" onClick={close}>
-        <section className="sheet detail" role="dialog" aria-modal aria-label={m.name} onClick={(e) => e.stopPropagation()}>
           <div className="detail__scroll">
-            <div className="detail__art" style={{ background: pastelFor(m.category, m.categoryId) }}>
+            <div className="detail__art" data-sheet-grab style={{ background: pastelFor(m.category, m.categoryId) }}>
               <div className="sheet__handle sheet__handle--on-art" aria-hidden />
               <Blob className="detail__blob" variant={1} />
               <ModelArt model={m} className="detail__img" />
@@ -91,8 +100,6 @@ export function ModelDetailSheet({ id }: { id: string }) {
               <Button full icon="play" onClick={start}>{savedStep != null ? S.a_resume_step(savedStep) : S.a_start_fold}</Button>
             )}
           </div>
-        </section>
-      </div>
       {need && <NeedCoinsDialog model={m} onDismiss={() => setNeed(false)} />}
     </>
   );

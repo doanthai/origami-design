@@ -49,10 +49,10 @@ export function SplashScreen() {
         <span className="splash__shadow" />
         <div className="paper-stack">
           {SHEETS.map((sh) => (
-            <span key={sh.c} className="sheet" style={{ background: `var(${sh.c})`, ['--r' as string]: `${sh.r}deg`, ['--x' as string]: `${sh.x}px`, ['--y' as string]: `${sh.y}px`, ['--d' as string]: `${sh.d}ms` }} />
+            <span key={sh.c} className="splash-sheet" style={{ background: `var(${sh.c})`, ['--r' as string]: `${sh.r}deg`, ['--x' as string]: `${sh.x}px`, ['--y' as string]: `${sh.y}px`, ['--d' as string]: `${sh.d}ms` }} />
           ))}
-          <span className="sheet sheet--brand paper-ear paper-ear--sm">
-            <span className="sheet__glyph"><Icon name="crane" size={78} /></span>
+          <span className="splash-sheet splash-sheet--brand paper-ear paper-ear--sm">
+            <span className="splash-sheet__glyph"><Icon name="crane" size={78} /></span>
           </span>
         </div>
       </div>

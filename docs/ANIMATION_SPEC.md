@@ -64,3 +64,6 @@ Folding tutorial timing is **not** changed by the reskin.
 | Splash loader | fill width + rider x | 0 → 100 % over the load (~2.3 s) | linear | appears at 900 ms; whole choreography fits inside the load, never delays it |
 | Splash desk sheets | scale + opacity | 0.92, 0 → 1, 1 (keeps rotation) | 900 ms decelerate, stagger 60–80 ms | |
 | Splash paper bits | translateY, rotation, scale, opacity | +10dp, −30°, 0.6, 0 → rest | 700 ms spring, delays 520–960 ms | entrance only, no loop |
+| Bottom sheet rise | translationY | 100 % → 0 | 380 ms `cubic-bezier(0.22, 1, 0.36, 1)` (no overshoot) | scrim fades in 260 ms. Compose: `ModalBottomSheet` / `slideInVertically { it }` |
+| Bottom sheet dismiss | translationY | current → 105 % | 220 ms accelerate | every path: scrim tap, close / “Got it” / Apply, system Back, drag; scrim fades out 220 ms |
+| Bottom sheet drag | translationY follows pointer (down only) | — | live | release > 96dp or fling > 0.6 dp/ms ⇒ dismiss; otherwise spring back 220 ms. Grab areas: handle zone, sheet header when scrolled to top, detail-sheet artwork. Compose: `anchoredDraggable` |

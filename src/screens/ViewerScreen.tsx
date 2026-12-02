@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppTopBar, RoundIcon } from '../components/Screen';
 import { Button, ModelArt } from '../components/Primitives';
 import { Icon } from '../components/Icon';
-import { BottomSheet, Dialog, ScreenCoach, StateView } from '../components/Overlays';
+import { BottomSheet, Dialog, ScreenCoach, StateView, useSheetDismiss } from '../components/Overlays';
 import { modelById, type Model } from '../data/content';
 import { useBackHandler, useStore } from '../data/store';
 import { S } from '../data/strings';
@@ -50,7 +50,7 @@ function Viewer({ m }: { m: Model }) {
   };
   const exit = () => st.pop();
   const onBack = () => (idx > 0 ? setDlg('leave') : exit());
-  useBackHandler(true, () => (dlg ? setDlg(null) : onBack()));
+  useBackHandler(true, () => (dlg && dlg !== 'select' && dlg !== 'guide' ? setDlg(null) : !dlg ? onBack() : undefined));
 
   // keyboard ←/→ for reviewers
   useEffect(() => {
@@ -171,17 +171,7 @@ function Viewer({ m }: { m: Model }) {
       {dlg === 'clip' && <StepClip m={m} idx={idx} ms={clipMs} onDismiss={() => setDlg(null)} />}
       {dlg === 'select' && (
         <BottomSheet onDismiss={() => setDlg(null)} label={S.viewer_select_step}>
-          <div className="sheet__head"><h2 className="t-screen">{S.viewer_select_step}</h2>
-            <button type="button" className="icon-btn" aria-label="Close" onClick={() => setDlg(null)}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
-          </div>
-          <div className="step-grid">
-            {Array.from({ length: n }, (_, i) => (
-              <button key={i} type="button" className={`step-grid__cell press ${i === idx ? 'step-grid__cell--on' : ''}`} onClick={() => { goTo(i); setDlg(null); }} aria-label={`Step ${i + 1}`}>
-                <span className="step-thumb">{m.stepImages[i] ? <img src={m.stepImages[i]!} alt="" /> : <span className="t-section c-muted">{i + 1}</span>}</span>
-                <span className="t-meta tabular">{S.clip_title(i + 1)}</span>
-              </button>
-            ))}
-          </div>
+          <SelectStepBody m={m} n={n} idx={idx} goTo={goTo} />
         </BottomSheet>
       )}
     </div>
@@ -247,9 +237,33 @@ function StepRail({ m, idx, onSelect }: { m: Model; idx: number; onSelect: (i: n
   );
 }
 
-function FoldsGuide({ onDismiss }: { onDismiss: () => void }) {
+function SelectStepBody({ m, n, idx, goTo }: { m: Model; n: number; idx: number; goTo: (i: number) => void }) {
+  const dismiss = useSheetDismiss();
   return (
-    <BottomSheet onDismiss={onDismiss} label={S.folds_title}>
+    <>
+      <div className="sheet__head"><h2 className="t-screen">{S.viewer_select_step}</h2>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={dismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
+      </div>
+      <div className="step-grid">
+        {Array.from({ length: n }, (_, i) => (
+          <button key={i} type="button" className={`step-grid__cell press ${i === idx ? 'step-grid__cell--on' : ''}`} onClick={() => { goTo(i); dismiss(); }} aria-label={`Step ${i + 1}`}>
+            <span className="step-thumb">{m.stepImages[i] ? <img src={m.stepImages[i]!} alt="" /> : <span className="t-section c-muted">{i + 1}</span>}</span>
+            <span className="t-meta tabular">{S.clip_title(i + 1)}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function FoldsGuide({ onDismiss }: { onDismiss: () => void }) {
+  return <BottomSheet onDismiss={onDismiss} label={S.folds_title}><FoldsGuideBody /></BottomSheet>;
+}
+
+function FoldsGuideBody() {
+  const onDismiss = useSheetDismiss();
+  return (
+    <>
       <div className="sheet__head"><h2 className="t-screen">{S.folds_title}</h2>
         <button type="button" className="icon-btn" aria-label="Close" onClick={onDismiss}><span className="icon-btn__disc"><Icon name="close" size={20} /></span></button>
       </div>
@@ -263,7 +277,7 @@ function FoldsGuide({ onDismiss }: { onDismiss: () => void }) {
         ))}
       </div>
       <div style={{ marginTop: 16 }}><Button full onClick={onDismiss}>{S.folds_got_it}</Button></div>
-    </BottomSheet>
+    </>
   );
 }
 
