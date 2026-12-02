@@ -51,5 +51,5 @@ coin economy, `ModelShop` locks, coach tour order, notification/reminder logic, 
 profile/language/appearance = none; hidden while the detail sheet is open), `inter_function` (Home/Detail → Viewer,
 Viewer Save & exit, Map → Level, Camera → Preview, leaving Coin store), `inter_splash`, `inter_onboarding`,
 rewarded (`rewarded_balance_plus`, `rewarded_daily` + 2×, `rewarded_need_not_enough_coins_dialog`, `rewarded_hint`,
-`rewarded_coins`, `rewarded_double_stars`), funnel natives (`native_splash`, `native_language*`, `native_ob1/3/4`,
+`rewarded_coins`, `rewarded_double_stars`), funnel natives (`native_splash`, `native_language*`, `native_ob1/2/3/4` (`native_ob2` NEW — see ONBOARDING.md),
 `native_full_ob_1/2`, `native_welcome_back`, `native_delete_app_1/2`).

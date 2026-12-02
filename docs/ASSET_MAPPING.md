@@ -20,6 +20,16 @@ Not copied / rendered differently
 | Step videos / clips | CDN only | not available offline |
 | Fonts Fredoka, Nunito Sans | not in the app yet | npm `@fontsource/*` (OFL), bundled locally — no runtime download |
 
+Generated for the prototype (not in the app yet)
+| Prototype path | Proposed Android path | Usage |
+|---|---|---|
+| `public/assets/onboarding/ob_1_library.webp` | `res/drawable-nodpi/ob_feature_1.webp` | Onboarding 1 — Library (composed from model cutouts) |
+| `public/assets/onboarding/ob_2_steps.webp` | `res/drawable-nodpi/ob_feature_2.webp` | Onboarding 2 — Step viewer (Cute Cat step photos) |
+| `public/assets/onboarding/ob_3_minifold.webp` | `res/drawable-nodpi/ob_feature_3.webp` | Onboarding 3 — Mini Fold (paper_9, coin_stack) |
+| `public/assets/onboarding/ob_4_creations.webp` | `res/drawable-nodpi/ob_feature_4.webp` | Onboarding 4 — Creations (cat_user, crystal_user) |
+
+Rendered by `npm run render:onboarding` from `scripts/onboarding-art/scenes.html` (see docs/ONBOARDING.md).
+
 <!-- AUTO:START -->
 | Prototype path | Android / source path | Usage |
 |---|---|---|

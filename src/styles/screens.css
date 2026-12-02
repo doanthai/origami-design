@@ -328,6 +328,34 @@
     rgb(249 246 255 / 0.96) 240px, var(--c-background) 100%);
 }
 .ob-page__overlay .ob-page__text { padding-top: 0; }
+/* 4-feature onboarding: the image already fades to the canvas, so the overlay only needs a short soft edge. */
+.ob-page__overlay--soft {
+  padding-top: 56px;
+  background: linear-gradient(180deg, rgb(249 246 255 / 0) 0, rgb(249 246 255 / 0.85) 40px, var(--c-background) 56px);
+}
+/* Feature art (393×852 @2x, art centred at 33.5 % of the image height, roughly as tall as it is wide): centred in the
+   free band between the Skip row (48) and the text (--ob-avail = text top, measured); its width follows that band,
+   78–108 % of the screen, so short screens / the inline ad shrink it instead of tucking it under Skip.
+   Compose: Box(weight 1f, tone bg) { Image(Modifier.fillMaxHeight(.9f).aspectRatio(393/852f), align Center) }. */
+.ob-page__art--feature { display: block; --ob-top: calc(var(--statusbar-h, 0px) + 48px); }
+.ob-page__art--feature img {
+  position: absolute; left: 50%; height: auto;
+  width: clamp(78%, calc(var(--ob-avail) - var(--ob-top) - 40px), 108%);
+  top: calc(var(--ob-top) + (var(--ob-avail) - var(--ob-top)) / 2);
+  transform: translate(-50%, -33.5%);
+  object-fit: fill;
+}
+.ob-page__skip {
+  position: absolute; top: calc(var(--statusbar-h, 0px) + var(--sp-2)); right: var(--sp-2); z-index: 1;
+  min-width: 64px; min-height: 48px; padding: 0 var(--sp-4); border-radius: 999px;
+  color: var(--c-text-secondary); background: rgb(255 255 255 / 0.72);
+  font-size: 15px;
+}
+.ob-page__skip:active { background: rgb(255 255 255 / 0.95); }
+/* Segmented progress (4) — replaces dots; filled up to the current page. */
+.ob-steps { display: flex; gap: 6px; }
+.ob-steps span { width: 20px; height: 6px; border-radius: 3px; background: var(--c-outline); transition: background var(--d-state) var(--ease-standard); }
+.ob-steps span.on { background: var(--c-primary-strong); }
 .ob-page__overlay .ob-page__text .t-body { color: var(--c-text-primary); }
 /* Funnel “Next” (Language · Onboarding): tighter padding, softer-cornered rectangle instead of a full pill. */
 .btn--funnel { padding: 0 var(--sp-4); border-radius: 14px; gap: 6px; }

@@ -1,8 +1,9 @@
 /**
  * Funnel (XML activities in funnel/, copy-mode bbl1) re-skinned: Splash · Language · Onboarding · Welcome back ·
- * Uninstall warning / reason. Ad placements follow OnboardingActivity: 5 pages = content (native_ob1) · FULL native
- * (native_full_ob_1, 3-2-1 countdown) · content (native_ob3) · FULL native (native_full_ob_2) · content (native_ob4);
- * leaving ⇒ inter_onboarding ⇒ Home.
+ * Uninstall warning / reason. Onboarding = 4 feature pages (Library · Steps · Mini Fold · Creations). Ad placements
+ * extend OnboardingActivity: content 1 (native_ob1) · FULL native (native_full_ob_1, 3-2-1 countdown) · content 2
+ * (native_ob2 — NEW placement) · content 3 (native_ob3) · FULL native (native_full_ob_2) · content 4 (native_ob4);
+ * leaving (Get started or Skip) ⇒ inter_onboarding ⇒ Home.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/Primitives';
@@ -10,7 +11,7 @@ import { NativeSmallAd } from '../components/Ads';
 import { AppPortal } from '../components/Overlays';
 import { Icon } from '../components/Icon';
 import { Blob } from '../components/Primitives';
-import { useStore } from '../data/store';
+import { useBackHandler, useStore } from '../data/store';
 import { S } from '../data/strings';
 import { LangRow } from './SettingsScreens';
 
@@ -147,37 +148,65 @@ export function LanguageSelectScreen() {
 /* ═════════════ Onboarding ═════════════ */
 type Page = { kind: 'content'; i: number; ad: string } | { kind: 'full'; ad: string };
 
+/** One static image per feature (scripts/render-onboarding-art.mjs). Art in the top ~60 %, plain fade below. */
+const OB_ART = ['ob_1_library', 'ob_2_steps', 'ob_3_minifold', 'ob_4_creations'];
+/** Page tone = the image's own top colour, so the art can slide down without a seam. */
+const OB_TONE = ['#D9E8FC', '#E7DDFB', '#D9F0E9', '#F6D9E7'];
+const OB_COUNT = OB_ART.length;
+
 export function OnboardingScreen() {
   const st = useStore();
   const pages: Page[] = st.adsOn
-    ? [{ kind: 'content', i: 0, ad: 'native_ob1' }, { kind: 'full', ad: 'native_full_ob_1' }, { kind: 'content', i: 1, ad: 'native_ob3' }, { kind: 'full', ad: 'native_full_ob_2' }, { kind: 'content', i: 2, ad: 'native_ob4' }]
-    : [{ kind: 'content', i: 0, ad: '' }, { kind: 'content', i: 1, ad: '' }, { kind: 'content', i: 2, ad: '' }];
+    ? [
+        { kind: 'content', i: 0, ad: 'native_ob1' }, { kind: 'full', ad: 'native_full_ob_1' },
+        { kind: 'content', i: 1, ad: 'native_ob2' }, { kind: 'content', i: 2, ad: 'native_ob3' },
+        { kind: 'full', ad: 'native_full_ob_2' }, { kind: 'content', i: 3, ad: 'native_ob4' },
+      ]
+    : OB_ART.map((_, i) => ({ kind: 'content', i, ad: '' }));
   const [idx, setIdx] = useState(0);
   const start = useRef<number | null>(null);
   const page = pages[idx];
-  const contentIdx = pages.slice(0, idx + 1).filter((p) => p.kind === 'content').length - 1;
+  // Centre the art in the free space above the text block (more room without the inline ad → art moves down/grows).
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(0);
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setAvail(el.offsetTop + 56));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [idx]);
   const finish = () => { st.setPlayer({ onboarded: true }); st.withInter(() => st.goto({ name: 'home' })); };
   const next = () => (idx >= pages.length - 1 ? finish() : setIdx(idx + 1));
+  const prev = () => { if (idx > 0) setIdx(idx - 1); };
+  // Android back = previous page (first page: system default).
+  useBackHandler(idx > 0, prev);
 
   return (
     <div className="screen funnel onboarding"
       onPointerDown={(e) => { start.current = e.clientX; }}
-      onPointerUp={(e) => { const s0 = start.current; start.current = null; if (s0 == null) return; const dx = e.clientX - s0; if (dx < -50) next(); if (dx > 50 && idx > 0) setIdx(idx - 1); }}>
+      onPointerUp={(e) => { const s0 = start.current; start.current = null; if (s0 == null) return; const dx = e.clientX - s0; if (dx < -50) next(); if (dx > 50) prev(); }}>
       {page.kind === 'full' ? <FullNative key={idx} placement={page.ad} onClose={next} /> : (
         <div key={idx} className="ob-page anim-screen-push">
-          {/* Full-bleed art; a transparent → background fade hides the edge so the text sits on the picture. */}
-          <div className="ob-page__art ob-page__art--full lavender-tint">
-            <img src={`assets/ui/ob_hero_${page.i + 1}.webp`} alt="" />
-            <div className="ob-page__fade" aria-hidden />
+          <div className="ob-page__art ob-page__art--full ob-page__art--feature"
+            style={{ background: OB_TONE[page.i], ['--ob-avail' as string]: `${avail || 600}px` }}>
+            <img src={`assets/onboarding/${OB_ART[page.i]}.webp`} alt="" />
           </div>
-          <div className="ob-page__overlay">
+          {page.i < OB_COUNT - 1 && (
+            <button type="button" className="ob-page__skip t-button" onClick={finish}>{S.a_skip}</button>
+          )}
+          <div ref={overlayRef} className="ob-page__overlay ob-page__overlay--soft">
             <div className="ob-page__text screen__pad">
               <h1 className="t-display"><Highlight text={S.ob[page.i][0]} hi={S.ob[page.i][1]} /></h1>
               <p className="t-body c-secondary">{S.ob[page.i][2]}</p>
             </div>
             <div className="ob-page__nav screen__pad">
-              <div className="dots" aria-label={`Page ${contentIdx + 1} of 3`}>{[0, 1, 2].map((d) => <span key={d} className={d === page.i ? 'on' : ''} />)}</div>
-              <Button size="md" className="btn--funnel" trailing={page.i === 2 ? undefined : 'arrowRight'} onClick={next}>{page.i === 2 ? S.onboarding_start : S.next}</Button>
+              <div className="ob-steps" role="img" aria-label={`Page ${page.i + 1} of ${OB_COUNT}`}>
+                {OB_ART.map((_, d) => <span key={d} className={d <= page.i ? 'on' : ''} />)}
+              </div>
+              <Button size="md" className="btn--funnel" trailing={page.i === OB_COUNT - 1 ? undefined : 'arrowRight'} onClick={next}>
+                {page.i === OB_COUNT - 1 ? S.onboarding_start : S.next}
+              </Button>
             </div>
             {page.ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={page.ad} /></div>}
           </div>

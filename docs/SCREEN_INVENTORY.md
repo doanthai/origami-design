@@ -24,7 +24,7 @@ plus the XML funnel activities in `funnel/`. Navigation reference: `blueprint/de
 | `language` · `appearance` | `features/profile/*`, `features/appearance/*` | profile | ✅ |
 
 ## Funnel (XML activities, `funnel/` — copy-mode `bbl1`)
-Splash → Language (+ sub) → Onboarding (3 pages) → Main; Welcome-back; Uninstall warning/reason. These are View/XML screens
+Splash → Language (+ sub) → Onboarding (4 feature pages — docs/ONBOARDING.md) → Main; Welcome-back; Uninstall warning/reason. These are View/XML screens
 with heavy native-ad placements (see `config/ads-reintegrate-2026-11-18-ket-qua.md`). Prototype: ✅ `#/splash` · `#/lang-select` · `#/onboarding` · `#/welcome` · `#/uninstall` · `#/uninstall-reason`.
 
 ## Dialogs/overlays on Home (all ✅)
@@ -78,8 +78,9 @@ because none exists — ask if one is wanted.
    pulse, locked = grey with lock. Header (level · progress · Theme · Collect) wraps to two rows on narrow phones.
 8. **Fold board** — mechanic and geometry unchanged; the paper keeps the user's chosen theme texture.
 9. **Camera** keeps a dark viewfinder (camera UIs are dark by nature); controls sit on a light sheet below it.
-10. **Onboarding / Welcome back** keep the app's warm `ob_hero_*` photographs — they are real product art, but they are
-    the one place the old warm palette remains. Replace only if new illustrations are commissioned.
+10. **Onboarding** is redesigned as 4 feature pages (Library · Steps · Mini Fold · Creations) with static pastel images
+    composed from real app assets (`assets/onboarding/ob_*`, see docs/ONBOARDING.md). **Welcome back** still uses the
+    warm `ob_hero_1` photo with the lavender tint.
 11. **Congrats confetti** is one restrained burst that settles to 35 % opacity (DESIGN.md §6 “restrained”).
 12. **Viewer canvas** is plain white with no decoration; step images are never recoloured. The large step numeral uses
     Fredoka 64 instead of the old Fraunces 88.

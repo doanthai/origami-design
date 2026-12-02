@@ -348,8 +348,9 @@ export const S = {
   translating: 'Translating…',
   onboarding_start: 'Get started',
   ob: [
-    ['Fold anything, one clear step at a time', 'one clear step', 'Pick a model and follow clear photo steps — no guesswork.'],
-    ['Play Mini Fold', 'Mini Fold', 'Swipe to fold paper, finish levels and earn coins for new themes.'],
+    ['Find your next fold', 'next fold', 'Origami, 3D and Kirigami models, sorted from easy to expert.'],
+    ['One clear step at a time', 'one clear step', 'Big photo steps, a progress bar and a video when you need it.'],
+    ['Play Mini Fold', 'Mini Fold', 'Fold the corners to reveal the picture and earn coins.'],
     ['Keep what you make', 'what you make', 'Snap your finished model and save it to Creations.'],
   ] as [string, string, string][],
   welcome_back_title: 'Welcome back!',

@@ -12,7 +12,8 @@
     "shots": "node scripts/screenshot.mjs",
     "dev:clean": "VITE_VARIANT=clean vite --host --port 5179 --strictPort",
     "build:clean": "tsc -b && VITE_VARIANT=clean vite build --outDir dist/clean --emptyOutDir",
-    "preview:clean": "VITE_VARIANT=clean vite preview --host --port 5179 --outDir dist/clean"
+    "preview:clean": "VITE_VARIANT=clean vite preview --host --port 5179 --outDir dist/clean",
+    "render:onboarding": "node scripts/render-onboarding-art.mjs"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.1.0",
