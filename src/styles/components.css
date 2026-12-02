@@ -236,7 +236,6 @@
 .model-card__name { color: var(--c-text-primary); }
 .model-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); color: var(--c-text-secondary); min-height: 24px; }
 .model-card__fav { position: absolute; top: 4px; right: 4px; }
-.model-card__lock { position: absolute; top: 14px; left: 14px; }
 .model-card__clips { display: inline-flex; align-items: center; gap: 4px; color: var(--c-primary-strong); }
 
 .fav-btn { width: var(--touch-min); height: var(--touch-min); display: grid; place-items: center; border-radius: 50%; }
@@ -377,13 +376,17 @@
 .bottom-ad__native { padding: 6px 8px 8px; }
 .bottom-ad__native .native-ad { border-radius: 12px; min-height: 64px; padding: 8px 10px; grid-template-columns: 44px minmax(0, 1fr) auto; }
 .bottom-ad__native .native-ad__icon { width: 44px; height: 44px; }
+/* Review B5: the collapse control lives inside the ad card, next to AdChoices (no floating tab above the slot). */
+.bottom-ad__native { position: relative; }
 .bottom-ad__collapse {
-  position: absolute; top: -20px; right: 20px; z-index: var(--z-raised);
-  height: 20px; padding: 0 14px; border-radius: 10px 10px 0 0;
-  display: inline-flex; align-items: center; gap: 4px;
-  background: var(--c-surface); color: var(--c-text-secondary); box-shadow: 0 -1px 0 var(--c-outline);
+  position: absolute; top: 10px; right: 34px; z-index: var(--z-raised);
+  width: 20px; height: 20px; border-radius: 6px;
+  display: grid; place-items: center;
+  background: rgb(255 255 255 / 0.92); color: var(--c-text-secondary); box-shadow: inset 0 0 0 1px var(--c-outline);
 }
-.bottom-ad__collapse::after { content: ''; position: absolute; inset: -13px -4px 0; }
+.bottom-ad__collapse::after { content: ''; position: absolute; inset: -12px -12px -2px; }
+/* keep the ad CTA clear of the collapse control: shorter and bottom-aligned inside the bottom-slot card */
+.bottom-ad__native .native-ad__cta { height: 30px; align-self: end; font-size: 13px; }
 .banner-ad {
   height: var(--h-banner); margin: 0 auto; max-width: 100%;
   display: grid; grid-template-columns: auto 36px minmax(0, 1fr) auto; gap: 10px; align-items: center;
@@ -433,7 +436,7 @@
 
 /* ══ Toast (PaperToast) ══ */
 .toast {
-  position: absolute; left: 50%; bottom: calc(var(--h-nav) + 28px); z-index: var(--z-toast);
+  position: absolute; left: 50%; bottom: calc(var(--h-nav) + var(--nav-gap) + 18px); z-index: var(--z-toast);
   max-width: calc(100% - 48px);
   padding: 12px 18px; border-radius: var(--r-pill);
   background: var(--c-text-primary); color: #fff;
@@ -669,3 +672,33 @@
 .btn--reward.press:active { box-shadow: 0 var(--edge-pressed) 0 var(--c-reward-edge); }
 .progress--game .progress__fill { background: var(--c-game-progress); }
 input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+/* ══════════════ Review B5 — docked nav when the bottom ad slot is showing ══════════════ */
+/* Floating nav (72 + 10 lift) + ad ≈ 160px. Docked: 64 tall, flush on top of the slot, top corners 24, one hairline
+   instead of a floating shadow. Compose: Column { NavBar(Modifier.clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))); BottomAdsHost() }. */
+.app[data-docked] { --h-nav: 64px; --nav-gap: 0px; }
+.app[data-docked] .bottom-nav {
+  left: 0; right: 0; bottom: 0; padding: 0 8px;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -1px 0 var(--c-outline), 0 -6px 16px rgb(52 40 92 / 0.05);
+}
+.app[data-docked] .bottom-nav::before { display: none; }
+.app[data-docked] .bottom-ad { box-shadow: none; }
+.app[data-docked] .nav-item--game .nav-item__disc { margin-top: -22px; }
+
+/* ══════════════ Review B6 — calmer model cards ══════════════ */
+.model-card__media { position: relative; }
+.model-card__art { place-items: end center; }
+.model-card__art img { position: relative; width: 88%; height: 88%; object-fit: contain; object-position: 50% 100%; margin-bottom: 4%; filter: none; }
+/* contact shadow under the model (“standing on paper”) — DESIGN §7 subtle contact shadows */
+.model-card__art::before {
+  content: ''; position: absolute; left: 20%; right: 20%; bottom: 5%; height: 9%;
+  border-radius: 50%; background: radial-gradient(closest-side, rgb(52 40 92 / 0.2), transparent);
+}
+.model-card__fav { top: -2px; right: -2px; }
+.fav-btn--ghost .fav-btn__disc { width: 32px; height: 32px; background: transparent; box-shadow: none; color: var(--c-text-primary); }
+.fav-btn--ghost[aria-pressed='true'] .fav-btn__disc { color: var(--c-error); }
+/* price = reward chip on the bottom edge of the art well */
+.model-card__price { position: absolute; left: 8px; bottom: -12px; z-index: var(--z-raised); }
+.model-card__price .lock-badge { height: 24px; padding: 0 8px; gap: 4px; background: var(--c-reward-container); color: var(--c-on-reward); box-shadow: 0 0 0 2px var(--c-surface); }
+.model-card__body { padding-top: 14px; }

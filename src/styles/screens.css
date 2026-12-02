@@ -63,14 +63,12 @@
 @keyframes step-prev { from { opacity: 0; transform: translateX(-14%); } }
 .missing-step { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center; padding: var(--sp-4); }
 .missing-step__art { width: 45%; max-width: 160px; opacity: 0.35; filter: grayscale(0.4); }
-.viewer__watch { position: relative; z-index: var(--z-raised); display: flex; justify-content: center; min-height: 28px; margin-top: -22px; }
 .watch-chip {
   display: inline-flex; align-items: center; gap: var(--sp-2); height: 44px; padding: 0 var(--sp-4) 0 6px;
   border-radius: var(--r-pill); background: var(--c-surface); color: var(--c-primary-strong); box-shadow: var(--shadow-2);
   font-size: calc(14px * var(--fs));
 }
 .watch-chip__play { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c-primary-strong); color: #fff; }
-.viewer__watch > .t-meta { margin-top: 30px; }
 .viewer__confetti { position: absolute; top: 90px; left: 50%; width: 240px; transform: translateX(-50%); pointer-events: none; animation: confetti 1400ms var(--ease-decelerate) both; }
 @keyframes confetti { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scale(1.15) translateY(-12px); } }
 .viewer__dock { flex: none; padding: var(--sp-3) 0 var(--sp-4); background: var(--c-background); }
@@ -152,7 +150,7 @@
 .level-node--current::before { content: ''; position: absolute; top: 13px; width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 0 0 3px var(--c-primary); opacity: 0; animation: ring-diamond 1800ms ease-out 3; transform: rotate(45deg); }
 .level-node--current .level-node__num { background: var(--c-primary-strong); color: #fff; }
 .level-node--locked .level-node__disc { width: 40px; height: 40px; margin: 8px; border-radius: 11px; background: var(--c-disabled-container); box-shadow: none; color: var(--c-disabled-content); }
-.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + 26px); display: flex; justify-content: center; z-index: var(--z-sticky); pointer-events: none; }
+.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + var(--nav-gap) + 16px); display: flex; justify-content: center; z-index: var(--z-sticky); pointer-events: none; }
 .game-map__cta .btn { pointer-events: auto; box-shadow: var(--shadow-3); }
 
 /* ── Mini Fold: level play + fold board ── */
@@ -323,3 +321,25 @@
 .caution-list { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .caution-list li { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3); border-radius: var(--r-inner); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-outline); }
 .caution-list__icon { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--c-warning-container); color: var(--c-warning); }
+
+/* ══════════════ Review B7 — Viewer: one source of “where am I”, more room for the diagram ══════════════ */
+.viewer__numrow { margin-top: var(--sp-1); align-items: center; }
+.viewer__num { font-size: calc(52px * var(--fs)); line-height: 1; }
+.viewer__of { padding-bottom: 0; align-self: flex-end; margin-bottom: 6px; }
+.step-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: var(--sp-2); }
+.step-stage .step-frame { margin-top: 0; max-height: none; }
+.watch-chip {
+  position: absolute; right: 10px; bottom: 10px; z-index: var(--z-raised);
+  height: 36px; padding: 0 12px 0 4px; gap: 6px; font-size: inherit;
+  background: rgb(255 255 255 / 0.96); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--c-outline);
+}
+.watch-chip .watch-chip__play { width: 28px; height: 28px; }
+.watch-chip__time { color: var(--c-text-secondary); }
+.watch-chip--none { padding: 0 12px; color: var(--c-text-muted); box-shadow: inset 0 0 0 1px var(--c-outline); display: inline-flex; align-items: center; }
+.viewer__dock { padding-top: var(--sp-2); }
+.step-thumb { width: 48px; height: 48px; }
+.step-thumb:not(.step-thumb--on):not(.step-thumb--done) { opacity: 0.6; }
+.step-thumb__done { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--c-primary-strong); color: #fff; box-shadow: 0 0 0 2px var(--c-background); }
+.viewer__nav { padding-top: 10px; }
+.step-stage--chip .step-frame__inner { bottom: 52px; } /* the clip chip never covers the diagram (DESIGN §6: keep the whole fold visible) */
+.watch-chip::after { content: ''; position: absolute; inset: -6px; border-radius: var(--r-pill); } /* 36 visual, 48 touch */

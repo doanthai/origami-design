@@ -5,12 +5,13 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollScreen, SearchField, Tabs, TabTitleBar } from '../components/Screen';
-import { Chip, LinkAction, ModelArt, DifficultyBadge, FavButton, LockBadge, Button } from '../components/Primitives';
+import { Chip, LinkAction, DifficultyBadge, Button } from '../components/Primitives';
+import { ModelMedia } from '../components/Cards';
 import { Icon } from '../components/Icon';
 import { BottomSheet, Skeleton, StateView } from '../components/Overlays';
 import {
   CATALOGS, categories, DEFAULT_FILTER, discoverResults, filterCount, HOT_CATEGORY, isListAdSlotAfter, LIST_AD,
-  modelsIn, pastelFor, priceOf, type CatalogId, type Difficulty, type FilterState, type Model, type Sort, type TimeBucket,
+  modelsIn, pastelFor, type CatalogId, type Difficulty, type FilterState, type Model, type Sort, type TimeBucket,
 } from '../data/content';
 import { useBackHandler, useStore } from '../data/store';
 import { S } from '../data/strings';
@@ -120,11 +121,7 @@ export function DiscoverScreen() {
 function DiscoverCard({ m, fav, locked, onClick, onFav }: { m: Model; fav: boolean; locked: boolean; onClick: () => void; onFav: () => void }) {
   return (
     <article className="model-card model-card--grid press" onClick={onClick} role="button" tabIndex={0} aria-label={m.name}>
-      <div className="model-card__art" style={{ background: pastelFor(m.category, m.categoryId), aspectRatio: '1 / 0.92' }}>
-        <ModelArt model={m} />
-      </div>
-      {locked && <span className="model-card__lock"><LockBadge price={priceOf(m)} /></span>}
-      <span className="model-card__fav"><FavButton on={fav} onToggle={onFav} label={fav ? 'Remove from favourites' : 'Add to favourites'} /></span>
+      <ModelMedia model={m} artColor={pastelFor(m.category, m.categoryId)} fav={fav} locked={locked} onFav={onFav} ratio="1 / 0.92" />
       <div className="model-card__body">
         <h3 className="model-card__name t-card clamp-2">{m.name}</h3>
         <div className="model-card__meta t-meta">

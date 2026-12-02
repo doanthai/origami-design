@@ -79,3 +79,7 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **LevelNode** | paper squares turned 45° (done 50, current 64, locked 40); current pulses 3× then stops |
 | **Mini Fold progress** | fill = `success` (green); folding progress stays lavender |
 | **Reward calendar “today”** | reward container + 2dp `#79520B` ring |
+| **DreamyBottomNav — docked** (B5) | when the bottom ad slot shows on a tab: full width, h64, top corners 24, flush on the slot, hairline instead of floating shadow; floating (72 + 10 lift) when there is no slot |
+| **BottomAdSlot collapse** (B5) | 20dp control inside the ad card, left of AdChoices (48 touch); card CTA shortened to 30 and bottom-aligned so touch areas never overlap |
+| **ModelCard media** (B6) | art 88 % bottom-anchored on a soft contact shadow; ghost heart (no disc) is the only top control; price = reward chip (lock · 200 · coin) on the art well's bottom edge with 2dp white ring; body top padding 14 |
+| **Viewer** (B7) | top bar = model name only; numeral 52; canvas fills the freed space; clip chip 36 (48 touch) in the canvas bottom-right with a 52dp reserved band so the diagram is never covered; rail thumbs 48: done = check badge, current = ring + number, upcoming = 60 % opacity |

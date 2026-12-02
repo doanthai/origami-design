@@ -78,6 +78,24 @@ export function Tile({
   );
 }
 
+/**
+ * Card media (review B6): art well with the model anchored to the bottom on a soft contact shadow, a ghost heart as the
+ * only control on the top edge, and the lock price as a reward chip sitting on the well's bottom edge.
+ */
+export function ModelMedia({ model, artColor, fav, locked, onFav, ratio }: {
+  model: Model; artColor: string; fav: boolean; locked: boolean; onFav: () => void; ratio?: string;
+}) {
+  return (
+    <div className="model-card__media">
+      <div className="model-card__art" style={{ background: artColor, aspectRatio: ratio }}>
+        <ModelArt model={model} />
+      </div>
+      <span className="model-card__fav"><FavButton ghost on={fav} onToggle={onFav} label={fav ? 'Remove from favourites' : 'Add to favourites'} /></span>
+      {locked && <span className="model-card__price"><LockBadge price={priceOf(model)} /></span>}
+    </div>
+  );
+}
+
 /* ── ModelCard (rail / grid) — ModelRailCard ── */
 export function ModelCard({
   model, fav, locked, clips, artColor, onClick, onFav,
@@ -93,11 +111,7 @@ export function ModelCard({
   return (
     <article className="model-card press" onClick={onClick} role="button" tabIndex={0} aria-label={model.name}
       onKeyDown={(e) => { if (e.key === 'Enter') onClick(); }}>
-      <div className="model-card__art" style={{ background: artColor }}>
-        <ModelArt model={model} />
-      </div>
-      {locked && <span className="model-card__lock"><LockBadge price={priceOf(model)} /></span>}
-      <span className="model-card__fav"><FavButton on={fav} onToggle={onFav} label={fav ? 'Remove from favourites' : 'Add to favourites'} /></span>
+      <ModelMedia model={model} artColor={artColor} fav={fav} locked={locked} onFav={onFav} />
       <div className="model-card__body">
         <h3 className="model-card__name t-card clamp-1">{model.name}</h3>
         <div className="model-card__meta t-meta">

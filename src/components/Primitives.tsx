@@ -103,9 +103,9 @@ export function DifficultyBadge({ model }: { model: Model }) {
 export function LockBadge({ price }: { price: number }) {
   return (
     <span className="lock-badge t-meta tabular" aria-label={`Locked · ${price} coins`}>
-      <Icon name="lock" size={13} strokeWidth={2.2} />
-      <Icon name="coin" size={14} />
+      <Icon name="lock" size={12} strokeWidth={2.4} />
       {price}
+      <Icon name="coin" size={14} />
     </span>
   );
 }
@@ -119,9 +119,9 @@ export function ProgressBar({ value, onSurface, label, tone }: { value: number; 
   );
 }
 
-export function FavButton({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
+export function FavButton({ on, onToggle, label, ghost }: { on: boolean; onToggle: () => void; label: string; ghost?: boolean }) {
   return (
-    <button type="button" className="fav-btn" aria-pressed={on} aria-label={label} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
+    <button type="button" className={`fav-btn ${ghost ? 'fav-btn--ghost' : ''}`} aria-pressed={on} aria-label={label} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
       <span className="fav-btn__disc"><Icon name={on ? 'heartFilled' : 'heart'} size={18} /></span>
     </button>
   );

@@ -118,6 +118,7 @@
   --icon-stroke: 2;
   --h-app-bar: 64px;
   --h-nav: 72px;
+  --nav-gap: 10px;            /* floating nav lift; 0 when docked above the bottom ad slot (review B5) */
   --h-hero: 184px;             /* 168–190 per spec */
   --h-category-card: 152px;    /* 140–160 per spec */
   --w-rail-card: 156px;

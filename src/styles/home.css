@@ -4,4 +4,4 @@
 .home__section { margin-top: var(--section-gap); }
 .home__section .section-head { margin-bottom: var(--sp-2); }
 .home__section--tight { margin-top: var(--sp-4); }
-.home__bottom-spacer { height: calc(var(--h-nav) + 10px + var(--sp-8)); }
+.home__bottom-spacer { height: calc(var(--h-nav) + var(--nav-gap) + var(--sp-8)); }

@@ -67,7 +67,8 @@ function Viewer({ m }: { m: Model }) {
 
   return (
     <div className="screen viewer">
-      <AppTopBar center title={m.name} subtitle={S.viewer_step_of(idx + 1, n)} onBack={onBack}
+      {/* Review B7: no “Step X of Y” subtitle — the numeral + progress already say it. */}
+      <AppTopBar center title={m.name} onBack={onBack}
         trailing={<>
           <RoundIcon icon="lightbulb" label="Hint" plain onClick={openHint} />
           <RoundIcon icon="help" label="Basic folds guide" plain onClick={() => setDlg('guide')} />
@@ -86,14 +87,16 @@ function Viewer({ m }: { m: Model }) {
             onClick={() => { st.toggleFav(m.id); st.toast(fav ? S.viewer_removed_fav : S.viewer_added_fav); }} />
         </div>
 
-        <StepFrame m={m} idx={idx} dir={dir} onSwipe={(d) => (d > 0 ? !isLast && goTo(idx + 1) : goTo(idx - 1))} />
-        <div className="viewer__watch">
+        <div className={`step-stage ${m.clipCount > 0 ? 'step-stage--chip' : ''}`}>
+          <StepFrame m={m} idx={idx} dir={dir} onSwipe={(d) => (d > 0 ? !isLast && goTo(idx + 1) : goTo(idx - 1))} />
+          {/* Review B7: clip entry is a compact chip inside the canvas corner, not a row below it. */}
           {clipMs > 0 ? (
-            <button type="button" className="watch-chip press t-button" data-coach="viewer_watch" onClick={() => setDlg('clip')}>
-              <span className="watch-chip__play"><Icon name="play" size={14} strokeWidth={2.6} /></span>
-              {S.viewer_watch_step} · {fmt(clipMs)}
+            <button type="button" className="watch-chip press" data-coach="viewer_watch" onClick={() => setDlg('clip')} aria-label={`${S.viewer_watch_step}, ${fmt(clipMs)}`}>
+              <span className="watch-chip__play"><Icon name="play" size={12} strokeWidth={2.8} /></span>
+              <span className="t-meta">{S.viewer_watch_step}</span>
+              <span className="t-meta tabular watch-chip__time">{fmt(clipMs)}</span>
             </button>
-          ) : m.clipCount > 0 ? <span className="t-meta c-muted">{S.viewer_no_clip}</span> : null}
+          ) : m.clipCount > 0 ? <span className="watch-chip watch-chip--none t-meta">{S.viewer_no_clip}</span> : null}
         </div>
         {confetti > 0 && <img key={confetti} className="viewer__confetti" src="assets/ui/paper_confetti_burst.webp" alt="" />}
       </div>
@@ -234,9 +237,10 @@ function StepRail({ m, idx, onSelect }: { m: Model; idx: number; onSelect: (i: n
     <div className="step-rail" ref={ref}>
       {Array.from({ length: Math.max(1, m.stepCount) }, (_, i) => (
         <button key={i} type="button" className={`step-thumb press ${i === idx ? 'step-thumb--on' : ''} ${i < idx ? 'step-thumb--done' : ''}`}
-          aria-current={i === idx ? 'step' : undefined} aria-label={`Step ${i + 1}`} onClick={() => onSelect(i)}>
+          aria-current={i === idx ? 'step' : undefined} aria-label={`Step ${i + 1}${i < idx ? ', done' : ''}`} onClick={() => onSelect(i)}>
           {m.stepImages[i] ? <img src={m.stepImages[i]!} alt="" /> : <span className="t-card tabular">{i + 1}</span>}
           {i === idx && <span className="step-thumb__badge t-meta tabular">{i + 1}</span>}
+          {i < idx && <span className="step-thumb__done" aria-hidden><Icon name="check" size={10} strokeWidth={3.2} /></span>}
         </button>
       ))}
     </div>

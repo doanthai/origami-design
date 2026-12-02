@@ -59,7 +59,7 @@ export function BottomAdSlot({ mode, group }: { mode: 'auto' | 'native' | 'banne
         <BannerAd placement="banner_all" />
       ) : (
         <div className="bottom-ad__native">
-          <button type="button" className="bottom-ad__collapse t-meta" onClick={() => setCollapsed(true)} aria-label="Collapse ad">
+          <button type="button" className="bottom-ad__collapse" onClick={() => setCollapsed(true)} aria-label="Collapse ad">
             <Icon name="chevronDown" size={14} strokeWidth={2.4} />
           </button>
           <NativeSmallAd placement={nativeId} />

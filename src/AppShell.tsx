@@ -94,6 +94,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
       className="app"
       data-cta={s.review.cta}
       data-compact={compact ? '' : undefined}
+      data-docked={showBottomAd && isTab ? '' : undefined}
       data-route={route.name}
       style={{
         ['--fs' as string]: st.fontScale,
