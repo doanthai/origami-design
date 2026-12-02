@@ -17,14 +17,16 @@ import { LangRow } from './SettingsScreens';
 export function SplashScreen() {
   const st = useStore();
   const [p, setP] = useState(0);
+  // Time-based (≈2.3 s) so throttled/background timers can't stall it.
   useEffect(() => {
-    const id = setInterval(() => setP((v) => Math.min(1, v + 0.04)), 90);
+    const t0 = Date.now();
+    const id = setInterval(() => setP(Math.min(1, (Date.now() - t0) / 2300)), 90);
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
     if (p < 1) return;
     // inter_splash / app-open after load, then first run ⇒ Language, else Home.
-    st.withInter(() => st.navigate({ name: st.route.params?.next === 'home' ? 'home' : 'lang-select' }, { popToHome: true }));
+    st.withInter(() => st.navigate({ name: st.route.params?.next === 'home' || st.s.player.onboarded ? 'home' : 'lang-select' }, { popToHome: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p >= 1]);
   return (
@@ -101,7 +103,7 @@ export function OnboardingScreen() {
   const start = useRef<number | null>(null);
   const page = pages[idx];
   const contentIdx = pages.slice(0, idx + 1).filter((p) => p.kind === 'content').length - 1;
-  const finish = () => st.withInter(() => st.goto({ name: 'home' }));
+  const finish = () => { st.setPlayer({ onboarded: true }); st.withInter(() => st.goto({ name: 'home' })); };
   const next = () => (idx >= pages.length - 1 ? finish() : setIdx(idx + 1));
 
   return (

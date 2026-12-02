@@ -5,6 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { beginnerPicks, modelById } from './content';
+import { NO_ADS } from '../variant';
 
 export type RouteName =
   // MainActivity NavHost
@@ -72,6 +73,8 @@ export interface Player {
   photos: Photo[];
   settings: Settings;
   cameraRationaleSeen: boolean;
+  /** Finished the funnel (Language + Onboarding) once — Splash then goes straight Home. */
+  onboarded: boolean;
 }
 
 export interface Overlay {
@@ -91,7 +94,7 @@ interface State {
 }
 
 export const DEFAULT_REVIEW: Review = {
-  width: 393, ads: true, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1,
+  width: 393, ads: !NO_ADS, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1,
 };
 
 const DEFAULT_SETTINGS: Settings = {
@@ -103,6 +106,7 @@ export const freshPlayer = (): Player => ({
   coins: 0, favourites: [], progress: {}, completed: [], unlocked: [], lastDailyDay: null,
   calendarClaims: 0, ratedClaimed: false, coachSeen: false, coaches: [], gameLevel: 1, completedLevels: [],
   ownedThemes: ['paper_1'], selectedTheme: 'paper_1', photos: [], settings: DEFAULT_SETTINGS, cameraRationaleSeen: false,
+  onboarded: false,
 });
 
 /** A lived-in player: used by the review tool's "returning user" preset. */
@@ -110,7 +114,7 @@ export const returningPlayer = (): Player => ({
   ...freshPlayer(),
   coins: 450, favourites: ['origami_98', 'origami_3', 'origami_92'], progress: { origami_1: 4 }, completed: ['origami_5', 'origami_3'],
   unlocked: ['origami_1', 'origami_3', 'origami_5', 'origami_98'], calendarClaims: 2, coachSeen: true,
-  coaches: ['viewer', 'congrats', 'camera'], gameLevel: 16, completedLevels: Array.from({ length: 15 }, (_, i) => i + 1),
+  coaches: ['viewer', 'congrats', 'camera'], onboarded: true, gameLevel: 16, completedLevels: Array.from({ length: 15 }, (_, i) => i + 1),
   ownedThemes: ['paper_1', 'paper_3'], selectedTheme: 'paper_1', cameraRationaleSeen: true,
   photos: [
     { id: 'p1', modelId: 'origami_98', modelName: 'Cute Cat', src: 'assets/photos/cat_user.jpg', createdAt: Date.now() - 86400000 * 2 },
@@ -193,7 +197,7 @@ function reducer(s: State, a: Action): State {
 }
 
 // ── URL <-> state ──
-const PLAYER_KEY = 'origami-proto-player-v2';
+const PLAYER_KEY = NO_ADS ? 'origami-proto-player-v2-clean' : 'origami-proto-player-v2';
 const REVIEW_KEYS: (keyof Review)[] = ['width', 'ads', 'premium', 'hero', 'screen', 'bottomAd', 'cta', 'daily', 'fontScale'];
 
 function parseHash(): { route: Route; review: Partial<Review> } {
@@ -296,7 +300,11 @@ const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const init = useMemo(() => {
-    const { route, review } = parseHash();
+    const parsed = parseHash();
+    const { review } = parsed;
+    let { route } = parsed;
+    // No-ads build: a visit without a deep link always opens like a cold app start (Splash → funnel or Home).
+    if (NO_ADS && !window.location.hash.replace(/^#\/?/, '')) route = { name: 'splash', params: {} };
     // `intro=0` (screenshots / shared links): skip the first-run coach tours and the calendar auto-open.
     const skipIntro = route.params?.intro === '0';
     // `coach=done`: skip only the coach tour (the Reward Calendar still auto-opens, as on a real 2nd launch).
@@ -338,7 +346,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
-  const adsOn = s.review.ads && !s.review.premium;
+  const adsOn = !NO_ADS && s.review.ads && !s.review.premium;
   const isLocked = useCallback(
     // ModelShop.isLocked: locking only applies while rewarded ads are eligible (premium/ads-off ⇒ everything open).
     (id: string) => adsOn && !s.player.unlocked.includes(id),

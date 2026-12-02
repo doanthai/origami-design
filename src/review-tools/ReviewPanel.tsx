@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { freshPlayer, returningPlayer, useStore, type RouteName } from '../data/store';
 import { TokenInspector } from './TokenInspector';
+import { NO_ADS } from '../variant';
 
 type ScreenLink = { label: string; route: RouteName; params?: Record<string, string> };
 const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
@@ -63,7 +64,7 @@ export function ReviewPanel() {
       <header className="rp-head">
         <div>
           <div className="rp-title">Origami Lab · Dreamy Paper</div>
-          <div className="rp-sub">Design prototype — review tools (not part of the app)</div>
+          <div className="rp-sub">{NO_ADS ? <><b>No-ads build</b> · full onboarding on first visit · </> : null}Design prototype — review tools (not part of the app)</div>
         </div>
         <Seg value={tab} onChange={setTab} options={[{ v: 'state', l: 'Review' }, { v: 'tokens', l: 'Tokens' }]} />
       </header>
@@ -92,14 +93,14 @@ export function ReviewPanel() {
             <Seg value={review.fontScale} onChange={(f) => st.setReview({ fontScale: f })} options={[{ v: 0.85, l: '0.85' }, { v: 1, l: '1.0' }, { v: 1.15, l: '1.15' }, { v: 1.3, l: '1.3' }]} />
           </section>
 
-          <section>
+          {!NO_ADS && (<section>
             <h3>Monetization</h3>
             <Toggle label="Ads enabled" hint="native_small_home · bottom slot · inter · rewarded" on={review.ads} onChange={(v) => st.setReview({ ads: v })} />
             <Toggle label="Premium (ad-free)" hint="weekly / monthly / lifetime entitlement ⇒ no ads, models unlocked" on={review.premium} onChange={(v) => st.setReview({ premium: v })} />
             <h3 style={{ marginTop: 10 }}>Bottom ad slot</h3>
             <Seg value={review.bottomAd} onChange={(v) => st.setReview({ bottomAd: v })}
               options={[{ v: 'auto', l: 'Auto' }, { v: 'native', l: 'Native' }, { v: 'banner', l: 'Banner' }, { v: 'off', l: 'No fill' }]} />
-          </section>
+          </section>)}
 
           <section>
             <h3>Screen states</h3>
@@ -122,7 +123,7 @@ export function ReviewPanel() {
             <div className="rp-grid">
               <button type="button" className="rp-chip" onClick={() => fire('calendar')}>Reward calendar</button>
               <button type="button" className="rp-chip" onClick={() => fire('rate')}>Rate reward</button>
-              <button type="button" className="rp-chip" onClick={() => fire('balancePlus')}>Free coins</button>
+              {!NO_ADS && <button type="button" className="rp-chip" onClick={() => fire('balancePlus')}>Free coins</button>}
               <button type="button" className="rp-chip" onClick={() => fire('exit')}>Exit confirm</button>
               <button type="button" className="rp-chip" onClick={() => { st.goto({ name: 'home' }); st.setPlayer({ coachSeen: false }); st.setCoach(0); }}>Coach tour</button>
             </div>
@@ -133,7 +134,7 @@ export function ReviewPanel() {
             <div className="rp-grid">
               <button type="button" className="rp-chip" onClick={() => st.resetAll(freshPlayer())}>New user (reset)</button>
               <button type="button" className="rp-chip" onClick={() => st.resetAll(returningPlayer())}>Returning user</button>
-              <button type="button" className="rp-chip" onClick={() => { st.resetAll({ ...freshPlayer() }); st.goto({ name: 'onboarding' }); }}>Restart onboarding</button>
+              <button type="button" className="rp-chip" onClick={() => { st.resetAll({ ...freshPlayer() }); st.goto({ name: 'splash' }); }}>Restart onboarding (from Splash)</button>
               <button type="button" className="rp-chip" onClick={() => st.addCoins(500)}>+500 coins</button>
               <button type="button" className="rp-chip" onClick={() => st.setPlayer({ coachSeen: true })}>Skip coach</button>
             </div>
@@ -145,7 +146,7 @@ export function ReviewPanel() {
               await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
               setCopied(true); setTimeout(() => setCopied(false), 1500);
             }}>{copied ? 'Link copied' : 'Copy link to this view'}</button>
-            <button type="button" className="rp-link" onClick={() => { st.setReview({ width: 393, ads: true, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1 }); }}>Reset review toggles</button>
+            <button type="button" className="rp-link" onClick={() => { st.setReview({ width: 393, ads: !NO_ADS, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1 }); }}>Reset review toggles</button>
             <p className="rp-note">Shortcuts: <kbd>Esc</kbd> = Android Back. Routes: <code>#/home</code>, <code>#/home?hero=resume&amp;ads=0</code>.</p>
           </section>
         </div>

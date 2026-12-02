@@ -3,7 +3,10 @@
 Interactive HTML5 prototype of the Origami Lab Android app re-skinned with the **Dreamy Paper** design system
 (`DESIGN.md`). It is a design-validation tool, not a replacement for the native app (no WebView embedding).
 
-**Live review build:** https://doanthai.github.io/origami-design/
+**Live review build:** https://doanthai.github.io/origami-design/ — realistic monetization (all ad placements simulated)
+**No-ads build:** https://doanthai.github.io/origami-design/clean/ — no ads anywhere; every first visit runs the full
+onboarding (Splash → Language → Onboarding → Home). Behaves like the app with ads disabled (models unlocked, rewards
+granted directly).
 **Status:** Phase 4 — every existing screen, sheet and dialog is prototyped. Next: final approval → Phase 5 handoff.
 
 ## Run locally
@@ -11,6 +14,9 @@ Interactive HTML5 prototype of the Origami Lab Android app re-skinned with the *
 npm install
 npm run dev          # http://localhost:5178 — hot reload
 ```
+No-ads build locally: `npm run dev:clean` → http://localhost:5179 (`npm run build:clean` → `dist/clean/`,
+`node scripts/verify-no-ads.mjs` checks the funnel and that no screen shows ad UI).
+
 Other scripts: `npm run build` (static build in `dist/`), `npm run sync-assets` (re-copy Android assets + regenerate
 `src/data/models.json`), `npm run shots` (capture `screenshots/*.png` with local Chrome; dev server must be running).
 
