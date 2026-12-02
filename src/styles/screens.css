@@ -291,6 +291,26 @@
 .dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--c-outline); transition: all var(--d-state) var(--ease-standard); }
 .dots span.on { width: 24px; background: var(--c-primary-strong); }
 .ob-page__ad { padding-bottom: var(--sp-3); }
+/* Full-bleed onboarding art: the text block overlays the lower part of the picture. Its own background is the fade —
+   transparent → background (#F9F6FF) — anchored to the text, so the headline always sits on the softened photo and
+   there is no visible edge between photo and canvas (with or without the inline ad below).
+   Compose: Box(Modifier.background(Brush.verticalGradient(0f to bg.copy(0f), 70.dp to bg.copy(.45f), 150.dp to bg.copy(.8f),
+   240.dp to bg.copy(.96f), end to bg))). */
+.ob-page__art--full { position: absolute; inset: 0; flex: none; border-radius: 0; }
+.ob-page__art--full img { object-position: 50% 30%; }
+.ob-page__fade { display: none; }
+.ob-page__overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  padding-top: 150px;
+  background: linear-gradient(180deg,
+    rgb(249 246 255 / 0) 0, rgb(249 246 255 / 0.45) 70px, rgb(249 246 255 / 0.8) 150px,
+    rgb(249 246 255 / 0.96) 240px, var(--c-background) 100%);
+}
+.ob-page__overlay .ob-page__text { padding-top: 0; }
+.ob-page__overlay .ob-page__text .t-body { color: var(--c-text-primary); }
+/* Funnel “Next” (Language · Onboarding): tighter padding, softer-cornered rectangle instead of a full pill. */
+.btn--funnel { padding: 0 var(--sp-4); border-radius: 14px; gap: 6px; }
+.btn--funnel.btn--sm { padding: 0 var(--sp-3); border-radius: 12px; }
 .full-native { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--c-surface); padding-bottom: var(--sp-6); }
 .full-native__media { flex: 1; margin: 0 var(--sp-3); border-radius: var(--r-card); background: var(--c-disabled-container); display: grid; place-items: center; color: var(--c-disabled-content); }
 .full-native__info { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-4); text-align: left; }

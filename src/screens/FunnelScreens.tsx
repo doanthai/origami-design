@@ -70,7 +70,7 @@ export function LanguageSelectScreen() {
     <div className="screen funnel">
       <header className="top-bar">
         <h1 className="t-screen" style={{ flex: 1 }}>{S.language}</h1>
-        <Button size="sm" disabled={!sel || busy} trailing="arrowRight" onClick={() => { st.setSettings({ language: sel!.split('-')[0] }); st.navigate({ name: 'onboarding' }); }}>{S.next}</Button>
+        <Button size="sm" className="btn--funnel" disabled={!sel || busy} trailing="arrowRight" onClick={() => { st.setSettings({ language: sel!.split('-')[0] }); st.navigate({ name: 'onboarding' }); }}>{S.next}</Button>
       </header>
       <div className="screen__pad lang-list" role="radiogroup" style={{ paddingBottom: 120 }}>
         {FUNNEL_LANGS.map((l) => (
@@ -112,19 +112,22 @@ export function OnboardingScreen() {
       onPointerUp={(e) => { const s0 = start.current; start.current = null; if (s0 == null) return; const dx = e.clientX - s0; if (dx < -50) next(); if (dx > 50 && idx > 0) setIdx(idx - 1); }}>
       {page.kind === 'full' ? <FullNative key={idx} placement={page.ad} onClose={next} /> : (
         <div key={idx} className="ob-page anim-screen-push">
-          <div className="ob-page__art">
-            <Blob className="ob-page__blob" variant={page.i} />
+          {/* Full-bleed art; a transparent → background fade hides the edge so the text sits on the picture. */}
+          <div className="ob-page__art ob-page__art--full">
             <img src={`assets/ui/ob_hero_${page.i + 1}.webp`} alt="" />
+            <div className="ob-page__fade" aria-hidden />
           </div>
-          <div className="ob-page__text screen__pad">
-            <h1 className="t-display"><Highlight text={S.ob[page.i][0]} hi={S.ob[page.i][1]} /></h1>
-            <p className="t-body c-secondary">{S.ob[page.i][2]}</p>
+          <div className="ob-page__overlay">
+            <div className="ob-page__text screen__pad">
+              <h1 className="t-display"><Highlight text={S.ob[page.i][0]} hi={S.ob[page.i][1]} /></h1>
+              <p className="t-body c-secondary">{S.ob[page.i][2]}</p>
+            </div>
+            <div className="ob-page__nav screen__pad">
+              <div className="dots" aria-label={`Page ${contentIdx + 1} of 3`}>{[0, 1, 2].map((d) => <span key={d} className={d === page.i ? 'on' : ''} />)}</div>
+              <Button size="md" className="btn--funnel" trailing={page.i === 2 ? undefined : 'arrowRight'} onClick={next}>{page.i === 2 ? S.onboarding_start : S.next}</Button>
+            </div>
+            {page.ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={page.ad} /></div>}
           </div>
-          <div className="ob-page__nav screen__pad">
-            <div className="dots" aria-label={`Page ${contentIdx + 1} of 3`}>{[0, 1, 2].map((d) => <span key={d} className={d === page.i ? 'on' : ''} />)}</div>
-            <Button trailing={page.i === 2 ? undefined : 'arrowRight'} onClick={next}>{page.i === 2 ? S.onboarding_start : S.next}</Button>
-          </div>
-          {page.ad && <div className="ob-page__ad screen__pad"><NativeSmallAd placement={page.ad} /></div>}
         </div>
       )}
     </div>
