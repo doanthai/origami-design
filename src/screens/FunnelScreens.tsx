@@ -151,7 +151,7 @@ type Page = { kind: 'content'; i: number; ad: string } | { kind: 'full'; ad: str
 /** One static image per feature (scripts/render-onboarding-art.mjs). Art in the top ~60 %, plain fade below. */
 const OB_ART = ['ob_1_library', 'ob_2_steps', 'ob_3_minifold', 'ob_4_creations'];
 /** Page tone = the image's own top colour, so the art can slide down without a seam. */
-const OB_TONE = ['#D9E8FC', '#E7DDFB', '#D9F0E9', '#F6D9E7'];
+const OB_TONE = ['#D2D0FC', '#E7DDFB', '#D9F0E9', '#F6D9E7'];
 const OB_COUNT = OB_ART.length;
 
 export function OnboardingScreen() {

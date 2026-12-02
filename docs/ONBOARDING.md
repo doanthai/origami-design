@@ -9,7 +9,7 @@ order a new user meets them, and each image is a recognisable piece of real UI (
 
 | # | Feature | Headline (highlight) | Body | Image | Tone |
 |---|---|---|---|---|---|
-| 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — a **paper shelf**: red and purple kirigami taped to the wall; Tulip, Elephant, Sea Lion on the top shelf; Whale, **3D Swan** (the pick, heart), Truck on the bottom shelf | blue `#D9E8FC` |
+| 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — **supplied illustration** “Origami Fox Friends Diorama” (fox, kitten, bunny, penguin on a pink paper island, paper tree/clouds/crane), full width, edges faded into the sky colour | lavender sky `#D2D0FC` |
 | 2 | Step-by-step Viewer | **One clear step** at a time | Big photo steps, a progress bar and a video when you need it. | `ob_2_steps` — the **pink sheet** mid-fold: corner folded over a glowing crease, fold arrow; one step card (same paper, before → after, badge 1); goal badge with the hero | lavender `#E7DDFB` |
 | 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — the **win moment**: pink diamond, flap just folded, **Koi** revealed; two pictures collected earlier (**Bunny**, **Star**) with green checks; 3 gold stars, coins, “+10” chip | mint `#D9F0E9` |
 | 4 | Creations | Keep **what you make** | Snap your finished model and save it to Creations. | `ob_4_creations` — the **finished hero** standing in front of its own taped polaroid; a real user photo (`cat_user`) behind; heart | pink `#F6D9E7` |
@@ -44,7 +44,7 @@ Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed 
 `public/assets/onboarding/ob_{1_library,2_steps,3_minifold,4_creations}.webp` — 786 × 1704 (393 × 852 dp @2x),
 35–50 KB each. Ship as `res/drawable-nodpi/ob_feature_1..4.webp` (replacing `ob_hero_1..3`).
 
-They are **composed from the app's own assets** around one story — a pink sheet (`paper_9`) that becomes the Cute Cat pair on pages 2 → 4; pages 1 and 3 show other models so that no model repeats outside that story (1: two kirigami, Tulip, Elephant, Sea Lion, Whale, 3D Swan, Truck · 3: Koi, Bunny, Star) (model cutouts, paper themes, coin art, user photos) in
+They are **composed from the app's own assets** around one story — a pink sheet (`paper_9`) that becomes the Cute Cat pair on pages 2 → 4; page 1 is a supplied illustration (fox & friends diorama), page 3 shows other models (Koi, Bunny, Star) (model cutouts, paper themes, coin art, user photos) in
 `scripts/onboarding-art/scenes.html` and rendered with `npm run render:onboarding` (headless Chrome) — no image-generation
 model was available. Rules baked in: art in the top ~60 %, bottom fades to `#F9F6FF`, **no text in the image** (nothing
 to translate), washi grain at 18 %, white dashed crease lines, small paper bits (diamond/triangle) for rhythm.
@@ -57,10 +57,10 @@ Shared style block — append to every prompt:
 > lower 40 % a plain gradient into #F9F6FF for overlaid text. No words, no letters, no logos, no UI text. Light, airy,
 > friendly, not childish.
 
-1. **Library** — “A cosy wall of pale blue (#D9E8FC) with two floating white folded-paper shelves: a red and a purple
-   paper-cut kirigami rosette taped to the wall above; on the top shelf a red origami tulip, a grey origami elephant face
-   and a teal origami sea lion; on the bottom shelf a blue origami whale, a rainbow 3D origami swan (centre, with a small
-   white heart badge) and an orange origami truck.”
+1. **Library** — page 1 now uses a supplied illustration (`scripts/onboarding-art/source/fox_friends_diorama.webp`,
+   from “Origami Fox Friends Diorama.png”, 1086 × 1448). The scene only places it (full width, top/bottom/side fades into
+   `#D2D0FC` → canvas); the previous composed versions are in git history (paper shelf: `3118cc0`).
+   **Before shipping:** confirm where the illustration comes from and that the app may use it (licence / AI terms).
 2. **Steps** — “Close-up of a square sheet of pink origami paper on a pale lavender (#E7DDFB) background, one corner
    being folded over along a softly glowing crease, a hand's fingertips holding the flap; a small white card above shows
    the same pink sheet before and after the fold.”

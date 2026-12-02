@@ -2,7 +2,7 @@
 <!--
   Onboarding art v3 — "one sheet of paper, start to finish". A pink sheet (theme paper_9) travels through the four
   pages and becomes the hero model (Cute Cat pair, origami_98):
-    1 Library   — a paper shelf: kirigami pinned to the wall, origami on two folded-paper shelves, 3D Swan = the pick
+    1 Library   — supplied illustration “Origami Fox Friends Diorama” (fox, kitten, bunny, penguin on a paper island)
     2 Steps     — the pink sheet mid-fold (corner lifting, glowing crease), one real step photo, the goal badge
     3 Mini Fold — the win moment: Koi revealed, three stars, coins, two pictures collected earlier (Bunny, Star)
     4 Creations — the finished model in front of its own polaroid (+ a real user photo behind)
@@ -35,6 +35,10 @@
   .pill { position: absolute; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px 0 10px; border-radius: 999px; background: #fff; box-shadow: 0 8px 18px rgb(var(--ink) / .16); font-size: 21px; color: var(--warning); }
   .badge { position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--strong); color: #fff; font-size: 17px; box-shadow: 0 0 0 4px #fff, 0 6px 12px rgb(var(--ink) / .2); }
   .scene { display: none; }
+  /* page 1 is a finished illustration: no grain / key light, sky colour fading to the canvas behind it */
+  body.s-library { background: #d2d0fc; }
+  body.s-library::after { background: linear-gradient(180deg, transparent 0 58%, rgb(249 246 255 / .6) 66%, var(--bg) 76%); }
+  body.s-library::before, body.s-library .light { display: none; }
 </style>
 </head>
 <body>
@@ -49,29 +53,10 @@
   <div class="light"></div>
 
   <section class="scene" id="library">
-    <!-- 1 · LIBRARY — a paper shelf of the catalogue: kirigami pinned to the wall, origami on two folded-paper shelves,
-         the 3D Swan as the pick (heart) -->
-    <img class="cut" src="../../public/assets/models/kirigami_6.webp" style="left: 22px; top: 64px; width: 92px; height: 92px; transform: rotate(-8deg); filter: drop-shadow(0 4px 4px rgb(var(--ink) / .16))" />
-    <span class="abs" style="left: 44px; top: 62px; width: 46px; height: 16px; transform: rotate(-14deg); background: rgb(231 221 251 / .9); border-radius: 2px; box-shadow: 0 1px 2px rgb(var(--ink) / .12)"></span>
-    <img class="cut" src="../../public/assets/models/kirigami_19.webp" style="left: 280px; top: 58px; width: 92px; height: 92px; transform: rotate(9deg); filter: drop-shadow(0 4px 4px rgb(var(--ink) / .16))" />
-    <span class="abs" style="left: 302px; top: 56px; width: 46px; height: 16px; transform: rotate(10deg); background: rgb(231 221 251 / .9); border-radius: 2px; box-shadow: 0 1px 2px rgb(var(--ink) / .12)"></span>
-    <img class="cut" src="../../public/assets/models/origami_7.webp" style="left: 40px; top: 148px; width: 104px; height: 104px; object-position: 50% 100%;" />
-    <img class="cut" src="../../public/assets/models/origami_4.webp" style="left: 140px; top: 138px; width: 116px; height: 116px; object-position: 50% 100%;" />
-    <img class="cut" src="../../public/assets/models/origami_2.webp" style="left: 250px; top: 146px; width: 108px; height: 108px; object-position: 50% 100%;" />
-    <div class="shadow" style="left: 32px; top: 270px; width: 329px; height: 22px; border-radius: 40%"></div>
-    <div class="abs" style="left: 26px; top: 250px; width: 341px; height: 12px; background: linear-gradient(180deg, #ffffff, #f3eefb); clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%)"></div>
-    <div class="abs" style="left: 26px; top: 262px; width: 341px; height: 18px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #ddd2f3, #cdbfee); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7)"></div>
-    <div class="abs" style="left: 26px; top: 262px; width: 341px; height: 18px; background: linear-gradient(90deg, transparent 0 33%, rgb(255 255 255 / .35) 33% 33.4%, transparent 33.4% 66%, rgb(255 255 255 / .35) 66% 66.4%, transparent 66.4%)"></div>
-    <img class="cut" src="../../public/assets/models/origami_3.webp" style="left: 18px; top: 288px; width: 124px; height: 124px; object-position: 50% 100%;" />
-    <img class="cut" src="../../public/assets/models/origami-3d_1.webp" style="left: 132px; top: 288px; width: 128px; height: 128px; object-position: 50% 100%; filter: drop-shadow(0 12px 12px rgb(var(--ink) / .2)) saturate(1.1);" />
-    <img class="cut" src="../../public/assets/models/origami_18.webp" style="left: 270px; top: 304px; width: 108px; height: 108px; object-position: 50% 100%;" />
-    <div class="shadow" style="left: 20px; top: 430px; width: 353px; height: 22px; border-radius: 40%"></div>
-    <div class="abs" style="left: 14px; top: 410px; width: 365px; height: 12px; background: linear-gradient(180deg, #ffffff, #f3eefb); clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%)"></div>
-    <div class="abs" style="left: 14px; top: 422px; width: 365px; height: 18px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #ddd2f3, #cdbfee); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7)"></div>
-    <div class="abs" style="left: 14px; top: 422px; width: 365px; height: 18px; background: linear-gradient(90deg, transparent 0 33%, rgb(255 255 255 / .35) 33% 33.4%, transparent 33.4% 66%, rgb(255 255 255 / .35) 66% 66.4%, transparent 66.4%)"></div>
-    <div class="abs" style="left: 236px; top: 300px; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgb(var(--ink) / .16); display: grid; place-items: center; color: #d23a5f">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-    </div>
+    <!-- 1 · LIBRARY — supplied illustration “Origami Fox Friends Diorama” (source/fox_friends_diorama.webp, 3:4):
+         full width from y = 16, sky colour #D2D0FC above it, bottom 22 % faded into the canvas. No grain/light overlay. -->
+    <img class="abs" src="source/fox_friends_diorama.webp" style="left: 0; top: 16px; width: 393px; height: 524px;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-composite: intersect" />
   </section>
 
   <!-- 2 · STEPS — the pink sheet mid-fold: a corner lifting along a glowing crease, one real step photo, the goal -->
@@ -179,9 +164,10 @@
 </div>
 <script>
   const s = new URLSearchParams(location.search).get('s') || 'library';
-  const tones = { library: '#d9e8fc', steps: '#e7ddfb', minifold: '#d9f0e9', creations: '#f6d9e7' };
+  const tones = { library: '#d2d0fc', steps: '#e7ddfb', minifold: '#d9f0e9', creations: '#f6d9e7' };
   document.body.style.setProperty('--tone', tones[s]);
   document.getElementById(s).style.display = 'block';
+  document.body.classList.add('s-' + s);
 </script>
 </body>
 </html>
