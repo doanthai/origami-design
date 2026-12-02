@@ -6,20 +6,20 @@
  *   greeting (NEW)
  *   hero: Start your first fold / Continue folding / Fold again
  *   native_small_home
- *   Fold for real — Origami · Kirigami · 3D Origami
+ *   Explore — catalog switch · 2×2 categories · chips (review B4; replaces Fold for real + Categories)
  *   Categories — 2×2 pastel cards (first four, real order) + chip row for the rest (Hot first) · See all → filter
  *   Beginner picks rail · With step-by-step clips rail
  *   Mini Fold banner · Daily bonus row
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HomeTopBar } from '../components/Chrome';
-import { HeroCard, MiniFoldCard, ModelCard, Tile, DailyBonusRow } from '../components/Cards';
-import { Chip, SectionHeader } from '../components/Primitives';
+import { HeroCard, ModelCard, PlayEarnCard, Tile } from '../components/Cards';
+import { Chip, ModelArt, SectionHeader } from '../components/Primitives';
 import { NativeSmallAd } from '../components/Ads';
 import { Skeleton, StateView, type CoachStep } from '../components/Overlays';
 import {
   beginnerPicks, catalogArt, categories, categoryArt, CATALOG_PASTEL, CATALOGS, GAME_LEVEL_COUNT, HOT_CATEGORY,
-  models, modelsIn, pastelFor, withClips, type Model,
+  models, modelsIn, pastelFor, withClips, type CatalogId, type Model,
 } from '../data/content';
 import { resolveHero, useStore } from '../data/store';
 import { S } from '../data/strings';
@@ -71,15 +71,28 @@ export function HomeScreen() {
   const beginner = useMemo(() => beginnerPicks(8), []);
   const clips = useMemo(() => withClips(10), []);
   const counts = useMemo(() => Object.fromEntries(CATALOGS.map((c) => [c.id, modelsIn(c.id).length])), []);
-  const origamiCats = useMemo(() => categories('origami'), []);
-  const gridCats = origamiCats.slice(0, 4);
+  const [catalog, setCatalog] = useState<CatalogId>('origami');
+  const cats = useMemo(() => categories(catalog), [catalog]);
+  // 2×2 grid: the catalog's first four categories (real order). A catalog with a single category (3D Origami) shows
+  // its first four models instead, so the grid is never one lonely card.
+  const exploreTiles = useMemo(() => {
+    if (cats.length >= 2) {
+      return cats.slice(0, 4).map((c) => ({
+        key: `c${c.id}`, title: c.label, count: c.count, art: categoryArt(catalog, c.id), color: pastelFor(c.label, c.id),
+        onClick: () => openDiscover(catalog, String(c.id)),
+      }));
+    }
+    return modelsIn(catalog).slice(0, 4).map((m) => ({
+      key: m.id, title: m.name, count: -1, art: m.thumb, color: pastelFor(m.category, m.categoryId), onClick: () => openModel(m),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog, cats]);
   const chipCats = useMemo(() => {
-    const out: { key: string; label: string; hot?: boolean }[] = [];
-    if (modelsIn('origami').some((m) => m.isHot)) out.push({ key: `origami_${HOT_CATEGORY}`, label: S.a_hot, hot: true });
-    origamiCats.slice(4).forEach((c) => out.push({ key: `origami_${c.id}`, label: c.label }));
-    categories('kirigami').forEach((c) => out.push({ key: `kirigami_${c.id}`, label: S.a_kirigami_suffix(c.label) }));
+    const out: { key: string; id: number; label: string; hot?: boolean }[] = [];
+    if (modelsIn(catalog).some((m) => m.isHot)) out.push({ key: `hot`, id: HOT_CATEGORY, label: S.a_hot, hot: true });
+    if (cats.length >= 2) cats.slice(4).forEach((c) => out.push({ key: `c${c.id}`, id: c.id, label: c.label }));
     return out;
-  }, [origamiCats]);
+  }, [catalog, cats]);
 
   const openModel = (m: Model) => st.open({ kind: 'modelSheet', data: { id: m.id } });
   const goDiscover = useOpenDiscover();
@@ -155,33 +168,39 @@ export function HomeScreen() {
             </section>
           )}
 
-          {/* Fold for real */}
-          <section className="screen__pad home__section" style={{ ['--i' as string]: 2 }} aria-labelledby="h-fold">
-            <SectionHeader title={S.a_fold_for_real} id="h-fold" />
-            <div className="catalog-row">
-              {CATALOGS.map((c, i) => (
-                <Tile key={c.id} title={c.label} count={counts[c.id]} art={catalogArt(c.id)} color={CATALOG_PASTEL[c.id]} blobVariant={i}
-                  coach={c.id === 'origami' ? 'home_tile_origami' : c.id === 'kirigami' ? 'home_tile_kirigami' : undefined}
-                  onClick={() => openDiscover(c.id)} />
+          {/* Explore (review B4): catalog switch → 2×2 categories of that catalog → chips for the rest.
+              Merges the app's “Fold for real” tiles and “Categories” chips into the DESIGN.md §5 reference layout. */}
+          <section className="screen__pad home__section" style={{ ['--i' as string]: 2 }} aria-labelledby="h-explore">
+            <SectionHeader title={S.home_explore} id="h-explore" seeAllLabel={S.a_see_all}
+              onSeeAll={() => goDiscover({ catalog, ...(catalog === 'origami' ? { filter: 'categories' } : {}) })} />
+            <div className="catalog-switch" role="tablist" aria-label="Catalog">
+              {CATALOGS.map((c) => (
+                <button key={c.id} type="button" role="tab" aria-selected={catalog === c.id}
+                  className={`catalog-switch__item press ${catalog === c.id ? 'catalog-switch__item--on' : ''}`}
+                  style={{ ['--tint' as string]: CATALOG_PASTEL[c.id] }}
+                  data-coach={c.id === 'origami' ? 'home_tile_origami' : c.id === 'kirigami' ? 'home_tile_kirigami' : undefined}
+                  onClick={() => setCatalog(c.id)}>
+                  <span className="catalog-switch__art"><ModelArt src={catalogArt(c.id)} alt="" /></span>
+                  <span className="catalog-switch__text">
+                    <span className="t-card clamp-1">{c.label}</span>
+                    <span className="t-meta c-secondary tabular">{counts[c.id]}</span>
+                  </span>
+                </button>
               ))}
             </div>
-          </section>
-
-          {/* Categories */}
-          <section className="screen__pad home__section" style={{ ['--i' as string]: 3 }} aria-labelledby="h-cat">
-            <SectionHeader title={S.a_categories} id="h-cat" onSeeAll={() => goDiscover({ catalog: 'origami', filter: 'categories' })} seeAllLabel={S.a_see_all} />
-            <div className="category-grid">
-              {gridCats.map((c, i) => (
-                <Tile key={c.id} title={c.label} count={c.count} art={categoryArt('origami', c.id)} color={pastelFor(c.label, c.id)} blobVariant={i + 1}
-                  onClick={() => openDiscover('origami', String(c.id))} />
+            <div className="category-grid" key={catalog}>
+              {exploreTiles.map((t, i) => (
+                <Tile key={t.key} title={t.title} count={t.count} art={t.art} color={t.color} blobVariant={i + 1} onClick={t.onClick}
+                  style={{ animationDelay: `${i * 40}ms` }} />
               ))}
             </div>
-            <div className="chip-row" style={{ marginTop: 12 }}>
-              {chipCats.map((c) => (
-                <Chip key={c.key} label={c.label} lead={c.hot ? 'flame' : undefined}
-                  onClick={() => { const [cat, id] = c.key.split('_'); openDiscover(cat, id); }} />
-              ))}
-            </div>
+            {chipCats.length > 0 && (
+              <div className="chip-row" style={{ marginTop: 12 }}>
+                {chipCats.map((c) => (
+                  <Chip key={c.key} label={c.label} lead={c.hot ? 'flame' : undefined} onClick={() => openDiscover(catalog, String(c.id))} />
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Beginner picks */}
@@ -193,7 +212,7 @@ export function HomeScreen() {
               </div>
               <div className="rail">
                 {beginner.map((m) => (
-                  <ModelCard key={m.id} model={m} fav={player.favourites.includes(m.id)} locked={isLocked(m.id)}
+                  <ModelCard key={m.id} size="lg" model={m} fav={player.favourites.includes(m.id)} locked={isLocked(m.id)}
                     artColor={pastelFor(m.category, m.categoryId)} onClick={() => openModel(m)} onFav={() => toggleFav(m.id)} />
                 ))}
               </div>
@@ -206,18 +225,17 @@ export function HomeScreen() {
               <div className="screen__pad"><SectionHeader title={S.a_with_clips} id="h-clips" /></div>
               <div className="rail">
                 {clips.map((m) => (
-                  <ModelCard key={m.id} model={m} clips fav={player.favourites.includes(m.id)} locked={isLocked(m.id)}
+                  <ModelCard key={m.id} size="sm" model={m} clips fav={player.favourites.includes(m.id)} locked={isLocked(m.id)}
                     artColor={pastelFor(m.category, m.categoryId)} onClick={() => openModel(m)} onFav={() => toggleFav(m.id)} />
                 ))}
               </div>
             </section>
           )}
 
-          {/* Mini Fold + Daily bonus */}
+          {/* Play & earn: Mini Fold + Daily bonus in one folded card (review B4) */}
           <section className="screen__pad home__section" style={{ ['--i' as string]: 6 }}>
-            <MiniFoldCard level={Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))} total={GAME_LEVEL_COUNT} onPlay={() => st.tab('game')} />
-            <div style={{ height: 12 }} />
-            <DailyBonusRow canClaim={canClaimDaily} countdown={untilMidnight(now)}
+            <PlayEarnCard level={Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))} total={GAME_LEVEL_COUNT} onPlay={() => st.tab('game')}
+              canClaim={canClaimDaily} countdown={untilMidnight(now)} giftDay={(player.calendarClaims % 7) + 1}
               onClaim={() => st.open({ kind: 'calendar' })} onClaimed={() => st.toast(S.a_already_claimed)} />
           </section>
         </div>
@@ -234,7 +252,7 @@ function HomeSkeleton() {
       <div className="screen__pad"><Skeleton h={190} r={28} /></div>
       <div className="screen__pad home__section">
         <Skeleton line w={140} h={20} style={{ margin: '14px 0' }} />
-        <div className="catalog-row">{[0, 1, 2].map((i) => <Skeleton key={i} h={148} r={24} />)}</div>
+        <div className="catalog-switch">{[0, 1, 2].map((i) => <Skeleton key={i} h={56} r={16} />)}</div>
       </div>
       <div className="screen__pad home__section">
         <Skeleton line w={120} h={20} style={{ margin: '14px 0' }} />

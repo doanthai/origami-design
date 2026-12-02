@@ -14,6 +14,8 @@ export const S = {
   // NEW — Dreamy Paper greeting (DESIGN.md §5). Not in the app today.
   home_greeting_title: "Let's fold some fun!",
   home_greeting_sub: 'A little paper, a lot of magic.',
+  // NEW — merged Explore block (review B4). Reuses a_fold_for_real / a_categories semantics.
+  home_explore: 'Explore',
 
   a_cd_search: 'Search models',
   a_cd_gift: 'Rate reward',

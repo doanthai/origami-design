@@ -702,3 +702,65 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; d
 .model-card__price { position: absolute; left: 8px; bottom: -12px; z-index: var(--z-raised); }
 .model-card__price .lock-badge { height: 24px; padding: 0 8px; gap: 4px; background: var(--c-reward-container); color: var(--c-on-reward); box-shadow: 0 0 0 2px var(--c-surface); }
 .model-card__body { padding-top: 14px; }
+
+/* ══════════════ Review B4 — Home rhythm ══════════════ */
+/* Hero: the paper surface is a background layer, so the art can break out above the card by ~20dp. */
+.hero { background: none; overflow: visible; isolation: isolate; }
+.hero__paper { position: absolute; inset: 0; z-index: -1; background: var(--c-hero); border-radius: var(--r-hero); }
+.hero__art { margin: -44px -10px 36px 0; }
+.hero__img { max-width: 168px; filter: drop-shadow(0 10px 12px rgb(52 40 92 / 0.18)); }
+.app[data-compact] .hero__art { margin: -36px -8px 0 0; }
+.app[data-compact] .hero__img { max-width: 128px; }
+.home__greeting { padding-bottom: var(--sp-6); }
+
+/* Catalog switch (Explore): three paper tabs, the selected one takes the catalog's pastel */
+.catalog-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--grid-gap); }
+.catalog-switch__item {
+  display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 6px 8px 6px 6px;
+  border-radius: var(--r-inner); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-outline); text-align: left; min-width: 0;
+  transition: background-color var(--d-state) var(--ease-standard), box-shadow var(--d-state);
+}
+.catalog-switch__item--on { background: var(--tint); box-shadow: inset 0 0 0 2px var(--c-primary-strong); }
+.catalog-switch__art { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--tint); display: grid; place-items: center; }
+.catalog-switch__item--on .catalog-switch__art { background: rgb(255 255 255 / 0.65); }
+.catalog-switch__art img { width: 34px; height: 34px; object-fit: contain; }
+.catalog-switch__text { display: flex; flex-direction: column; min-width: 0; }
+.catalog-switch__text .t-card { font-size: calc(14px * var(--fs)); line-height: 1.2; }
+.app[data-compact] .catalog-switch__art { display: none; }
+.app[data-compact] .catalog-switch__item { justify-content: center; text-align: center; }
+.category-grid .tile { animation: rise-in var(--d-screen) var(--ease-decelerate) both; }
+
+/* Rail rhythm: big primary rail, small secondary rail */
+.model-card--lg { --w-rail-card: 180px; }
+.model-card--sm { --w-rail-card: 140px; }
+.model-card--sm .model-card__meta .diff { height: 22px; }
+
+/* Play & earn — one folded sheet, two halves, crease in the middle */
+.earn-card { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; border-radius: var(--r-card); overflow: hidden; }
+.earn-card__half { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-4); min-width: 0; text-align: left; }
+.earn-card__half--play { background: var(--c-pastel-mint); cursor: pointer; }
+.earn-card__half--gift { background: var(--c-reward-container); padding-left: var(--sp-3); padding-right: var(--sp-4); }
+.earn-card__half .progress { width: 100%; margin: 4px 0 2px; }
+.earn-card__half .btn { margin-top: 8px; }
+.earn-card__art { width: 56px; height: 56px; object-fit: contain; margin-bottom: 4px; }
+.earn-card__art--photo { object-fit: cover; border-radius: 14px; }
+.earn-card__line { display: inline-flex; align-items: center; gap: 4px; }
+.earn-card__crease { width: 2px; height: 100%; background: linear-gradient(90deg, var(--c-pastel-mint) 50%, var(--c-reward-container) 50%); }
+.earn-card__crease line { stroke: rgb(52 40 92 / 0.22); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+/* B4 fixes: art anchored to the top so it actually breaks out above the card; switch stacks vertically (no truncation) */
+.hero__art { align-items: start; justify-items: center; }
+.hero__blob { top: 30px; }
+.catalog-switch__item { flex-direction: column; justify-content: center; text-align: center; gap: 2px; padding: 8px 4px; min-height: 84px; }
+.catalog-switch__text { align-items: center; }
+.catalog-switch__art { width: 36px; height: 36px; }
+.catalog-switch__art img { width: 32px; height: 32px; }
+.app[data-compact] .catalog-switch__art { display: grid; }
+.app[data-compact] .catalog-switch__item { min-height: 80px; }
+.hero__img { object-position: 50% 0; transform: rotate(-4deg); }
+.hero__blob { top: -14px; width: 104%; opacity: 0.55; }
+.hero__blob { top: 34px; width: 96%; }
+/* Large text: tiles grow instead of letting the title run into the art */
+.category-grid .tile { height: auto; min-height: var(--h-category-card); }
+.category-grid .tile__art { flex: 1 0 84px; }
+.catalog-row .tile { height: auto; min-height: 148px; }
+.catalog-row .tile__art { flex: 1 0 76px; }

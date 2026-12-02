@@ -5,9 +5,9 @@
  * first time) ⇒ next level. Re-folding the last corner unfolds it; others ⇒ “Unfold the last corner first”.
  * Art direction change: the painted warm hills (map_hills_tile / map_far_layer) are replaced by pastel paper blobs.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppTopBar, TabTitleBar, ScrollScreen } from '../components/Screen';
-import { Button, ModelArt, ProgressBar, Blob } from '../components/Primitives';
+import { Button, ModelArt, ProgressBar } from '../components/Primitives';
 import { CoinPill } from '../components/Chrome';
 import { Icon } from '../components/Icon';
 import { AppPortal, BottomSheet, Dialog } from '../components/Overlays';
@@ -69,22 +69,37 @@ export function GameMapScreen() {
   };
   const h = levels.length * NODE_GAP + 120;
   const pts = levels.map((l) => [nodeX(l), 60 + (l - 1) * NODE_GAP] as const);
+  const [scrollY, setScrollY] = useState(0);
+  // Chapter signs (GameCommon: 10 levels per chapter) sit between level 10c and 10c+1, on the side away from the trail.
+  const chapters = levels.filter((l) => l > 1 && (l - 1) % 10 === 0).map((l) => {
+    const y = 60 + (l - 1.5) * NODE_GAP;
+    const x = (nodeX(l) + nodeX(l - 1)) / 2;
+    return { n: (l - 1) / 10 + 1, from: l, to: Math.min(GAME_LEVEL_COUNT, l + 9), y, left: x > 50 };
+  });
 
   return (
     <div className="screen-stack">
-      <ScrollScreen onElevated={setElevated} scrollKey="game" className="game-map">
+      <ScrollScreen onElevated={setElevated} onScrollY={setScrollY} scrollKey="game" className="game-map">
         <div className="game-map__top">
           <TabTitleBar title={S.game_title} elevated={elevated} />
           <div className="screen__pad"><GameHeader level={current} onTheme={() => sheets.open('theme')} onCollect={() => sheets.open('collect')} /></div>
         </div>
         <div className="map" ref={scroller} style={{ height: h }}>
-          {levels.filter((l) => l % 4 === 1).map((l, i) => (
-            <Blob key={l} variant={i} className="map__hill" style={{ top: 20 + (l - 1) * NODE_GAP, [i % 2 ? 'right' : 'left']: '-18%', color: ['var(--c-pastel-mint)', 'var(--c-pastel-yellow)', 'var(--c-pastel-pink)', 'var(--c-pastel-blue)'][i % 4] } as CSSProperties} />
-          ))}
+          {/* Review B9: three layers of pastel paper hills (back → front) with gentle parallax. */}
+          <PaperHills height={h} scrollY={scrollY} />
           <svg className="map__path" viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" aria-hidden>
-            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__trail" vectorEffect="non-scaling-stroke" />
-            <polyline points={pts.slice(0, current).map(([x, y]) => `${x},${y}`).join(' ')} className="map__trail map__trail--done" vectorEffect="non-scaling-stroke" />
+            {/* trail = a white paper strip with a dashed crease; the cleared part turns mint */}
+            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip-edge" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts.slice(0, current).map(([x, y]) => `${x},${y}`).join(' ')} className="map__strip map__strip--done" vectorEffect="non-scaling-stroke" />
+            <polyline points={pts.map(([x, y]) => `${x},${y}`).join(' ')} className="map__crease" vectorEffect="non-scaling-stroke" />
           </svg>
+          {chapters.map((c) => (
+            <div key={c.n} className={`chapter-sign ${c.left ? 'chapter-sign--left' : 'chapter-sign--right'}`} style={{ top: c.y }}>
+              <span className="chapter-sign__flag"><span className="t-badge">Chapter {c.n}</span><span className="t-meta c-secondary tabular">{c.from}–{c.to}</span></span>
+              <span className="chapter-sign__stick" aria-hidden />
+            </div>
+          ))}
           {levels.map((l, i) => {
             const state = player.completedLevels.includes(l) ? 'done' : l === current ? 'current' : l < current ? 'done' : 'locked';
             const art = state === 'done' ? levelArt(l) : null;
@@ -386,5 +401,35 @@ function CollectSheet({ onDismiss }: { onDismiss: () => void }) {
         </>
       )}
     </BottomSheet>
+  );
+}
+
+/** Layered paper hills for the Mini Fold map (replaces the painted map_hills_tile / map_far_layer). */
+function PaperHills({ height, scrollY }: { height: number; scrollY: number }) {
+  const band = 480;
+  const n = Math.ceil(height / band) + 1;
+  const layer = (offset: number, side0: number, depth: number) =>
+    Array.from({ length: n }, (_, k) => {
+      const y0 = k * band + offset;
+      const left = (k + side0) % 2 === 0;
+      const reach = 34 + depth * 8 + ((k * 7) % 3) * 4;
+      return left
+        ? `M-2,${y0} C${reach * 0.9},${y0 + 30} ${reach},${y0 + 190} ${reach * 0.55},${y0 + 300} S-2,${y0 + 420} -2,${y0 + 470} Z`
+        : `M102,${y0} C${100 - reach * 0.9},${y0 + 30} ${100 - reach},${y0 + 190} ${100 - reach * 0.55},${y0 + 300} S102,${y0 + 420} 102,${y0 + 470} Z`;
+    }).join(' ');
+  const layers = [
+    { d: layer(-120, 1, 2), cls: 'hills--back', k: 0.14 },
+    { d: layer(40, 0, 1), cls: 'hills--mid', k: 0.07 },
+    { d: layer(200, 1, 0), cls: 'hills--front', k: 0 },
+  ];
+  return (
+    <>
+      {layers.map((L) => (
+        <svg key={L.cls} className={`hills ${L.cls}`} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden
+          style={{ transform: `translateY(${(scrollY * L.k).toFixed(1)}px)` }}>
+          <path d={L.d} />
+        </svg>
+      ))}
+    </>
   );
 }

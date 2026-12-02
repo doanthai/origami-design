@@ -6,10 +6,12 @@ import { useStore } from '../data/store';
 import { S } from '../data/strings';
 
 /** Scroll container that reports elevation (top bar shadow) — LazyColumn + derivedStateOf(scrolled). */
-export function ScrollScreen({ children, onElevated, className = '', scrollKey }: {
-  children: ReactNode; onElevated?: (e: boolean) => void; className?: string; scrollKey?: string;
+export function ScrollScreen({ children, onElevated, onScrollY, className = '', scrollKey, scrollRef }: {
+  children: ReactNode; onElevated?: (e: boolean) => void; onScrollY?: (y: number) => void; className?: string; scrollKey?: string;
+  scrollRef?: React.RefObject<HTMLDivElement>;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLDivElement>(null);
+  const ref = scrollRef ?? own;
   const st = useStore();
   useEffect(() => {
     const y = Number(st.route.params?.scroll ?? 0);
@@ -20,7 +22,7 @@ export function ScrollScreen({ children, onElevated, className = '', scrollKey }
     if (scrollKey && st.s.reselect?.tab === scrollKey) ref.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [st.s.reselect, scrollKey]);
   return (
-    <div ref={ref} className={`screen ${className}`} onScroll={(e) => onElevated?.(e.currentTarget.scrollTop > 8)}>
+    <div ref={ref} className={`screen ${className}`} onScroll={(e) => { onElevated?.(e.currentTarget.scrollTop > 8); onScrollY?.(e.currentTarget.scrollTop); }}>
       {children}
     </div>
   );

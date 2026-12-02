@@ -3,7 +3,7 @@
  * Title + coins · search · catalog tabs (Origami · 3D Origami · Kirigami) · chips (Filter, All, Hot, categories) ·
  * count + sort · 2-column card grid with native_list_discover after 3 then every 5 (≥ 8 results) · empty / offline.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollScreen, SearchField, Tabs, TabTitleBar } from '../components/Screen';
 import { Chip, LinkAction, DifficultyBadge, Button } from '../components/Primitives';
 import { ModelMedia } from '../components/Cards';
@@ -33,6 +33,8 @@ export function DiscoverScreen() {
     p.sort || p.difficulty ? { ...DEFAULT_FILTER, sort: (p.sort as Sort) ?? 'popular', difficulties: p.difficulty ? [p.difficulty as Difficulty] : [] } : DEFAULT_FILTER);
   const [sheet, setSheet] = useState<null | 'sort' | 'categories' | 'top'>(p.filter === 'categories' ? 'categories' : null);
   const [elevated, setElevated] = useState(false);
+  const [compactHeader, setCompactHeader] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
   useBackHandler(sheet != null, () => setSheet(null));
 
   const results = useMemo(() => discoverResults(catalog, chip, filter, query), [catalog, chip, filter, query]);
@@ -60,11 +62,21 @@ export function DiscoverScreen() {
   cells.forEach((c) => { const l = h[0] <= h[1] ? 0 : 1; lanes[l].push(c); h[l] += c.kind === 'ad' ? 1.25 : 1; });
 
   return (
-    <ScrollScreen onElevated={setElevated} scrollKey="discover" className="discover">
-      <TabTitleBar title={S.a_discover} elevated={elevated} />
+    <ScrollScreen onElevated={setElevated} onScrollY={(y) => setCompactHeader(y > 64)} scrollKey="discover" className="discover" scrollRef={scroller}>
+      {/* Review B8: once the search field has scrolled away it becomes an icon in the title bar. */}
+      <TabTitleBar title={S.a_discover}>
+        {compactHeader && (
+          <button type="button" className="icon-btn press discover__search-btn" aria-label={S.a_cd_search}
+            onClick={() => { scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => scroller.current?.querySelector('input')?.focus(), 350); }}>
+            <span className="icon-btn__disc"><Icon name="search" size={22} /></span>
+          </button>
+        )}
+      </TabTitleBar>
       <div className="screen__pad">
         <SearchField value={query} onChange={setQuery} placeholder={S.a_search_ph} autoFocus={p.focus === 'search'} />
       </div>
+      {/* Review B8: catalog tabs + chips stay pinned under the title bar while the grid scrolls. */}
+      <div className={`discover__sticky ${elevated && compactHeader ? 'discover__sticky--stuck' : ''}`}>
       <div style={{ marginTop: 8 }}>
         <Tabs large value={catalog} onChange={(c) => { setCatalog(c); setChip(null); setFilter((f) => ({ ...f, categories: [] })); }}
           items={TAB_CATALOGS.map((c, i) => ({ v: c, label: CATALOGS.find((x) => x.id === c)!.label, count: counts[i] }))} />
@@ -78,6 +90,7 @@ export function DiscoverScreen() {
           {modelsIn(catalog).some((m) => m.isHot) && <Chip label={S.a_hot} lead="flame" selected={chip === HOT_CATEGORY} onClick={() => setChip(chip === HOT_CATEGORY ? null : HOT_CATEGORY)} />}
           {cats.map((c) => <Chip key={c.id} label={c.label} selected={chip === c.id} onClick={() => setChip(chip === c.id ? null : c.id)} />)}
         </div>
+      </div>
       </div>
 
       {state === 'error' ? (
@@ -138,11 +151,14 @@ function DiscoverCard({ m, fav, locked, onClick, onFav }: { m: Model; fav: boole
 function NativeCardAd() {
   return (
     <aside className="model-card model-card--grid native-card" aria-label="Advertisement" title="native · native_list_discover">
-      <div className="native-card__media"><Icon name="adPlay" size={32} /></div>
+      {/* Review B8: same frame as a model card (art well 1:0.92, two text rows) so the grid lanes stay even. */}
+      <div className="model-card__media"><div className="model-card__art native-card__media" style={{ aspectRatio: '1 / 0.92' }}><Icon name="adPlay" size={32} /></div></div>
       <div className="model-card__body">
-        <div className="native-ad__line t-meta"><span className="ad-badge">Ad</span><span className="clamp-1">Advertiser</span></div>
         <h3 className="t-card clamp-2">Ad headline goes here</h3>
-        <button type="button" className="native-ad__cta t-meta" style={{ width: '100%', height: 36, fontWeight: 700 }}>Install</button>
+        <div className="model-card__meta t-meta">
+          <span className="ad-badge">Ad</span><span className="clamp-1 c-secondary">Advertiser</span>
+          <button type="button" className="native-ad__cta native-card__cta t-meta">Install</button>
+        </div>
       </div>
     </aside>
   );

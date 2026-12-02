@@ -90,3 +90,8 @@ because none exists — ask if one is wanted.
 - Step images exist for Penguin (all 8) and Cute Cat (steps 5–10) only; other models show a labelled placeholder.
 - Step clips are CDN video: the clip player is simulated (poster frame + timed progress, real per-step durations).
 - Camera/PhotoPicker use the design team's two sample photos.
+
+## Home after review B4 (2026-12-02)
+Rows 5–6 above are now one **Explore** block (catalog switch → 2×2 categories → chips); rows 9–10 are one **Play & earn**
+card. Every destination the app's Home offers is still reachable (catalogs via the switch + See all, every category via
+grid or chips, Mini Fold, Daily bonus).

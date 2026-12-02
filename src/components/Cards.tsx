@@ -21,8 +21,11 @@ export function HeroCard({
   const cta = kind === 'resume' ? S.a_resume : kind === 'again' ? S.congrats_fold_again : S.a_start_folding;
   const secondary = kind === 'first' ? S.a_browse_all : S.a_details;
   return (
-    <article className="hero press paper-ear paper-grain" onClick={onPrimary} data-coach="home_hero" aria-label={`${eyebrow}: ${model.name}`}>
-      <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="54" y1="0" x2="100" y2="58" /></svg>
+    <article className="hero press" onClick={onPrimary} data-coach="home_hero" aria-label={`${eyebrow}: ${model.name}`}>
+      {/* Paper surface on its own layer (fill, folded corner, grain, crease) so the art can pop out above the card (review B4). */}
+      <div className="hero__paper paper-ear paper-grain" aria-hidden>
+        <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="54" y1="0" x2="100" y2="58" /></svg>
+      </div>
       <div className="hero__text">
         <span className="hero__eyebrow t-meta">
           <Icon name={kind === 'resume' ? 'play' : kind === 'again' ? 'refresh' : 'sparkles'} size={12} strokeWidth={2.4} />
@@ -98,8 +101,10 @@ export function ModelMedia({ model, artColor, fav, locked, onFav, ratio }: {
 
 /* ── ModelCard (rail / grid) — ModelRailCard ── */
 export function ModelCard({
-  model, fav, locked, clips, artColor, onClick, onFav,
+  model, fav, locked, clips, artColor, onClick, onFav, size,
 }: {
+  /** Rail rhythm (review B4): lg = primary rail (180dp), sm = secondary rail (140dp). */
+  size?: 'lg' | 'sm';
   model: Model;
   fav: boolean;
   locked: boolean;
@@ -109,7 +114,7 @@ export function ModelCard({
   onFav: () => void;
 }) {
   return (
-    <article className="model-card press" onClick={onClick} role="button" tabIndex={0} aria-label={model.name}
+    <article className={`model-card press ${size ? `model-card--${size}` : ''}`} onClick={onClick} role="button" tabIndex={0} aria-label={model.name}
       onKeyDown={(e) => { if (e.key === 'Enter') onClick(); }}>
       <ModelMedia model={model} artColor={artColor} fav={fav} locked={locked} onFav={onFav} />
       <div className="model-card__body">
@@ -156,6 +161,40 @@ export function DailyBonusRow({ canClaim, countdown, onClaim, onClaimed }: { can
       ) : (
         <Button size="sm" variant="tonal" icon="clock" onClick={onClaimed}>{countdown}</Button>
       )}
+    </div>
+  );
+}
+
+/**
+ * Play & earn (review B4 + B3): Mini Fold and Daily bonus as the two halves of one folded sheet — mint half (play),
+ * butter-yellow half (gift), a dashed crease between them. Replaces MiniFoldBanner + DailyBonusRow on Home.
+ */
+export function PlayEarnCard({ level, total, onPlay, canClaim, countdown, onClaim, onClaimed, giftDay }: {
+  level: number; total: number; onPlay: () => void; canClaim: boolean; countdown: string; onClaim: () => void; onClaimed: () => void;
+  /** Reward Calendar day that the next claim gives (1–7). */
+  giftDay: number;
+}) {
+  return (
+    <div className="earn-card paper-ear paper-ear--sm">
+      <div className="earn-card__half earn-card__half--play paper-grain press" role="button" tabIndex={0} onClick={onPlay} aria-label={`${S.a_mini_fold}, ${S.a_level_n(level)}`}>
+        <img className="earn-card__art earn-card__art--photo" src="assets/ui/banner_minifold.webp" alt="" />
+        <span className="t-badge" style={{ color: 'var(--c-success)' }}>{S.a_mini_fold}</span>
+        <span className="t-section">{S.a_level_n(level)}</span>
+        <ProgressBar tone="game" value={level / total} label={`${level} / ${total}`} />
+        <span className="t-meta c-secondary earn-card__line"><Icon name="coin" size={14} />{S.a_coins_every_level}</span>
+        <Button size="sm" variant="tonal-surface" icon="play" full onClick={onPlay}>{S.a_play}</Button>
+      </div>
+      <svg className="earn-card__crease" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden><line x1="1" y1="6" x2="1" y2="94" /></svg>
+      <div className="earn-card__half earn-card__half--gift paper-grain">
+        <img className="earn-card__art" src="assets/ui/coin_stack.webp" alt="" />
+        <span className="t-badge" style={{ color: 'var(--c-on-reward)' }}>{S.a_daily_bonus}</span>
+        <span className="t-section">{S.rc_day_n(giftDay)}</span>
+        <span className="t-meta c-secondary earn-card__line">{S.rc_row_sub}</span>
+        <span style={{ flex: 1 }} />
+        {canClaim
+          ? <Button size="sm" variant="reward" icon="gift" full onClick={onClaim}>{S.a_claim}</Button>
+          : <Button size="sm" variant="tonal-surface" icon="clock" full onClick={onClaimed}>{countdown}</Button>}
+      </div>
     </div>
   );
 }

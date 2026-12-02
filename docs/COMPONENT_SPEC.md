@@ -83,3 +83,13 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **BottomAdSlot collapse** (B5) | 20dp control inside the ad card, left of AdChoices (48 touch); card CTA shortened to 30 and bottom-aligned so touch areas never overlap |
 | **ModelCard media** (B6) | art 88 % bottom-anchored on a soft contact shadow; ghost heart (no disc) is the only top control; price = reward chip (lock · 200 · coin) on the art well's bottom edge with 2dp white ring; body top padding 14 |
 | **Viewer** (B7) | top bar = model name only; numeral 52; canvas fills the freed space; clip chip 36 (48 touch) in the canvas bottom-right with a 52dp reserved band so the diagram is never covered; rail thumbs 48: done = check badge, current = ring + number, upcoming = 60 % opacity |
+| **HeroCard paper layer** (B4) | surface (fill, ear, grain, crease) on a background layer; art ≤168dp anchored top, breaks ~20dp above the card (128dp compact) |
+| **CatalogSwitch** (B4) | 3 equal paper tabs (36dp art well, label Card 14, count Meta); selected = catalog pastel + 2dp `primaryStrong` ring; drives the 2×2 grid |
+| **Explore grid** (B4) | first 4 categories of the selected catalog (single-category catalog ⇒ its first 4 models); chips for Hot + remaining; tiles min-height (grow with large text) |
+| **Rail sizes** (B4) | primary rail cards 180dp, secondary rail 140dp |
+| **PlayEarnCard** (B4) | one folded sheet: mint half (Mini Fold art, level, green progress, Play) · dashed crease · butter half (coin art, “Day N”, Claim reward / countdown) |
+| **Discover sticky header** (B8) | title bar + (tabs, chips) pinned at 64dp; search field scrolls away and becomes a 48dp search icon in the title bar (tap = scroll top + focus) |
+| **Discover ad cell** (B8) | same frame as a model card: art well 1:0.92 + title + “Ad · Advertiser · Install” row |
+| **PaperHills** (B9) | three SVG layers (lavender 55 % · blue 60 % · mint 75 %, white 1.5dp edge), parallax 0.14 / 0.07 / 0 of scroll |
+| **Trail strip** (B9) | 16dp `outline` edge + 12dp white strip + 1.5dp dashed crease; cleared part `#BFE5D8` |
+| **ChapterSign** (B9) | every 10 levels, opposite the trail: white flag (Badge “Chapter N” + range), 3dp `primaryContainer` bottom edge, ±3° tilt, 22dp stick |
