@@ -1,7 +1,6 @@
-# Vibrant Dreamy Paper — visual migration (phase 1: Splash · Onboarding · Home)
+# Vibrant Dreamy Paper — visual migration
 
-Status: **phase 1 for review**. Splash, Onboarding and Home are redesigned; every other screen only inherits the new
-tokens (colours, type scale, radii, shadows) and will be reviewed screen by screen after feedback.
+Status: **phase 1 (Splash · Onboarding · Home) and phase 2 (every other screen) done, for review.**
 Nothing in `app/` (Android) has changed.
 
 ![Before / after at 393 × 852](vibrant-before-after.jpg)
@@ -89,6 +88,32 @@ Add a `VibrantColors` set beside `DreamyColors` with the token table above (incl
 `adSurface`); `PrimaryButton` = `primary` fill + `primaryStrong` 3 dp bottom edge; focal hero card = linear gradient
 `#7952E8 → #5835BE` at 135°; splash = edge-to-edge purple with light status-bar icons.
 
-## Next (after feedback)
-Tutorial (Viewer: keep the canvas neutral — purple only for progress and navigation), Completion (paper confetti,
-yellow highlights), Paywall / Coin store (premium purple hierarchy), Discover, Creations, Profile, dialogs.
+## Phase 2 — remaining screens (`vibrant.css` §7)
+![Phase 2 — Viewer · Completion · Coin store · Discover](vibrant-phase2-a.jpg)
+![Phase 2 — Model sheet · Profile · Reward calendar · Language](vibrant-phase2-b.jpg)
+
+- **Shared controls** — secondary button = white + `#D6C8FF` 2 dp outline, Primary-Dark label; tonal = `#EDE5FF`;
+  selected filter chip = **Brand Primary fill, white label** (strong selection); tab indicator, switches, radios = Brand
+  Primary; search = white pill with soft lift; list cards / groups / dialogs on violet-tinted shadows; row icons on
+  `#EDE5FF`.
+- **Tutorial (Viewer)** — deliberately calm: white step frame with a hairline, neutral canvas, no decoration. Purple only
+  for progress (done/current segments `#7952E8`, remaining neutral `#E9E3F5`), the current thumb ring, the play chip and
+  navigation (Next = primary pill, Previous = outlined round button). Step images are never recoloured.
+- **Completion** — celebration: lavender → pink sky with a yellow glow behind the polaroid, stronger paper confetti, four
+  sparkles (two yellow, two white), “Well folded” as a yellow pill, yellow rating stars / reward chip.
+- **Coin store** (the app has no subscription paywall; this is its purchase screen) — wallet card = premium purple
+  gradient with a gold glow, white label + count, yellow coin glyph; reward actions yellow, other actions tonal; selected
+  paper theme = Brand-Primary ring + badge. On compact screens the earn-row action wraps under the text.
+- **Discover** — purple selected chip, pill search, white model cards (same as Home rails).
+- **Model sheet** — category-tinted art area with a stronger white blob, spec cells on `#F5F1FF` (no outline), footer
+  with a soft upward shadow, primary pill Unlock.
+- **Profile** — identity card = brand gradient with white name and stats (the tab's focal point).
+- **Reward calendar** — today = solid accent yellow with edge + glow, claimed = mint, grand gift = yellow container.
+- **Language** — selected row = `#EDE5FF` + 2 dp Brand-Primary ring.
+- **Mini Fold map / level, Creations** — inherit tokens and shared controls; game geometry and the fold board unchanged.
+
+Verified at 393 × 852 (ads on) and 320 × 640 with font scale 1.3.
+
+## Not changed on purpose
+Origami geometry, step images, the Mini Fold board, illustrations, copy, flows, ad placements.
+

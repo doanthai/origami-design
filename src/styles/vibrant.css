@@ -250,3 +250,117 @@
 :root[data-theme='vibrant'] .app[data-compact] .splash__text .t-body { font-size: 15px; line-height: 20px; }
 /* Category titles stay on one line on narrow phones / large text. */
 :root[data-theme='vibrant'] .app[data-compact] .mode-card__title { font-size: calc(16px * var(--fs)); max-width: 100%; }
+
+/* ════════════════════════════ 7. Phase 2 — remaining screens ════════════════════════════ */
+
+/* ── Shared controls ── */
+:root[data-theme='vibrant'] .app .btn--secondary { background: var(--c-surface); color: var(--c-primary-strong); box-shadow: inset 0 0 0 2px #d6c8ff; }
+:root[data-theme='vibrant'] .app .btn--tonal { background: var(--c-primary-container); color: var(--c-primary-strong); }
+:root[data-theme='vibrant'] .round-btn { color: var(--c-primary-strong); box-shadow: inset 0 0 0 2px #d6c8ff; }
+:root[data-theme='vibrant'] .switch--on { background: var(--c-primary); }
+:root[data-theme='vibrant'] .radio--on { box-shadow: inset 0 0 0 2px var(--c-primary), inset 0 0 0 6px #fff, inset 0 0 0 12px var(--c-primary); }
+/* Selected filter chip = strong selection (white on Brand Primary 5.02); others white with a soft lift. */
+:root[data-theme='vibrant'] .chip { box-shadow: inset 0 0 0 1px var(--c-outline), 0 1px 2px rgb(64 38 140 / 0.04); }
+:root[data-theme='vibrant'] .chip--selected { background: var(--c-primary); color: #fff; box-shadow: 0 4px 10px rgb(121 82 232 / 0.25); }
+:root[data-theme='vibrant'] .tabs__tab::after { background: var(--c-primary); }
+:root[data-theme='vibrant'] .search { border-radius: var(--r-pill); box-shadow: var(--shadow-1), inset 0 0 0 1px #efeaf8; }
+:root[data-theme='vibrant'] .search:focus-within { box-shadow: var(--shadow-1), inset 0 0 0 2px var(--c-primary); }
+:root[data-theme='vibrant'] .row-card { box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .group__card { box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .row__icon { background: var(--c-primary-container) !important; color: var(--c-primary-strong) !important; }
+:root[data-theme='vibrant'] .dialog { box-shadow: var(--shadow-3); }
+:root[data-theme='vibrant'] .dialog__title { font-family: var(--font-display); font-weight: 600; }
+:root[data-theme='vibrant'] .sheet__handle-zone .sheet__handle { background: var(--c-primary-strong); opacity: 0.25; }
+
+/* ── Tutorial (Viewer): neutral, distraction-free instruction area; purple only for progress + navigation ── */
+:root[data-theme='vibrant'] .viewer { background: var(--c-background); }
+:root[data-theme='vibrant'] .seg-progress__seg { background: #e9e3f5; }
+:root[data-theme='vibrant'] .seg-progress__seg--on { background: var(--c-primary); }
+:root[data-theme='vibrant'] .step-frame { background: #fff; box-shadow: 0 1px 2px rgb(64 38 140 / 0.05), 0 6px 18px rgb(64 38 140 / 0.06), inset 0 0 0 1px #efeaf8; }
+:root[data-theme='vibrant'] .step-thumb--on { box-shadow: 0 0 0 2.5px var(--c-primary); }
+:root[data-theme='vibrant'] .step-thumb--done { background: #f1ecff; }
+:root[data-theme='vibrant'] .step-thumb__badge, :root[data-theme='vibrant'] .step-thumb__done { background: var(--c-primary); }
+:root[data-theme='vibrant'] .watch-chip__play { background: var(--c-primary); }
+:root[data-theme='vibrant'] .viewer__dock { background: var(--c-background); }
+
+/* ── Completion: celebration — lavender→pink sky, yellow glow + sparkles, stronger confetti, yellow eyebrow ── */
+:root[data-theme='vibrant'] .congrats__hero {
+  background:
+    radial-gradient(closest-side at 50% 56%, rgb(255 224 138 / 0.85), rgb(255 224 138 / 0) 100%),
+    linear-gradient(160deg, #dccdff 0%, #ffd0e3 100%);
+}
+:root[data-theme='vibrant'] .congrats__hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z' fill='%23FFCA57'/%3E%3C/svg%3E") 14% 30% / 26px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z' fill='%23FFCA57'/%3E%3C/svg%3E") 86% 62% / 20px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z' fill='%23FFFFFF'/%3E%3C/svg%3E") 80% 24% / 16px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z' fill='%23FFFFFF'/%3E%3C/svg%3E") 22% 74% / 14px no-repeat;
+  animation: fade-in 600ms var(--ease-standard) 500ms both;
+}
+:root[data-theme='vibrant'] .congrats__confetti { opacity: 0.75; }
+:root[data-theme='vibrant'] .congrats__blob { opacity: 0.45; }
+:root[data-theme='vibrant'] .congrats__polaroid .polaroid { box-shadow: var(--shadow-3); }
+:root[data-theme='vibrant'] .congrats__text > .t-badge:first-child {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--c-accent); color: var(--c-on-accent) !important; box-shadow: 0 3px 0 var(--c-reward-edge);
+}
+:root[data-theme='vibrant'] .congrats__text .t-display { margin-top: 6px; }
+:root[data-theme='vibrant'] .stars__star { color: var(--c-accent); }
+:root[data-theme='vibrant'] .reward-chip { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 3px 0 var(--c-reward-edge); }
+
+/* ── Coin store (the app's purchase screen — “paywall” direction): premium purple wallet as the focal point ── */
+:root[data-theme='vibrant'] .wallet-card {
+  background:
+    radial-gradient(140px 140px at 84% 50%, rgb(255 202 87 / 0.35), rgb(255 202 87 / 0) 100%),
+    linear-gradient(135deg, #7952e8 0%, #5835be 100%) !important;
+  box-shadow: 0 12px 28px rgb(88 53 190 / 0.32);
+}
+:root[data-theme='vibrant'] .wallet-card.paper-ear::after { background: linear-gradient(to top right, #a68bf7 50%, transparent 50%); }
+:root[data-theme='vibrant'] .wallet-card .t-badge { color: #fff !important; }
+:root[data-theme='vibrant'] .wallet-card__count { color: #fff; font-size: calc(44px * var(--fs)); }
+:root[data-theme='vibrant'] .wallet-card__count svg { color: var(--c-accent); }
+:root[data-theme='vibrant'] .wallet-card__art { filter: drop-shadow(0 10px 14px rgb(30 12 80 / 0.35)); }
+:root[data-theme='vibrant'] .theme-tile--on { box-shadow: 0 0 0 3px var(--c-primary), 0 8px 18px rgb(121 82 232 / 0.25); }
+:root[data-theme='vibrant'] .theme-tile__badge--on { background: var(--c-primary); }
+
+/* ── Discover / Creations / Profile headers ── */
+:root[data-theme='vibrant'] .tabs__tab[aria-selected='true'] { color: var(--c-text-primary); }
+
+/* ── Model detail sheet ── */
+:root[data-theme='vibrant'] .detail__blob { opacity: 0.7; }
+:root[data-theme='vibrant'] .detail__img { filter: drop-shadow(0 14px 16px rgb(64 38 140 / 0.22)); }
+:root[data-theme='vibrant'] .detail__body .t-screen, :root[data-theme='vibrant'] .detail__body h2 { font-family: var(--font-display); }
+:root[data-theme='vibrant'] .spec-cell { background: #f5f1ff; box-shadow: none; }
+:root[data-theme='vibrant'] .detail__footer { box-shadow: 0 -1px 0 var(--c-outline), 0 -8px 20px rgb(64 38 140 / 0.06); }
+
+/* ── Mini Fold map / level ── */
+:root[data-theme='vibrant'] .game-header { box-shadow: var(--shadow-1); }
+
+/* ── Profile: the identity card is the focal surface (brand gradient, white text) ── */
+:root[data-theme='vibrant'] .profile-card {
+  background:
+    radial-gradient(180px 140px at 50% 18%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 100%),
+    linear-gradient(150deg, #7952e8 0%, #5835be 100%);
+  color: #fff; box-shadow: 0 12px 28px rgb(88 53 190 / 0.3);
+}
+:root[data-theme='vibrant'] .profile-card .t-screen,
+:root[data-theme='vibrant'] .profile-card .profile-stats__n,
+:root[data-theme='vibrant'] .profile-card .c-secondary { color: #fff; }
+:root[data-theme='vibrant'] .profile-card .profile-stats { border-top-color: rgb(255 255 255 / 0.3); }
+:root[data-theme='vibrant'] .profile-card__avatar { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.35), var(--shadow-2); }
+
+/* ── Reward calendar ── */
+:root[data-theme='vibrant'] .cal-day { background: #fbfaff; }
+:root[data-theme='vibrant'] .cal-day--today { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 0 2px var(--c-reward-edge), 0 6px 14px rgb(232 177 60 / 0.35); }
+:root[data-theme='vibrant'] .cal-day--done { background: var(--c-success-container); color: var(--c-success); }
+:root[data-theme='vibrant'] .cal-day--grand { background: var(--c-reward-container); color: var(--c-on-reward); box-shadow: none; }
+
+/* ── Language ── */
+:root[data-theme='vibrant'] .lang-row { box-shadow: var(--shadow-1); }
+:root[data-theme='vibrant'] .lang-row--on { background: var(--c-primary-container); box-shadow: inset 0 0 0 2px var(--c-primary), 0 4px 12px rgb(121 82 232 / 0.15); }
+/* Compact: earn rows wrap their action under the text instead of squeezing it to one word per line. */
+:root[data-theme='vibrant'] .app[data-compact] .earn-list .row-card { flex-wrap: wrap; row-gap: var(--sp-2); }
+:root[data-theme='vibrant'] .app[data-compact] .earn-list .row-card__body { flex: 1 1 150px; }
+:root[data-theme='vibrant'] .app[data-compact] .earn-list .row-card > .btn,
+:root[data-theme='vibrant'] .app[data-compact] .earn-list .row-card > .status-pill { margin-left: auto; }
