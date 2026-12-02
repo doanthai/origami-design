@@ -95,3 +95,9 @@ because none exists — ask if one is wanted.
 Rows 5–6 above are now one **Explore** block (catalog switch → 2×2 categories → chips); rows 9–10 are one **Play & earn**
 card. Every destination the app's Home offers is still reachable (catalogs via the switch + See all, every category via
 grid or chips, Mini Fold, Daily bonus).
+
+## Splash redesign (2026-12-02)
+Replaces the lavender-blob splash: fanned stack of origami paper in the four category colours with the brand sheet on
+top, wordmark + tagline, paper-strip loader with a gliding crane. Same timing (≈2.3 s), same `native_splash` slot and
+`inter_splash` hand-off. Native note: Android 12+ shows the system SplashScreen (icon on `background`) first — use the
+lavender brand sheet as its icon so the hand-off to this screen is seamless.

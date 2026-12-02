@@ -57,3 +57,8 @@ Folding tutorial timing is **not** changed by the reskin.
 | Congrats paper unfold (B12) | top half rotationX about the middle crease | −178° → 0° (back face hidden) | 820 ms decelerate, delay 280 ms | card drawn twice, clipped to top/bottom halves; crease line fades 1 → 0.25 |
 | Explore tiles | rise-in | 0, 10dp → 1, 0 | 240 ms decelerate | only after the user switches catalog (not on first load) |
 | Skeleton | fade-in, then shimmer | 0 → 1 | 200 ms after a 300 ms delay | never flashes on fast loads |
+| Splash sheets fan out | translation, rotation, scale, opacity | stacked (0, 24dp, 0°, 0.86, 0) → fanned | 760 ms spring, stagger 70 ms | Compose: `Animatable` per sheet, `spring(0.72, 380)` |
+| Splash brand sheet | rotationY + opacity | −90° → 0° (keeps −6° tilt) | 700 ms spring, delay 320 ms | `cameraDistance ≈ 10 × density` |
+| Splash crane glyph | scale + opacity | 0.6, 0 → 1, 1 | 420 ms spring, delay 820 ms | |
+| Splash wordmark | rise-in | 10dp, 0 → 0, 1 | 420 ms decelerate, delay 700 ms | |
+| Splash loader | fill width + rider x | 0 → 100 % over the load (~2.3 s) | linear | appears at 900 ms; whole choreography fits inside the load, never delays it |

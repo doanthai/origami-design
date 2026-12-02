@@ -270,14 +270,36 @@
 .funnel { background: var(--c-background); }
 .funnel__ad { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-2) var(--sp-3) var(--sp-3); background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-outline); }
 .funnel__ad--floating { z-index: var(--z-ad-slot); }
-.splash { display: flex; flex-direction: column; overflow: hidden; background: var(--c-hero); }
-.splash__blob { position: absolute; color: var(--c-surface); opacity: 0.5; }
-.splash__blob--a { width: 380px; height: 380px; top: -90px; right: -140px; }
-.splash__blob--b { width: 300px; height: 300px; bottom: 40px; left: -130px; color: var(--c-pastel-pink); opacity: 0.8; }
-.splash__center { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); padding-bottom: 80px; }
-.splash__mark { width: 112px; height: 112px; border-radius: 36px; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); transform: rotate(-8deg); box-shadow: var(--shadow-3); animation: dialog-in 600ms var(--ease-spring) both; }
-.splash__progress { width: 140px; height: 6px; margin-top: var(--sp-4); border-radius: 3px; background: rgb(255 255 255 / 0.8); overflow: hidden; }
-.splash__progress div { height: 100%; background: var(--c-primary-strong); transition: width 90ms linear; }
+/* ── Splash (redesigned): fanned paper stack + brand sheet, wordmark, paper-strip loader ── */
+.splash { display: flex; flex-direction: column; align-items: center; overflow: hidden; background: var(--c-background); }
+.splash__center { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); padding-top: var(--sp-8); }
+.splash__stage { position: relative; width: 100%; height: 300px; display: grid; place-items: center; }
+.splash__halo { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: var(--c-hero); opacity: 0.7; animation: fade-in 600ms var(--ease-standard) both; }
+.paper-stack { position: relative; width: 156px; height: 156px; }
+.sheet {
+  position: absolute; inset: 0; border-radius: 18px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 6px 14px rgb(52 40 92 / 0.10);
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  animation: sheet-fan 760ms var(--ease-spring) var(--d) both;
+}
+@keyframes sheet-fan { from { opacity: 0; transform: translate(0, 24px) rotate(0deg) scale(0.86); } }
+.sheet--brand {
+  display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary);
+  box-shadow: inset 0 -4px 0 var(--c-primary-lavender-edge), 0 10px 24px rgb(52 40 92 / 0.18);
+  transform: rotate(-6deg);
+  animation: brand-flip 700ms var(--ease-spring) 320ms both;
+}
+@keyframes brand-flip { from { opacity: 0; transform: perspective(700px) rotateY(-90deg) rotate(-6deg) scale(0.9); } }
+.sheet__glyph { display: grid; transform: rotate(6deg); animation: glyph-in 420ms var(--ease-spring) 820ms both; }
+@keyframes glyph-in { from { opacity: 0; transform: rotate(6deg) scale(0.6); } }
+.splash__text { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 var(--sp-8); text-align: center; animation: rise-in 420ms var(--ease-decelerate) 700ms both; }
+.splash__name { margin: 0; font: 600 calc(36px * var(--fs)) / 1.1 var(--font-display); color: var(--c-text-primary); letter-spacing: -0.01em; }
+.splash__loader { position: relative; width: 168px; margin: 0 0 64px; animation: fade-in 300ms var(--ease-standard) 900ms both; }
+.splash__loader--above-ad { margin-bottom: 120px; }
+.splash__track { height: 10px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-outline); overflow: hidden; }
+.splash__fill { height: 100%; border-radius: inherit; background: var(--c-primary-strong); transition: width 90ms linear; }
+.splash__rider { position: absolute; top: -26px; transform: translateX(-50%); color: var(--c-primary-strong); transition: left 90ms linear; }
+.splash .crease line { stroke-dasharray: 6 7; }
 .onboarding { overflow: hidden; touch-action: pan-y; }
 .ob-page { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .ob-page__art { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background: var(--c-hero); border-radius: 0 0 48px 48px; overflow: hidden; }

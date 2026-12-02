@@ -30,20 +30,45 @@ export function SplashScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p >= 1]);
   return (
-    <div className="screen funnel splash paper-grain">
-      <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="0" y1="22" x2="100" y2="64" /><line x1="34" y1="100" x2="100" y2="40" /></svg>
-      <Blob className="splash__blob splash__blob--a" />
-      <Blob className="splash__blob splash__blob--b" variant={1} />
+    <div className="screen funnel splash paper-grain" aria-busy={p < 1} aria-label={S.app_name}>
+      <svg className="crease crease--dark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <line x1="0" y1="18" x2="100" y2="52" /><line x1="0" y1="86" x2="100" y2="70" />
+      </svg>
       <div className="splash__center">
-        <span className="splash__mark"><Icon name="crane" size={64} /></span>
-        <h1 className="t-display" style={{ fontSize: 'calc(34px * var(--fs))', lineHeight: 1.15 }}>{S.app_name}</h1>
-        <p className="t-body c-secondary" style={{ textAlign: 'center', maxWidth: 260 }}>{S.splash_tagline}</p>
-        <div className="splash__progress"><div style={{ width: `${p * 100}%` }} /></div>
+      {/* A fanned stack of origami paper in the four category colours; the brand sheet lands on top. */}
+      <div className="splash__stage" aria-hidden>
+        <span className="splash__halo" />
+        <div className="paper-stack">
+          {SHEETS.map((sh) => (
+            <span key={sh.c} className="sheet" style={{ background: `var(${sh.c})`, ['--r' as string]: `${sh.r}deg`, ['--x' as string]: `${sh.x}px`, ['--y' as string]: `${sh.y}px`, ['--d' as string]: `${sh.d}ms` }} />
+          ))}
+          <span className="sheet sheet--brand paper-ear paper-ear--sm">
+            <span className="sheet__glyph"><Icon name="crane" size={78} /></span>
+          </span>
+        </div>
+      </div>
+      <div className="splash__text">
+        <h1 className="splash__name">{S.app_name}</h1>
+        <p className="t-body c-secondary">{S.splash_tagline}</p>
+      </div>
+      </div>
+      {/* Loader: a paper strip that fills while a small crane glides along it. */}
+      <div className={`splash__loader ${st.adsOn ? 'splash__loader--above-ad' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} aria-label="Loading">
+        <div className="splash__track"><div className="splash__fill" style={{ width: `${p * 100}%` }} /></div>
+        <span className="splash__rider" style={{ left: `${p * 100}%` }}><Icon name="crane" size={18} /></span>
       </div>
       {st.adsOn && <div className="funnel__ad"><NativeSmallAd placement="native_splash" /></div>}
     </div>
   );
 }
+
+/** Splash paper stack: category pastels, fanned (rotation / offset / entrance delay). */
+const SHEETS = [
+  { c: '--c-pastel-mint', r: -24, x: -46, y: 22, d: 0 },
+  { c: '--c-pastel-yellow', r: 18, x: 48, y: 26, d: 70 },
+  { c: '--c-pastel-pink', r: -10, x: -22, y: -14, d: 140 },
+  { c: '--c-pastel-blue', r: 28, x: 30, y: -18, d: 210 },
+];
 
 /* ═════════════ Language (first run) ═════════════ */
 const FUNNEL_LANGS: { name: string; tag: string; flag: string; variants?: [string, string, string][] }[] = [
