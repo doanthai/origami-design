@@ -12,8 +12,12 @@ export const S = {
   tab_profile: 'Profile',
 
   // NEW — Dreamy Paper greeting (DESIGN.md §5). Not in the app today.
-  home_greeting_title: "Let's fold some fun!",
-  home_greeting_sub: 'A little paper, a lot of magic.',
+  home_greeting_title: 'Night-owl folding?',
+  home_greeting_sub: "Let's fold some fun — a little paper, a lot of magic.",
+  // NEW — time-aware greeting (review B11); late night falls back to home_greeting_title.
+  home_greeting_morning: 'Good morning!',
+  home_greeting_afternoon: 'Good afternoon!',
+  home_greeting_evening: 'Good evening!',
   // NEW — merged Explore block (review B4). Reuses a_fold_for_real / a_categories semantics.
   home_explore: 'Explore',
 

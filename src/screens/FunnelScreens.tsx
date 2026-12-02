@@ -114,7 +114,7 @@ export function OnboardingScreen() {
       {page.kind === 'full' ? <FullNative key={idx} placement={page.ad} onClose={next} /> : (
         <div key={idx} className="ob-page anim-screen-push">
           {/* Full-bleed art; a transparent → background fade hides the edge so the text sits on the picture. */}
-          <div className="ob-page__art ob-page__art--full">
+          <div className="ob-page__art ob-page__art--full lavender-tint">
             <img src={`assets/ui/ob_hero_${page.i + 1}.webp`} alt="" />
             <div className="ob-page__fade" aria-hidden />
           </div>
@@ -168,7 +168,7 @@ export function WelcomeBackScreen() {
   const st = useStore();
   return (
     <div className="screen funnel welcome">
-      <div className="ob-page__art" style={{ flex: 'none', height: 300 }}>
+      <div className="ob-page__art lavender-tint" style={{ flex: 'none', height: 300 }}>
         <Blob className="ob-page__blob" variant={1} />
         <img src="assets/ui/ob_hero_1.webp" alt="" />
       </div>
@@ -192,7 +192,7 @@ export function UninstallScreen() {
         <h1 className="t-card" style={{ flex: 1 }}>{S.funnel_uninstall_shortcut}</h1>
       </header>
       <div className="screen__pad">
-        <div className="uninstall-hero">
+        <div className="uninstall-hero lavender-tint lavender-tint--round">
           <img src="assets/ui/empty_creations.webp" alt="" />
         </div>
         <h2 className="t-screen" style={{ textAlign: 'center' }}>{S.funnel_uninstall_caution_title}</h2>

@@ -1,6 +1,6 @@
 # Design review — Origami Lab · Dreamy Paper (2026-12-02)
 
-> **Trạng thái:** A1–A5, B1–B9 **đã áp dụng** vào prototype (2026-12-02). B10–B12 còn là đề xuất.
+> **Trạng thái:** toàn bộ A1–A5 và B1–B12 **đã áp dụng** vào prototype (2026-12-02).
 > Điều chỉnh khi làm: B5 — chưa làm phần "chỉ hiện nhãn tab active" (cần A/B). B6 — chip giá đặt trên mép dưới ô ảnh
 > (không vào hàng meta vì thẻ 156dp không đủ chỗ cho độ khó + giá + số bước). B7 — chip "Watch this step" nằm trong
 > góc canvas và canvas chừa chỗ cho chip để không bao giờ che sơ đồ.

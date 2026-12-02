@@ -24,7 +24,7 @@ function GameHeader({ level, onTheme, onCollect }: { level: number; onTheme: () 
       <div className="game-header__info">
         <div className="game-header__row">
           <span className="t-badge c-strong">{S.game_level_eyebrow(level)}</span>
-          <span className="t-meta c-secondary tabular">{S.game_level_of(level, GAME_LEVEL_COUNT)}</span>
+          <span className="t-card c-secondary num">{S.game_level_of(level, GAME_LEVEL_COUNT)}</span>
         </div>
         <ProgressBar onSurface tone="game" value={level / GAME_LEVEL_COUNT} label={`Level ${level} of ${GAME_LEVEL_COUNT}`} />
       </div>
@@ -96,7 +96,7 @@ export function GameMapScreen() {
           </svg>
           {chapters.map((c) => (
             <div key={c.n} className={`chapter-sign ${c.left ? 'chapter-sign--left' : 'chapter-sign--right'}`} style={{ top: c.y }}>
-              <span className="chapter-sign__flag"><span className="t-badge">Chapter {c.n}</span><span className="t-meta c-secondary tabular">{c.from}–{c.to}</span></span>
+              <span className="chapter-sign__flag"><span className="t-badge">Chapter {c.n}</span><span className="t-meta c-secondary num">{c.from}–{c.to}</span></span>
               <span className="chapter-sign__stick" aria-hidden />
             </div>
           ))}
@@ -110,7 +110,7 @@ export function GameMapScreen() {
                   {state === 'done' && art ? <img src={art} alt="" /> : state === 'current' ? <Icon name="crane" size={30} /> : state === 'locked' ? <Icon name="lock" size={18} /> : <span className="t-card">{l}</span>}
                 </span>
                 {state === 'done' && <span className="level-node__check"><Icon name="check" size={12} strokeWidth={3} /></span>}
-                <span className="level-node__num t-meta tabular">{l}</span>
+                <span className="level-node__num t-meta num">{l}</span>
               </button>
             );
           })}
@@ -392,7 +392,7 @@ function CollectSheet({ onDismiss }: { onDismiss: () => void }) {
               return (
                 <button key={l} type="button" className={`collect-cell press ${on ? 'collect-cell--on' : ''}`} aria-label={on ? `Level ${l}` : `Level ${l}, locked`}
                   onClick={() => (on ? setOpen(l) : st.toast(S.game_finish_to_reveal(l)))}>
-                  <span className="collect-cell__n t-meta tabular">{l}</span>
+                  <span className="collect-cell__n t-meta num">{l}</span>
                   {on ? <ModelArt src={levelArt(l)} alt="" /> : <Icon name="lock" size={16} />}
                 </button>
               );

@@ -372,3 +372,20 @@
 .chapter-sign--right .chapter-sign__flag { transform: rotate(3deg); }
 .chapter-sign__stick { width: 4px; height: 22px; border-radius: 2px; background: var(--c-outline-strong); opacity: 0.5; }
 .native-card .model-card__art::before { display: none; }
+
+/* ══════════════ Review B12 — purposeful motion ══════════════ */
+.congrats__polaroid { animation: none; }
+.unfold { position: relative; }
+.unfold__half--bottom { clip-path: inset(50% -30px -30px -30px); }
+.unfold__half--top {
+  position: absolute; inset: 0; clip-path: inset(-30px -30px 50% -30px);
+  transform-origin: 50% 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  animation: unfold-top 820ms var(--ease-decelerate) 280ms both;
+}
+@keyframes unfold-top { from { transform: perspective(900px) rotateX(-178deg); } to { transform: perspective(900px) rotateX(0deg); } }
+.unfold__crease {
+  position: absolute; left: 4%; right: 4%; top: 50%; height: 2px; transform: translateY(-1px) rotate(-3deg);
+  background: linear-gradient(90deg, transparent, rgb(52 40 92 / 0.18), transparent);
+  animation: crease-out 900ms var(--ease-standard) 900ms both; pointer-events: none;
+}
+@keyframes crease-out { from { opacity: 1; } to { opacity: 0.25; } }

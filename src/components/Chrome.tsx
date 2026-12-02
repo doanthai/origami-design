@@ -14,9 +14,9 @@ export function CoinPill({ coins, showPlus, onStore, onPlus }: { coins: number; 
   }, [coins]);
   return (
     <div className={`coin-pill ${showPlus ? '' : 'coin-pill--no-plus'}`} data-coach="home_coins">
-      <button type="button" onClick={onStore} aria-label={`${coins} coins, open coin store`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 44 }}>
+      <button type="button" className="coin-pill__store" onClick={onStore} aria-label={`${coins} coins, open coin store`}>
         <span key={bump} className={bump ? 'anim-coin' : ''} style={{ display: 'grid' }}><Icon name="coin" size={24} /></span>
-        <span className="coin-pill__count t-card tabular">{coins.toLocaleString('en-US')}</span>
+        <span className="coin-pill__count t-card num">{coins.toLocaleString('en-US')}</span>
       </button>
       {showPlus && (
         <button type="button" className="coin-pill__plus press" aria-label={S.rw_free_coins_title} onClick={onPlus}>

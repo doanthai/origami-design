@@ -113,7 +113,7 @@ export function ProfileScreen() {
       <header className={`top-bar ${elevated ? 'top-bar--elevated' : ''}`}><h1 className="t-screen" style={{ flex: 1 }}>{S.a_profile}</h1></header>
       <div className="screen__pad">
         <section className="profile-card paper-grain">
-          <span className="profile-card__avatar"><img src="assets/ui/avatar_crane.webp" alt="" /></span>
+          <span className="profile-card__avatar lavender-tint lavender-tint--round"><img src="assets/ui/avatar_crane.webp" alt="" /></span>
           <h2 className="t-screen">{S.a_paper_folder}</h2>
           <div className="profile-stats">
             {[[player.completed.length, S.a_models_folded], [player.photos.length, S.a_photos], [player.completedLevels.length, S.a_levels]].map(([n, l]) => (

@@ -130,7 +130,7 @@ export function AppPortal({ children }: { children: ReactNode }) {
 export function StateView({ art, title, body, action, onAction, icon = 'refresh' }: { art: string; title: string; body: string; action?: string; onAction?: () => void; icon?: IconName }) {
   return (
     <div className="state-view">
-      <span className="state-view__art"><img src={art} alt="" /></span>
+      <span className="state-view__art lavender-tint lavender-tint--round"><img src={art} alt="" /></span>
       <h2 className="t-screen">{title}</h2>
       <p className="state-view__body t-body">{body}</p>
       {action && <div style={{ marginTop: 24 }}><Button icon={icon} onClick={onAction}>{action}</Button></div>}

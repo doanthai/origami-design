@@ -25,6 +25,13 @@ import { resolveHero, useStore } from '../data/store';
 import { S } from '../data/strings';
 import { useOpenDiscover, useOpenViewer } from './flows';
 
+function greeting(h: number) {
+  if (h >= 5 && h < 12) return S.home_greeting_morning;
+  if (h >= 12 && h < 18) return S.home_greeting_afternoon;
+  if (h >= 18 && h < 22) return S.home_greeting_evening;
+  return S.home_greeting_title;
+}
+
 function untilMidnight(now: number) {
   const d = new Date(now);
   d.setHours(24, 0, 0, 0);
@@ -72,6 +79,8 @@ export function HomeScreen() {
   const clips = useMemo(() => withClips(10), []);
   const counts = useMemo(() => Object.fromEntries(CATALOGS.map((c) => [c.id, modelsIn(c.id).length])), []);
   const [catalog, setCatalog] = useState<CatalogId>('origami');
+  // Tiles animate only when the user switches catalog (review B12: 1–2 purposeful animations per view).
+  const [switched, setSwitched] = useState(false);
   const cats = useMemo(() => categories(catalog), [catalog]);
   // 2×2 grid: the catalog's first four categories (real order). A catalog with a single category (3D Origami) shows
   // its first four models instead, so the grid is never one lonely card.
@@ -136,7 +145,8 @@ export function HomeScreen() {
       {topBar}
 
       <div className="home__greeting screen__pad">
-        <p className="t-display">{S.home_greeting_title}</p>
+        {/* Review B11: time-aware greeting (NEW copy — needs translation) */}
+        <p className="t-display">{greeting(Number(st.route.params?.hour ?? new Date().getHours()))}</p>
         <p className="t-body c-secondary">{S.home_greeting_sub}</p>
       </div>
 
@@ -179,16 +189,16 @@ export function HomeScreen() {
                   className={`catalog-switch__item press ${catalog === c.id ? 'catalog-switch__item--on' : ''}`}
                   style={{ ['--tint' as string]: CATALOG_PASTEL[c.id] }}
                   data-coach={c.id === 'origami' ? 'home_tile_origami' : c.id === 'kirigami' ? 'home_tile_kirigami' : undefined}
-                  onClick={() => setCatalog(c.id)}>
+                  onClick={() => { setCatalog(c.id); setSwitched(true); }}>
                   <span className="catalog-switch__art"><ModelArt src={catalogArt(c.id)} alt="" /></span>
                   <span className="catalog-switch__text">
                     <span className="t-card clamp-1">{c.label}</span>
-                    <span className="t-meta c-secondary tabular">{counts[c.id]}</span>
+                    <span className="t-meta c-secondary num">{counts[c.id]}</span>
                   </span>
                 </button>
               ))}
             </div>
-            <div className="category-grid" key={catalog}>
+            <div className={`category-grid ${switched ? 'category-grid--switched' : ''}`} key={catalog}>
               {exploreTiles.map((t, i) => (
                 <Tile key={t.key} title={t.title} count={t.count} art={t.art} color={t.color} blobVariant={i + 1} onClick={t.onClick}
                   style={{ animationDelay: `${i * 40}ms` }} />

@@ -143,7 +143,7 @@ export function CalendarDialog() {
               <img src={grand ? 'assets/ui/gift_gold.webp' : d.model ? 'assets/ui/gift_paper.webp' : 'assets/ui/coin_stack.webp'} alt="" />
               <span style={{ display: 'flex', flexDirection: 'column', alignItems: grand ? 'flex-start' : 'center' }}>
                 <span className="t-meta">{today ? S.rc_today : grand ? S.rc_grand : S.rc_day_n(d.day)}</span>
-                <span className="t-meta tabular" style={{ fontWeight: 700 }}>
+                <span className="t-meta num">
                   {d.coins > 0 ? `+${d.coins}` : ''}{d.coins > 0 && d.model ? ' · ' : ''}{d.model ? 'Model' : ''}
                 </span>
               </span>

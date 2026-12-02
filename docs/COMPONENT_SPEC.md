@@ -93,3 +93,7 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **PaperHills** (B9) | three SVG layers (lavender 55 % · blue 60 % · mint 75 %, white 1.5dp edge), parallax 0.14 / 0.07 / 0 of scroll |
 | **Trail strip** (B9) | 16dp `outline` edge + 12dp white strip + 1.5dp dashed crease; cleared part `#BFE5D8` |
 | **ChapterSign** (B9) | every 10 levels, opposite the trail: white flag (Badge “Chapter N” + range), 3dp `primaryContainer` bottom edge, ±3° tilt, 22dp stick |
+| **LavenderTint** (B10) | legacy warm art (onboarding, welcome, avatar, empty/offline, uninstall): saturation 0.8 + `#D9CCF7` multiply 45 % — interim until new illustrations |
+| **Type** (B11) | Section title Fredoka **600** (DESIGN.md §3 says 500 — deviation for hierarchy); numerals (coins, levels, counts, chapter ranges, calendar values) Fredoka 600 tabular |
+| **Greeting** (B11) | NEW copy by local time: 05–12 “Good morning!”, 12–18 “Good afternoon!”, 18–22 “Good evening!”, otherwise “Night-owl folding?”; subtitle “Let’s fold some fun — a little paper, a lot of magic.” (`#/home?hour=19` to preview) |
+| **CoinPill store target** | ≥ 52dp wide, 48dp touch regardless of digit width |

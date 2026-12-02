@@ -73,7 +73,7 @@
 
   --t-display-size: 28px;   --t-display-lh: 34px;   --t-display-w: 600;
   --t-screen-size: 24px;    --t-screen-lh: 30px;    --t-screen-w: 600;
-  --t-section-size: 20px;   --t-section-lh: 26px;   --t-section-w: 500;
+  --t-section-size: 20px;   --t-section-lh: 26px;   --t-section-w: 600;   /* 500 → 600 (review B11) */
   --t-feature-size: 24px;   --t-feature-lh: 30px;   --t-feature-w: 600;
   --t-card-size: 16px;      --t-card-lh: 22px;      --t-card-w: 700;
   --t-body-size: 16px;      --t-body-lh: 24px;      --t-body-w: 400;

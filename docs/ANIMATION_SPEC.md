@@ -54,3 +54,6 @@ Folding tutorial timing is **not** changed by the reskin.
 | Level-node pulse | scale + opacity | 1 → 1.14, 0.9 → 0 | 1.8 s × **3** | was infinite (review A3) |
 | Coach ring | scale + opacity | 1 → 1.12 | 1.6 s × **3** | then static ring |
 | Level 1 hint arrows | translationY | 0 → 6dp → 0 | 1.2 s × **3** | was infinite |
+| Congrats paper unfold (B12) | top half rotationX about the middle crease | −178° → 0° (back face hidden) | 820 ms decelerate, delay 280 ms | card drawn twice, clipped to top/bottom halves; crease line fades 1 → 0.25 |
+| Explore tiles | rise-in | 0, 10dp → 1, 0 | 240 ms decelerate | only after the user switches catalog (not on first load) |
+| Skeleton | fade-in, then shimmer | 0 → 1 | 200 ms after a 300 ms delay | never flashes on fast loads |

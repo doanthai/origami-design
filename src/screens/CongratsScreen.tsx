@@ -50,8 +50,11 @@ export function CongratsScreen() {
         <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="0" y1="30" x2="100" y2="88" /></svg>
         <Blob className="congrats__blob" />
         <img className="congrats__confetti" src="assets/ui/paper_confetti_burst.webp" alt="" />
+        {/* Review B12: the result card unfolds from its middle crease — the one hero moment of this screen. */}
         <div className="congrats__polaroid">
-          <Polaroid caption={m.name} rotate={-3}><ModelArt model={m} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /></Polaroid>
+          <PaperUnfold>
+            <Polaroid caption={m.name} rotate={-3}><ModelArt model={m} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /></Polaroid>
+          </PaperUnfold>
         </div>
       </section>
       <div className="screen__pad congrats__text">
@@ -125,5 +128,21 @@ export function CongratsScreen() {
         </Dialog>
       )}
     </ScrollScreen>
+  );
+}
+
+/**
+ * Paper unfold: the card is rendered twice and clipped at its middle crease; the top half starts folded down over the
+ * bottom (rotationX −180°, back face hidden) and swings open. Compose: two Boxes with
+ * Modifier.clip(TopHalf/BottomHalf) and graphicsLayer { transformOrigin = TransformOrigin(0.5f, 0.5f); rotationX = …;
+ * cameraDistance = 12 * density }.
+ */
+function PaperUnfold({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="unfold">
+      <div className="unfold__half unfold__half--bottom">{children}</div>
+      <div className="unfold__half unfold__half--top" aria-hidden>{children}</div>
+      <span className="unfold__crease" aria-hidden />
+    </div>
   );
 }
