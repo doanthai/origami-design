@@ -30,7 +30,8 @@ export function SplashScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p >= 1]);
   return (
-    <div className="screen funnel splash">
+    <div className="screen funnel splash paper-grain">
+      <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="0" y1="22" x2="100" y2="64" /><line x1="34" y1="100" x2="100" y2="40" /></svg>
       <Blob className="splash__blob splash__blob--a" />
       <Blob className="splash__blob splash__blob--b" variant={1} />
       <div className="splash__center">

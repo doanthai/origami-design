@@ -37,7 +37,7 @@ export function BalancePlusDialog() {
       <h2 className="dialog__title t-screen">{S.rw_free_coins_title}</h2>
       <p className="dialog__body t-body">{S.rw_free_coins_body(100)}</p>
       <div className="dialog__actions">
-        <Button full icon="adPlay" onClick={() => { close(); st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); }); }}>{S.rw_watch_plus_coins(100)}</Button>
+        <Button full variant="reward" icon="adPlay" onClick={() => { close(); st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); }); }}>{S.rw_watch_plus_coins(100)}</Button>
         <Button full variant="secondary" size="md" onClick={() => { close(); st.navigate({ name: 'store' }); }}>{S.a_coin_store}</Button>
         <Button full variant="text" size="md" onClick={close}>{S.a_not_now}</Button>
       </div>
@@ -118,7 +118,7 @@ export function CalendarDialog() {
         )}
         {st.adsOn && <p className="t-support c-strong" style={{ marginTop: 16, fontWeight: 700 }}>{S.rc_bonus_title(bonus)}</p>}
         <div className="dialog__actions" style={st.adsOn ? { marginTop: 8 } : undefined}>
-          {st.adsOn && <Button full icon="adPlay" onClick={() => double(bonus)}>{S.rw_watch_double_bonus}</Button>}
+          {st.adsOn && <Button full variant="reward" icon="adPlay" onClick={() => double(bonus)}>{S.rw_watch_double_bonus}</Button>}
           <Button full variant={st.adsOn ? 'text' : 'primary'} size={st.adsOn ? 'md' : 'lg'} onClick={close}>{st.adsOn ? S.rc_no_thanks : S.a_got_it}</Button>
         </div>
       </Dialog>
@@ -153,7 +153,7 @@ export function CalendarDialog() {
       </div>
       <div className="dialog__actions">
         {st.canClaimDaily ? (
-          <Button full icon={st.adsOn ? 'adPlay' : 'gift'} onClick={claim}>{S.rc_claim_cta}</Button>
+          <Button full variant="reward" icon={st.adsOn ? 'adPlay' : 'gift'} onClick={claim}>{S.rc_claim_cta}</Button>
         ) : (
           <p className="t-support c-secondary">{S.rc_come_back(((player.calendarClaims) % 7) + 1)}</p>
         )}

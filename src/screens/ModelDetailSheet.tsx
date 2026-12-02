@@ -122,7 +122,7 @@ export function NeedCoinsDialog({ model, onDismiss }: { model: Model; onDismiss:
       <p className="dialog__body t-body">{st.adsOn ? S.shop_need_body(100) : S.a_need_more_body}</p>
       <div className="dialog__actions">
         {st.adsOn ? (
-          <Button full icon="adPlay" onClick={watch}>{S.rw_watch_plus_coins(100)}</Button>
+          <Button full variant="reward" icon="adPlay" onClick={watch}>{S.rw_watch_plus_coins(100)}</Button>
         ) : (
           <Button full icon="play" onClick={() => { onDismiss(); st.close('modelSheet'); st.tab('game'); }}>{S.a_play_levels}</Button>
         )}

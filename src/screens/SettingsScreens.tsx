@@ -30,7 +30,7 @@ export function CoinStoreScreen() {
     <ScrollScreen onElevated={setElevated}>
       <AppTopBar title={S.a_coin_store} onBack={leave} elevated={elevated} />
       <div className="screen__pad">
-        <section className="wallet-card">
+        <section className="wallet-card paper-ear paper-grain">
           <div>
             <span className="t-badge" style={{ color: 'var(--c-warning)' }}>{S.a_your_coins}</span>
             <div className="wallet-card__count tabular"><Icon name="coin" size={34} />{player.coins.toLocaleString('en-US')}</div>
@@ -40,10 +40,10 @@ export function CoinStoreScreen() {
         <h2 className="t-section" style={{ margin: '24px 0 12px' }}>{S.a_earn_coins}</h2>
         <div className="earn-list">
           <EarnRow art="assets/ui/gift_paper.webp" bg="var(--c-pastel-pink)" title={S.a_daily_bonus} sub={S.rc_row_sub}
-            action={st.canClaimDaily ? <Button size="sm" icon="gift" onClick={() => st.open({ kind: 'calendar' })}>{S.a_claim}</Button> : <span className="status-pill t-meta">{S.a_tomorrow}</span>} />
+            action={st.canClaimDaily ? <Button size="sm" variant="reward" icon="gift" onClick={() => st.open({ kind: 'calendar' })}>{S.a_claim}</Button> : <span className="status-pill t-meta">{S.a_tomorrow}</span>} />
           {st.adsOn && (
             <EarnRow icon="adPlay" bg="var(--c-pastel-lavender)" title={S.a_watch_coins_t} sub={S.a_watch_coins_sub(100)}
-              action={<Button size="sm" variant="tonal" onClick={() => st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); })}>{S.a_watch}</Button>} />
+              action={<Button size="sm" variant="reward" onClick={() => st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); })}>{S.a_watch}</Button>} />
           )}
           <EarnRow icon="crane" bg="var(--c-pastel-mint)" title={S.a_play_mini} sub={S.a_play_mini_sub}
             action={<Button size="sm" variant="tonal" onClick={() => st.tab('game')}>{S.a_play}</Button>} />
@@ -112,7 +112,7 @@ export function ProfileScreen() {
     <ScrollScreen onElevated={setElevated} scrollKey="profile">
       <header className={`top-bar ${elevated ? 'top-bar--elevated' : ''}`}><h1 className="t-screen" style={{ flex: 1 }}>{S.a_profile}</h1></header>
       <div className="screen__pad">
-        <section className="profile-card">
+        <section className="profile-card paper-grain">
           <span className="profile-card__avatar"><img src="assets/ui/avatar_crane.webp" alt="" /></span>
           <h2 className="t-screen">{S.a_paper_folder}</h2>
           <div className="profile-stats">

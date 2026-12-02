@@ -55,6 +55,7 @@ const drawables = {
   ob_hero_3: 'Onboarding hero 3',
   avatar_crane: 'Profile avatar',
   placeholder_paper: 'Image placeholder',
+  bg_washi_fiber: 'Paper grain overlay (desaturated, multiply, 16 %) — review B1',
 };
 for (const [name, note] of Object.entries(drawables)) {
   copy(path.join(RES, `${name}.webp`), `ui/${name}.webp`, note);

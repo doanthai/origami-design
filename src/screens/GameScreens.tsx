@@ -26,7 +26,7 @@ function GameHeader({ level, onTheme, onCollect }: { level: number; onTheme: () 
           <span className="t-badge c-strong">{S.game_level_eyebrow(level)}</span>
           <span className="t-meta c-secondary tabular">{S.game_level_of(level, GAME_LEVEL_COUNT)}</span>
         </div>
-        <ProgressBar onSurface value={level / GAME_LEVEL_COUNT} label={`Level ${level} of ${GAME_LEVEL_COUNT}`} />
+        <ProgressBar onSurface tone="game" value={level / GAME_LEVEL_COUNT} label={`Level ${level} of ${GAME_LEVEL_COUNT}`} />
       </div>
       <div className="game-header__actions">
         <Button size="sm" variant="tonal" icon="layers" onClick={onTheme}>{S.game_theme}</Button>
@@ -261,7 +261,7 @@ function LevelComplete({ level, art, replay, onNext, onMap }: { level: number; a
           )}
           <div className="dialog__actions">
             {!replay && st.adsOn && !doubled && (
-              <Button full variant="tonal" icon="adPlay" onClick={() => st.withReward(() => { st.addCoins(COINS_PER_LEVEL); setDoubled(true); st.toast(S.a_plus_coins(COINS_PER_LEVEL)); })}>{S.rw_watch_double_coins}</Button>
+              <Button full variant="reward" icon="adPlay" onClick={() => st.withReward(() => { st.addCoins(COINS_PER_LEVEL); setDoubled(true); st.toast(S.a_plus_coins(COINS_PER_LEVEL)); })}>{S.rw_watch_double_coins}</Button>
             )}
             <Button full icon="arrowRight" onClick={onNext}>{S.game_next_level}</Button>
             <Button full variant="secondary" size="md" onClick={onMap}>{S.game_back_to_map}</Button>
@@ -321,7 +321,7 @@ export function useThemePicker(after?: () => void) {
           <h2 className="dialog__title t-screen">{S.a_need_more((THEME_PRICE - st.s.player.coins).toLocaleString('en-US'))}</h2>
           <p className="dialog__body t-body">{S.a_need_more_body}</p>
           <div className="dialog__actions">
-            {st.adsOn && <Button full icon="adPlay" onClick={() => st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); })}>{S.rw_watch_plus_coins(100)}</Button>}
+            {st.adsOn && <Button full variant="reward" icon="adPlay" onClick={() => st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); })}>{S.rw_watch_plus_coins(100)}</Button>}
             <Button full variant={st.adsOn ? 'secondary' : 'primary'} size={st.adsOn ? 'md' : 'lg'} icon="play" onClick={() => { setNeed(null); st.tab('game'); }}>{S.a_play_levels}</Button>
             <Button full variant="text" size="md" onClick={() => setNeed(null)}>{S.a_not_now}</Button>
           </div>

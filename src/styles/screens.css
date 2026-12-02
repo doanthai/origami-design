@@ -63,7 +63,7 @@
 @keyframes step-prev { from { opacity: 0; transform: translateX(-14%); } }
 .missing-step { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center; padding: var(--sp-4); }
 .missing-step__art { width: 45%; max-width: 160px; opacity: 0.35; filter: grayscale(0.4); }
-.viewer__watch { position: relative; z-index: 1; display: flex; justify-content: center; min-height: 28px; margin-top: -22px; }
+.viewer__watch { position: relative; z-index: var(--z-raised); display: flex; justify-content: center; min-height: 28px; margin-top: -22px; }
 .watch-chip {
   display: inline-flex; align-items: center; gap: var(--sp-2); height: 44px; padding: 0 var(--sp-4) 0 6px;
   border-radius: var(--r-pill); background: var(--c-surface); color: var(--c-primary-strong); box-shadow: var(--shadow-2);
@@ -85,7 +85,7 @@
 .step-thumb img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; padding: 4px; }
 .step-thumb--done { background: var(--c-primary-container); box-shadow: none; }
 .step-thumb--on { box-shadow: 0 0 0 2.5px var(--c-primary-strong); background: var(--c-surface); }
-.step-thumb__badge { position: absolute; top: -6px; left: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--c-primary-strong); color: #fff; display: grid; place-items: center; font-size: 11px; }
+.step-thumb__badge { position: absolute; top: -6px; left: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--c-primary-strong); color: #fff; display: grid; place-items: center; font-size: 12px; }
 .viewer__nav { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--screen-pad) 0; }
 .hint-frame { width: 100%; aspect-ratio: 1; margin-top: var(--sp-4); border-radius: var(--r-card); background: var(--c-background); display: grid; place-items: center; overflow: hidden; }
 .hint-frame img { max-width: 88%; max-height: 88%; object-fit: contain; }
@@ -108,7 +108,7 @@
 .clip__speed { width: auto; min-width: 44px; padding: 0 10px; border-radius: var(--r-pill); }
 
 /* ── Congrats ── */
-.congrats .top-bar { position: absolute; left: 0; right: 0; z-index: 3; }
+.congrats .top-bar { position: absolute; left: 0; right: 0; z-index: var(--z-sticky); }
 .congrats__hero { position: relative; height: 300px; display: grid; place-items: center; background: var(--c-success-container); border-radius: 0 0 40px 40px; overflow: hidden; }
 .congrats__blob { position: absolute; width: 260px; height: 260px; color: var(--c-surface); opacity: 0.5; }
 .congrats__confetti { position: absolute; width: 300px; opacity: 0.35; animation: confetti-burst 1400ms var(--ease-decelerate) both; }
@@ -127,7 +127,7 @@
 
 /* ── Mini Fold: header, map ── */
 .screen-stack { position: absolute; inset: 0; }
-.game-map__top { position: sticky; top: 0; z-index: 5; background: var(--c-background); padding-bottom: var(--sp-3); }
+.game-map__top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--c-background); padding-bottom: var(--sp-3); }
 .game-map__top .top-bar { position: relative; }
 .game-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow-1); }
 .game-header__info { flex: 1 1 120px; min-width: 120px; }
@@ -140,24 +140,26 @@
 .map__hill { position: absolute; width: 70%; height: 300px; opacity: 0.55; }
 .map__path { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map__trail { fill: none; stroke: var(--c-outline-strong); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; stroke-linejoin: round; }
-.map__trail--done { stroke: var(--c-primary); stroke-dasharray: none; stroke-width: 5; }
+.map__trail--done { stroke: var(--c-game-progress); stroke-dasharray: none; stroke-width: 5; opacity: 0.55; }
 .level-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.level-node__disc { width: 60px; height: 60px; border-radius: 22px; display: grid; place-items: center; overflow: hidden; background: var(--c-surface); box-shadow: var(--shadow-2); color: var(--c-text-secondary); transform: rotate(-4deg); }
-.level-node__disc img { width: 80%; height: 80%; object-fit: contain; transform: rotate(4deg); }
+.level-node__disc { width: 50px; height: 50px; margin: 10px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; background: var(--c-surface); box-shadow: var(--shadow-2); color: var(--c-text-secondary); transform: rotate(45deg); }
+.level-node__disc > * { transform: rotate(-45deg); }
+.level-node__disc img { width: 92%; height: 92%; object-fit: contain; }
 .level-node__num { padding: 1px 8px; border-radius: var(--r-pill); background: var(--c-surface); color: var(--c-text-secondary); box-shadow: var(--shadow-1); }
-.level-node__check { position: absolute; top: -4px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--c-success); color: #fff; box-shadow: 0 0 0 2px var(--c-surface); }
-.level-node--current .level-node__disc { width: 80px; height: 80px; border-radius: 28px; background: var(--c-primary); color: var(--c-on-primary); box-shadow: 0 0 0 6px var(--c-surface), var(--shadow-3); transform: rotate(-6deg); }
-.level-node--current::before { content: ''; position: absolute; top: 0; width: 80px; height: 80px; border-radius: 28px; box-shadow: 0 0 0 3px var(--c-primary); animation: ring 1800ms ease-out infinite; transform: rotate(-6deg); }
+.level-node__check { position: absolute; top: 0; right: -8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--c-success); color: #fff; box-shadow: 0 0 0 2px var(--c-surface); }
+/* Current level: lavender paper square turned 45° (echoes the fold board) with a tactile inner edge and 3 pulses. */
+.level-node--current .level-node__disc { width: 64px; height: 64px; margin: 13px; border-radius: 18px; background: var(--c-primary); color: var(--c-on-primary); box-shadow: inset -3px -3px 0 var(--c-primary-lavender-edge), 0 0 0 5px var(--c-surface), var(--shadow-3); }
+.level-node--current::before { content: ''; position: absolute; top: 13px; width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 0 0 3px var(--c-primary); opacity: 0; animation: ring-diamond 1800ms ease-out 3; transform: rotate(45deg); }
 .level-node--current .level-node__num { background: var(--c-primary-strong); color: #fff; }
-.level-node--locked .level-node__disc { width: 52px; height: 52px; border-radius: 18px; background: var(--c-disabled-container); box-shadow: none; color: var(--c-disabled-content); }
-.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + 26px); display: flex; justify-content: center; z-index: 5; pointer-events: none; }
+.level-node--locked .level-node__disc { width: 40px; height: 40px; margin: 8px; border-radius: 11px; background: var(--c-disabled-container); box-shadow: none; color: var(--c-disabled-content); }
+.game-map__cta { position: absolute; left: 0; right: 0; bottom: calc(var(--h-nav) + 26px); display: flex; justify-content: center; z-index: var(--z-sticky); pointer-events: none; }
 .game-map__cta .btn { pointer-events: auto; box-shadow: var(--shadow-3); }
 
 /* ── Mini Fold: level play + fold board ── */
 .level { display: flex; flex-direction: column; overflow: hidden; }
 .level .top-bar { position: relative; }
 .level__stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-4); }
-.level__hint { position: absolute; top: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-text-secondary); z-index: 2; }
+.level__hint { position: absolute; top: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-text-secondary); z-index: var(--z-raised); }
 .fold-board { width: min(86%, 46vh, 320px); aspect-ratio: 1; touch-action: none; cursor: pointer; }
 .board { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px rgb(52 40 92 / 0.14)); }
 .board__square { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; background: #fffaf2 center / cover; }
@@ -175,7 +177,7 @@
 .flap__mirror { position: absolute; inset: 0; }
 .flap__img { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; display: grid; place-items: center; }
 .flap__img img { width: 80%; height: 80%; object-fit: contain; }
-.board__arrow { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); color: var(--c-primary-strong); animation: hint-bob 1200ms ease-in-out infinite; }
+.board__arrow { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); color: var(--c-primary-strong); animation: hint-bob 1200ms ease-in-out 3; }
 @keyframes hint-bob { 50% { transform: translate(-50%, 6px); } }
 .board__reveal { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; display: grid; place-items: center; background: #fffaf2; opacity: 0; transition: opacity 500ms var(--ease-standard) 420ms; }
 .board__reveal img { width: 80%; height: 80%; object-fit: contain; }
@@ -236,7 +238,7 @@
 .preview, .photo-viewer { display: flex; flex-direction: column; }
 .preview__stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--sp-6) var(--sp-4); }
 .preview__frame { position: relative; display: flex; justify-content: center; width: 100%; }
-.preview__tape { position: absolute; top: -12px; left: 50%; width: 96px; height: 28px; transform: translateX(-50%) rotate(-3deg); background: rgb(231 221 251 / 0.85); border-radius: 4px; z-index: 1; }
+.preview__tape { position: absolute; top: -12px; left: 50%; width: 96px; height: 28px; transform: translateX(-50%) rotate(-3deg); background: rgb(231 221 251 / 0.85); border-radius: 4px; z-index: var(--z-raised); }
 .preview__actions { flex: none; display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-5); }
 .photo-viewer { background: var(--c-hero); }
 .btn--danger { background: var(--c-error) !important; color: #fff !important; }
@@ -262,7 +264,7 @@
 .lang-row__flag { width: 36px; height: 36px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--c-primary-container); color: var(--c-primary-strong); }
 .lang-row__flag img { width: 100%; height: 100%; object-fit: cover; }
 .lang-variants { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px 24px; }
-.busy { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); background: rgb(249 246 255 / 0.85); }
+.busy { position: absolute; inset: 0; z-index: var(--z-scrim); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); background: rgb(249 246 255 / 0.85); }
 .spinner { width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--c-primary-container); border-top-color: var(--c-primary-strong); animation: spin 800ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .appearance-preview { padding: var(--sp-4); border-radius: var(--r-hero); background: var(--c-surface); box-shadow: var(--shadow-1); pointer-events: none; }
@@ -270,7 +272,7 @@
 /* ── Funnel ── */
 .funnel { background: var(--c-background); }
 .funnel__ad { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-2) var(--sp-3) var(--sp-3); background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-outline); }
-.funnel__ad--floating { z-index: 4; }
+.funnel__ad--floating { z-index: var(--z-ad-slot); }
 .splash { display: flex; flex-direction: column; overflow: hidden; background: var(--c-hero); }
 .splash__blob { position: absolute; color: var(--c-surface); opacity: 0.5; }
 .splash__blob--a { width: 380px; height: 380px; top: -90px; right: -140px; }

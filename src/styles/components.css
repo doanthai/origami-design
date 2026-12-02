@@ -35,7 +35,6 @@
 .app[data-cta='strong'] .btn--primary:active { background: #5a3bb5; }
 .app[data-cta='lavender'] .btn--primary { background: var(--c-primary); color: var(--c-on-primary); }
 .app[data-cta='lavender'] .btn--primary:active { background: var(--c-primary-pressed); }
-.btn--primary { box-shadow: var(--shadow-1); }
 
 .btn--secondary { background: var(--c-surface); color: var(--c-primary-strong); box-shadow: inset 0 0 0 1.5px var(--c-outline-strong); }
 .btn--tonal { background: var(--c-primary-container); color: var(--c-primary-strong); }
@@ -78,15 +77,18 @@
 }
 .coin-pill__count { min-width: 1.5ch; color: var(--c-text-primary); }
 .coin-pill__plus {
+  position: relative;
   width: 36px; height: 36px; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--c-primary-container); color: var(--c-primary-strong);
+  background: var(--c-reward-container); color: var(--c-on-reward);
 }
+/* 36 visual, 48×48 touch (review A1) */
+.coin-pill__plus::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .coin-pill--no-plus { padding-right: 14px; }
 
 /* ══ App bar (HomeTopBar / AppTopBar) ══ */
 .top-bar {
-  position: sticky; top: 0; z-index: 5;
+  position: sticky; top: 0; z-index: var(--z-sticky);
   display: flex; align-items: center; gap: 0;
   height: var(--h-app-bar);
   padding: 0 calc(var(--screen-pad) - 4px) 0 var(--screen-pad);
@@ -125,7 +127,7 @@
   overflow: hidden;
   cursor: pointer;
 }
-.hero__text { grid-area: text; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.hero__text { grid-area: text; position: relative; z-index: var(--z-raised); display: flex; flex-direction: column; align-items: flex-start; }
 .hero__eyebrow {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 26px; padding: 4px 10px 4px 8px; border-radius: 13px;
@@ -136,8 +138,8 @@
 .hero__meta { margin-top: 2px; display: flex; align-items: center; gap: var(--sp-2); color: var(--c-text-secondary); flex-wrap: wrap; }
 .hero__progress { margin-top: var(--sp-3); width: 100%; }
 .hero__actions { display: contents; }
-.hero__cta { grid-area: cta; align-self: end; padding-top: var(--sp-4); position: relative; z-index: 1; }
-.hero__link { grid-area: link; align-self: end; justify-self: center; position: relative; z-index: 1; }
+.hero__cta { grid-area: cta; align-self: end; padding-top: var(--sp-4); position: relative; z-index: var(--z-raised); }
+.hero__link { grid-area: link; align-self: end; justify-self: center; position: relative; z-index: var(--z-raised); }
 .hero__art { grid-area: art; grid-row: 1 / span 2; position: relative; display: grid; place-items: center; margin: -8px -8px 36px 0; }
 .hero__blob { position: absolute; width: 112%; aspect-ratio: 1; height: auto; color: var(--c-surface); opacity: 0.6; }
 .hero__art-btn { position: relative; width: 100%; display: grid; place-items: center; }
@@ -276,6 +278,7 @@
 
 /* ══ Mini Fold banner (MiniFoldCard) ══ */
 .minifold {
+  position: relative;
   display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-4); align-items: center;
   padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
   border-radius: var(--r-card);
@@ -287,6 +290,7 @@
 .minifold__eyebrow { color: var(--c-success); }
 .minifold__reward { display: inline-flex; align-items: center; gap: 4px; color: var(--c-text-secondary); }
 .minifold .progress { width: 100%; }
+.minifold .progress__fill { background: var(--c-game-progress); }
 
 /* ══ List row card (DailyBonusRow / store rows) ══ */
 .row-card {
@@ -306,7 +310,7 @@
 
 /* ══ Bottom navigation (DreamyBottomNav) ══ */
 .bottom-nav {
-  position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 6;
+  position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: var(--z-nav);
   height: var(--h-nav);
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
   padding: 0 4px;
@@ -339,12 +343,12 @@
   width: 52px; height: 52px; margin-top: -26px; border-radius: 18px;
   display: grid; place-items: center;
   background: var(--c-primary); color: var(--c-on-primary);
-  box-shadow: 0 0 0 5px var(--c-surface), var(--shadow-2);
+  box-shadow: inset 0 calc(var(--edge) * -1) 0 var(--c-primary-lavender-edge), 0 0 0 5px var(--c-surface), var(--shadow-2);
   transform: rotate(-6deg);
   transition: transform var(--d-state) var(--ease-spring), background-color var(--d-state);
 }
 .nav-item--game .nav-item__disc svg { transform: rotate(6deg); }
-.nav-item--game[aria-current='page'] .nav-item__disc { background: var(--c-primary-strong); color: #fff; transform: rotate(0deg); }
+.nav-item--game[aria-current='page'] .nav-item__disc { background: var(--c-primary-strong); color: #fff; transform: rotate(0deg); box-shadow: inset 0 calc(var(--edge) * -1) 0 var(--c-primary-edge), 0 0 0 5px var(--c-surface), var(--shadow-2); }
 
 /* ══ Native ad (NativeAdSmall) — simulated creative, clearly labelled ══ */
 .native-ad {
@@ -369,12 +373,12 @@
 .native-ad__choices { position: absolute; top: 4px; right: 6px; width: 14px; height: 14px; border-radius: 3px; display: grid; place-items: center; color: var(--c-text-muted); background: rgb(255 255 255 / 0.9); }
 
 /* Bottom ad slot (BottomAdsHost) — sits BELOW the tab bar and shrinks the viewport */
-.bottom-ad { position: relative; z-index: 8; flex: none; background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-outline); }
+.bottom-ad { position: relative; z-index: var(--z-ad-slot); flex: none; background: var(--c-surface); box-shadow: 0 -1px 0 var(--c-outline); }
 .bottom-ad__native { padding: 6px 8px 8px; }
 .bottom-ad__native .native-ad { border-radius: 12px; min-height: 64px; padding: 8px 10px; grid-template-columns: 44px minmax(0, 1fr) auto; }
 .bottom-ad__native .native-ad__icon { width: 44px; height: 44px; }
 .bottom-ad__collapse {
-  position: absolute; top: -20px; right: 20px; z-index: 1;
+  position: absolute; top: -20px; right: 20px; z-index: var(--z-raised);
   height: 20px; padding: 0 14px; border-radius: 10px 10px 0 0;
   display: inline-flex; align-items: center; gap: 4px;
   background: var(--c-surface); color: var(--c-text-secondary); box-shadow: 0 -1px 0 var(--c-outline);
@@ -390,8 +394,8 @@
 .banner-ad .native-ad__cta { height: 32px; padding: 0 12px; }
 
 /* ══ Scrim / Dialog / Sheet ══ */
-.scrim { position: absolute; inset: 0; z-index: 20; background: var(--c-scrim); animation: fade-in var(--d-state) var(--ease-standard) both; }
-.dialog-wrap { position: absolute; inset: 0; z-index: 21; display: grid; place-items: center; padding: var(--sp-6); }
+.scrim { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--c-scrim); animation: fade-in var(--d-state) var(--ease-standard) both; }
+.dialog-wrap { position: absolute; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--sp-6); }
 .dialog {
   position: relative;
   width: 100%; max-width: 340px; max-height: 100%; overflow-y: auto;
@@ -417,7 +421,7 @@
   font: 600 calc(22px * var(--fs)) / 1 var(--font-display);
 }
 
-.sheet-wrap { position: absolute; inset: 0; z-index: 21; display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-wrap { position: absolute; inset: 0; z-index: var(--z-dialog); display: flex; flex-direction: column; justify-content: flex-end; }
 .sheet {
   max-height: 88%; overflow-y: auto;
   padding: var(--sp-2) var(--screen-pad) calc(var(--sp-6) + var(--inset-bottom));
@@ -429,7 +433,7 @@
 
 /* ══ Toast (PaperToast) ══ */
 .toast {
-  position: absolute; left: 50%; bottom: calc(var(--h-nav) + 28px); z-index: 30;
+  position: absolute; left: 50%; bottom: calc(var(--h-nav) + 28px); z-index: var(--z-toast);
   max-width: calc(100% - 48px);
   padding: 12px 18px; border-radius: var(--r-pill);
   background: var(--c-text-primary); color: #fff;
@@ -456,7 +460,7 @@
 .state-view__body { margin-top: var(--sp-2); color: var(--c-text-secondary); max-width: 280px; }
 
 /* ══ Coach overlay (CoachOverlay) ══ */
-.coach { position: absolute; inset: 0; z-index: 40; cursor: pointer; overflow: hidden; }
+.coach { position: absolute; inset: 0; z-index: var(--z-coach); cursor: pointer; overflow: hidden; }
 .coach__hole {
   position: absolute; border-radius: var(--r-card);
   box-shadow: 0 0 0 9999px rgb(36 33 44 / 0.62);
@@ -465,7 +469,7 @@
 }
 .coach__hole--circle { border-radius: 50%; }
 .coach__hole--pill { border-radius: var(--r-pill); }
-.coach__ring { position: absolute; inset: -6px; border-radius: inherit; box-shadow: 0 0 0 2px var(--c-primary); animation: ring 1600ms ease-out infinite; }
+.coach__ring { position: absolute; inset: -6px; border-radius: inherit; box-shadow: 0 0 0 2px var(--c-primary); animation: ring 1600ms ease-out 3; }
 .coach__card {
   position: absolute; left: var(--sp-5); right: var(--sp-5);
   padding: var(--sp-5);
@@ -476,7 +480,7 @@
 
 /* ══ Simulated full-screen ad (interstitial / rewarded) ══ */
 .fullscreen-ad {
-  position: absolute; inset: 0; z-index: 50;
+  position: absolute; inset: 0; z-index: var(--z-fullscreen-ad);
   display: flex; flex-direction: column;
   background: #f1eef6;
   animation: fade-in var(--d-state) var(--ease-standard) both;
@@ -498,7 +502,7 @@
   color: var(--c-text-secondary);
 }
 .cal-day img { width: 36px; height: 36px; object-fit: contain; }
-.cal-day--today { background: var(--c-primary-container); box-shadow: inset 0 0 0 2px var(--c-primary-strong); color: var(--c-primary-strong); }
+.cal-day--today { background: var(--c-reward-container); box-shadow: inset 0 0 0 2px var(--c-on-reward); color: var(--c-on-reward); }
 .cal-day--done { background: var(--c-success-container); box-shadow: none; color: var(--c-success); }
 .cal-day--grand { grid-column: span 3; flex-direction: row; justify-content: center; gap: var(--sp-3); padding: var(--sp-3); background: var(--c-pastel-yellow); box-shadow: none; color: var(--c-warning); }
 .cal-day--grand img { width: 48px; height: 48px; }
@@ -546,7 +550,7 @@
   transition: box-shadow var(--d-state);
 }
 .search:focus-within { box-shadow: inset 0 0 0 2px var(--c-primary-strong); }
-.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--c-text-primary); }
+.search input { flex: 1; min-width: 0; align-self: stretch; border: 0; outline: 0; background: transparent; color: var(--c-text-primary); }
 .search input::placeholder { color: var(--c-text-muted); }
 .search__clear { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--c-text-secondary); }
 
@@ -624,3 +628,44 @@
 /* Snackbar with action (Creations ▸ Removed · Undo) */
 .toast--action { display: flex; align-items: center; gap: var(--sp-4); pointer-events: auto; padding-right: 8px; }
 .toast__action { color: var(--c-hero); font-weight: 700; padding: 6px 10px; border-radius: var(--r-pill); }
+
+
+/* ══════════════ Review B1 — paper motif ══════════════ */
+/* Folded corner: the card is clipped diagonally at top-right and a lighter “back of the paper” flap sits on the cut.
+   Compose: clip with a GenericShape (cut corner) + drawWithContent { drawPath(flap, Brush.linearGradient(white 85 %→55 %)) }
+   + a 1.5dp soft shadow under the flap. Shadow-less surfaces only (clipping would cut an outer shadow). */
+.paper-ear { --ear-size: var(--ear); border-top-right-radius: 0 !important; clip-path: polygon(0 0, calc(100% - var(--ear-size)) 0, 100% var(--ear-size), 100% 100%, 0 100%); }
+.paper-ear--sm { --ear-size: var(--ear-sm); }
+.paper-ear::after {
+  content: ''; position: absolute; top: 0; right: 0; z-index: var(--z-raised);
+  width: var(--ear-size); height: var(--ear-size); pointer-events: none;
+  background: linear-gradient(to top right, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0.6) 50%, transparent 50%);
+  border-bottom-left-radius: 4px;
+  filter: drop-shadow(-1.5px 1.5px 1.5px rgb(52 40 92 / 0.16));
+}
+/* Washi fibre grain (the app's own bg_washi_fiber), desaturated so it never shifts the pastel hue. */
+.paper-grain { isolation: isolate; }
+.paper-grain::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: var(--grain) center / 320px repeat;
+  filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; opacity: var(--grain-opacity);
+}
+/* Crease: a faint dashed fold line across large surfaces. */
+.crease { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.crease line { stroke: rgb(255 255 255 / 0.8); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.crease--dark line { stroke: rgb(52 40 92 / 0.12); }
+
+/* ══════════════ Review B2 — tactile paper edge on filled buttons ══════════════ */
+/* Solid 3dp edge in a darker shade; pressing sinks the button 2dp and thins the edge. Replaces scale-press for these.
+   Compose: Box(drawBehind { drawRoundRect(edgeColor, topLeft = Offset(0f, edgePx)) }) + Modifier.offset(y = if (pressed) 2.dp else 0.dp). */
+.btn--primary, .btn--reward { box-shadow: 0 var(--edge) 0 var(--c-primary-edge); margin-bottom: var(--edge); }
+.app[data-cta='lavender'] .btn--primary { box-shadow: 0 var(--edge) 0 var(--c-primary-lavender-edge); }
+.btn--primary.press:active, .btn--reward.press:active { transform: translateY(calc(var(--edge) - var(--edge-pressed))); box-shadow: 0 var(--edge-pressed) 0 var(--c-primary-edge); }
+.app[data-cta='lavender'] .btn--primary.press:active { box-shadow: 0 var(--edge-pressed) 0 var(--c-primary-lavender-edge); }
+.btn--primary:disabled, .btn--primary.btn--disabled { margin-bottom: var(--edge); }
+
+/* ══════════════ Review B3 — warm reward zone ══════════════ */
+.btn--reward { background: var(--c-reward-container); color: var(--c-on-reward); box-shadow: 0 var(--edge) 0 var(--c-reward-edge); }
+.btn--reward.press:active { box-shadow: 0 var(--edge-pressed) 0 var(--c-reward-edge); }
+.progress--game .progress__fill { background: var(--c-game-progress); }
+input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }

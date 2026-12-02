@@ -46,3 +46,11 @@ Folding tutorial timing is **not** changed by the reskin.
 | Switch thumb | position + size | 16 → 24 dp, x 8 → 24 | 200 ms spring | |
 | Tabs indicator | scaleX | 0 → 1 | 200 ms standard | |
 | Splash mark | dialog-in | scale 0.96 → 1 + rise | 600 ms spring | |
+
+### Review update
+| Interaction | Property | From → to | Duration / easing | Notes |
+|---|---|---|---|---|
+| Press — Primary / Reward buttons | translationY + edge height | 0, 3dp → 2dp, 1dp | 120 ms standard | replaces scale for filled buttons (paper thickness) |
+| Level-node pulse | scale + opacity | 1 → 1.14, 0.9 → 0 | 1.8 s × **3** | was infinite (review A3) |
+| Coach ring | scale + opacity | 1 → 1.12 | 1.6 s × **3** | then static ring |
+| Level 1 hint arrows | translationY | 0 → 6dp → 0 | 1.2 s × **3** | was infinite |

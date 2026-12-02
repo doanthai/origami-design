@@ -87,7 +87,7 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
   return (
     <label className="search">
       <Icon name="search" size={20} />
-      <input ref={ref} className="t-body" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} enterKeyHint="search" />
+      <input ref={ref} className="t-body" aria-label={placeholder} type="search" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} enterKeyHint="search" />
       {value && (
         <button type="button" className="search__clear" aria-label="Clear search" onClick={() => onChange('')}>
           <Icon name="close" size={18} />

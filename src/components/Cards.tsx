@@ -21,7 +21,8 @@ export function HeroCard({
   const cta = kind === 'resume' ? S.a_resume : kind === 'again' ? S.congrats_fold_again : S.a_start_folding;
   const secondary = kind === 'first' ? S.a_browse_all : S.a_details;
   return (
-    <article className="hero press" onClick={onPrimary} data-coach="home_hero" aria-label={`${eyebrow}: ${model.name}`}>
+    <article className="hero press paper-ear paper-grain" onClick={onPrimary} data-coach="home_hero" aria-label={`${eyebrow}: ${model.name}`}>
+      <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="54" y1="0" x2="100" y2="58" /></svg>
       <div className="hero__text">
         <span className="hero__eyebrow t-meta">
           <Icon name={kind === 'resume' ? 'play' : kind === 'again' ? 'refresh' : 'sparkles'} size={12} strokeWidth={2.4} />
@@ -67,7 +68,7 @@ export function Tile({
   style?: CSSProperties;
 }) {
   return (
-    <button type="button" className="tile press" style={{ background: color, ...style }} onClick={onClick} data-coach={coach}>
+    <button type="button" className="tile press paper-ear paper-ear--sm paper-grain" style={{ background: color, ...style }} onClick={onClick} data-coach={coach}>
       <span className="tile__art">
         {photo ? <img src={art ?? ''} alt="" className="tile__photo" /> : <><Blob className="tile__blob" variant={blobVariant} /><ModelArt src={art} alt="" /></>}
       </span>
@@ -114,12 +115,12 @@ export function ModelCard({
 /* ── Mini Fold banner (MiniFoldBanner) ── */
 export function MiniFoldCard({ level, total, onPlay }: { level: number; total: number; onPlay: () => void }) {
   return (
-    <article className="minifold press" onClick={onPlay} role="button" tabIndex={0} aria-label={`${S.a_mini_fold}, ${S.a_level_n(level)}`}>
+    <article className="minifold press paper-ear paper-ear--sm paper-grain" onClick={onPlay} role="button" tabIndex={0} aria-label={`${S.a_mini_fold}, ${S.a_level_n(level)}`}>
       <img className="minifold__art" src="assets/ui/banner_minifold.webp" alt="" />
       <div className="minifold__body">
         <span className="minifold__eyebrow t-badge">{S.a_mini_fold}</span>
         <h3 className="t-section">{S.a_level_n(level)}</h3>
-        <ProgressBar value={level / total} label={`${level} / ${total}`} />
+        <ProgressBar tone="game" value={level / total} label={`${level} / ${total}`} />
         <span className="minifold__reward t-meta"><Icon name="coin" size={16} />{S.a_coins_every_level}</span>
         <Button size="sm" variant="tonal-surface" icon="play" onClick={onPlay}>{S.a_play}</Button>
       </div>
@@ -137,7 +138,7 @@ export function DailyBonusRow({ canClaim, countdown, onClaim, onClaimed }: { can
         <div className="row-card__sub t-support">{S.rc_row_sub}</div>
       </div>
       {canClaim ? (
-        <Button size="sm" icon="gift" onClick={onClaim}>{S.a_claim}</Button>
+        <Button size="sm" variant="reward" icon="gift" onClick={onClaim}>{S.a_claim}</Button>
       ) : (
         <Button size="sm" variant="tonal" icon="clock" onClick={onClaimed}>{countdown}</Button>
       )}

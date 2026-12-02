@@ -4,7 +4,8 @@ import { difficultyOf, type Model } from '../data/content';
 import { difficultyLabel } from '../data/strings';
 
 /* ── Buttons ── */
-type BtnVariant = 'primary' | 'secondary' | 'tonal' | 'tonal-surface' | 'text';
+/** `reward` = coin / gift earning actions (review B3: warm reward zone). */
+type BtnVariant = 'primary' | 'reward' | 'secondary' | 'tonal' | 'tonal-surface' | 'text';
 export function Button({
   children, variant = 'primary', size = 'lg', icon, trailing, full, disabled, onClick, className = '', ariaLabel,
 }: {
@@ -109,10 +110,10 @@ export function LockBadge({ price }: { price: number }) {
   );
 }
 
-export function ProgressBar({ value, onSurface, label }: { value: number; onSurface?: boolean; label?: string }) {
+export function ProgressBar({ value, onSurface, label, tone }: { value: number; onSurface?: boolean; label?: string; tone?: 'game' }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
-    <div className={`progress ${onSurface ? 'progress--on-surface' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label}>
+    <div className={`progress ${onSurface ? 'progress--on-surface' : ''} ${tone ? `progress--${tone}` : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label}>
       <div className="progress__fill" style={{ width: `${pct}%` }} />
     </div>
   );

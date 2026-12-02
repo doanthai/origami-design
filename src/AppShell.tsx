@@ -97,6 +97,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
       data-route={route.name}
       style={{
         ['--fs' as string]: st.fontScale,
+        ['--grain' as string]: 'url(assets/ui/bg_washi_fiber.webp)',
         ...(simulatedInsets ? { ['--inset-top' as string]: '28px', ['--inset-bottom' as string]: '0px' } : {}),
       }}
     >
@@ -155,7 +156,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
 
 function StatusBar() {
   return (
-    <div style={{ height: 28, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px 0 22px', color: 'var(--c-text-primary)', zIndex: 7 }}
+    <div style={{ height: 28, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px 0 22px', color: 'var(--c-text-primary)', zIndex: 'var(--z-system-bars)' as unknown as number }}
       className="t-meta tabular" aria-hidden>
       <span>9:41</span>
       <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -170,7 +171,7 @@ function StatusBar() {
 function SystemNav({ onBack, onHome }: { onBack: () => void; onHome: () => void }) {
   const btn = { width: 64, height: 40, display: 'grid', placeItems: 'center', color: 'var(--c-text-secondary)' } as const;
   return (
-    <div style={{ height: 40, flex: 'none', display: 'flex', justifyContent: 'space-around', alignItems: 'center', background: 'var(--c-background)', zIndex: 7 }}>
+    <div style={{ height: 40, flex: 'none', display: 'flex', justifyContent: 'space-around', alignItems: 'center', background: 'var(--c-background)', zIndex: 'var(--z-system-bars)' as unknown as number }}>
       <button type="button" style={btn} onClick={onBack} aria-label="System back"><Icon name="chevronLeft" size={20} strokeWidth={2.4} /></button>
       <button type="button" style={btn} onClick={onHome} aria-label="System home"><span style={{ width: 16, height: 16, borderRadius: 8, border: '2.2px solid currentColor' }} /></button>
       <span style={{ ...btn }} aria-hidden><span style={{ width: 14, height: 14, borderRadius: 3, border: '2.2px solid currentColor' }} /></span>

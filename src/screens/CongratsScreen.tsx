@@ -46,7 +46,8 @@ export function CongratsScreen() {
   return (
     <ScrollScreen className="congrats">
       <AppTopBar onBack={home} transparent trailing={<RoundIcon icon="home" label="Go to Home" onClick={home} />} />
-      <section className="congrats__hero">
+      <section className="congrats__hero paper-grain">
+        <svg className="crease" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><line x1="0" y1="30" x2="100" y2="88" /></svg>
         <Blob className="congrats__blob" />
         <img className="congrats__confetti" src="assets/ui/paper_confetti_burst.webp" alt="" />
         <div className="congrats__polaroid">

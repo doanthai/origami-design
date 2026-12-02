@@ -62,3 +62,20 @@ Suggested Compose names in **bold**; existing Android component it replaces in `
 | **Snackbar (Undo)** | Creations remove | dark pill + `hero`-coloured action | 4 s |
 | **OnboardingPage** | `item_ob_content.xml` | full-bleed `ob_hero_*` (crop 50 % / 30 %); text block overlays the photo with its own vertical fade transparent → `background` (0 → 45 % at 70 dp → 80 % at 150 dp → 96 % at 240 dp → 100 %), so no image/canvas edge; headline Display 28 with `primaryStrong` highlight; body `textPrimary`; dots + Next | — |
 | **FunnelNextButton** | Language / Onboarding “Next” | compact: md h48 pad 16 r14 (Onboarding), sm h40 pad 12 r12 (Language) — rounded rectangle, not a pill | disabled until a language is picked |
+
+## Review update (A1–A5, B1–B3)
+| Component / token | Change |
+|---|---|
+| **CoinPill “+”** | 36 visual disc, **48×48 touch** (hit-slop); colours → reward container `#FFE9BC` / `#79520B` |
+| **Badge type** | 11 → **12/16**, tracking 0.06em (min 12sp) |
+| **Z-order scale** | raised 1 · sticky 10 · nav 20 · adSlot 25 · systemBars 26 · scrim 30 · dialog 31 · toast 35 · coach 40 · fullscreenAd 50 |
+| **SearchField** | input fills the 52dp field; `contentDescription` = placeholder |
+| **PaperEar** (new) | top-right corner cut diagonally (24dp hero/wallet, 18dp tiles/Mini Fold), flap = white 90 %→60 % triangle + 1.5dp soft shadow; only on shadow-less surfaces |
+| **PaperGrain** (new) | `bg_washi_fiber` (existing app asset) tiled 320dp, grayscale, multiply, 16 % — hero, tiles, Mini Fold, wallet, profile header, congrats hero, splash |
+| **Crease** (new) | 1.5dp white 80 % dashed 5/5 diagonal fold line on hero, congrats hero, splash |
+| **PrimaryButton** | solid **3dp bottom edge** `#4E32A3` (lavender variant `#7259C9`); press = translateY 2dp + edge 1dp (no scale) |
+| **RewardButton** (new) | `#FFE9BC` fill, `#79520B` label (5.83:1), edge `#ECD197`; used for Claim, Watch → +coins, 2× bonus, calendar claim |
+| **Game disc (nav)** | inner 3dp bottom edge (tactile) |
+| **LevelNode** | paper squares turned 45° (done 50, current 64, locked 40); current pulses 3× then stops |
+| **Mini Fold progress** | fill = `success` (green); folding progress stays lavender |
+| **Reward calendar “today”** | reward container + 2dp `#79520B` ring |

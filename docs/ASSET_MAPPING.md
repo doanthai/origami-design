@@ -42,6 +42,7 @@ Not copied / rendered differently
 | `public/assets/ui/ob_hero_3.webp` | `app/src/main/res/drawable-nodpi/ob_hero_3.webp` | Onboarding hero 3 |
 | `public/assets/ui/avatar_crane.webp` | `app/src/main/res/drawable-nodpi/avatar_crane.webp` | Profile avatar |
 | `public/assets/ui/placeholder_paper.webp` | `app/src/main/res/drawable-nodpi/placeholder_paper.webp` | Image placeholder |
+| `public/assets/ui/bg_washi_fiber.webp` | `app/src/main/res/drawable-nodpi/bg_washi_fiber.webp` | Paper grain overlay (desaturated, multiply, 16 %) — review B1 |
 | `public/assets/ui/ic_crane_glyph.svg` | `blueprint/design_previews/assets/ic_crane_glyph.svg` | Crane glyph (vector) — fallback thumb + Game tab |
 | `public/assets/ui/ic_fold_valley.svg` | `blueprint/design_previews/assets/ic_fold_valley.svg` | Basic folds guide — valley |
 | `public/assets/ui/ic_fold_mountain.svg` | `blueprint/design_previews/assets/ic_fold_mountain.svg` | Basic folds guide — mountain |
