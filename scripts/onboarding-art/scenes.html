@@ -5,7 +5,7 @@
     1 Library   — supplied illustration “Origami Fox Friends Diorama” (fox, kitten, bunny, penguin on a paper island)
     2 Steps     — the pink sheet mid-fold (corner lifting, glowing crease), one real step photo, the goal badge
     3 Mini Fold — the win moment: Koi revealed, three stars, coins, two pictures collected earlier (Bunny, Star)
-    4 Creations — the finished model in front of its own polaroid (+ a real user photo behind)
+    4 Creations — supplied illustration “Origami Memory Album Diorama” (album of finished folds, cat, bunny, bird)
   Built only from the app's real assets; rendered by scripts/render-onboarding-art.mjs (?s=library|steps|minifold|creations).
   Canvas 393×852 CSS px @2x. One focal object per page (55–65 % width), light from the top-left, soft contact shadows,
   at most one UI chip, art in the top ~60 %, bottom fades to #F9F6FF for the text. No words in the images.
@@ -35,10 +35,12 @@
   .pill { position: absolute; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px 0 10px; border-radius: 999px; background: #fff; box-shadow: 0 8px 18px rgb(var(--ink) / .16); font-size: 21px; color: var(--warning); }
   .badge { position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--strong); color: #fff; font-size: 17px; box-shadow: 0 0 0 4px #fff, 0 6px 12px rgb(var(--ink) / .2); }
   .scene { display: none; }
-  /* page 1 is a finished illustration: no grain / key light, sky colour fading to the canvas behind it */
-  body.s-library { background: #d2d0fc; }
-  body.s-library::after { background: linear-gradient(180deg, transparent 0 58%, rgb(249 246 255 / .6) 66%, var(--bg) 76%); }
-  body.s-library::before, body.s-library .light { display: none; }
+  /* pages 1 and 4 are finished illustrations: no grain / key light; full width from y = 16, edges faded into the sky
+     colour (= the page tone) so the app can move or shrink them without a seam */
+  body.s-library, body.s-creations { background: var(--tone); }
+  body.s-library::after, body.s-creations::after { background: linear-gradient(180deg, transparent 0 58%, rgb(249 246 255 / .6) 66%, var(--bg) 76%); }
+  body.s-library::before, body.s-library .light, body.s-creations::before, body.s-creations .light { display: none; }
+  .illus { position: absolute; left: 0; top: 16px; width: 393px; height: 524px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-composite: intersect; }
 </style>
 </head>
 <body>
@@ -55,8 +57,7 @@
   <section class="scene" id="library">
     <!-- 1 · LIBRARY — supplied illustration “Origami Fox Friends Diorama” (source/fox_friends_diorama.webp, 3:4):
          full width from y = 16, sky colour #D2D0FC above it, bottom 22 % faded into the canvas. No grain/light overlay. -->
-    <img class="abs" src="source/fox_friends_diorama.webp" style="left: 0; top: 16px; width: 393px; height: 524px;
-      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 78%, transparent 100%), linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-composite: intersect" />
+    <img class="illus" src="source/fox_friends_diorama.webp" />
   </section>
 
   <!-- 2 · STEPS — the pink sheet mid-fold: a corner lifting along a glowing crease, one real step photo, the goal -->
@@ -144,27 +145,14 @@
 
   <!-- 4 · CREATIONS — the finished model in front of its own polaroid; a real user photo behind -->
   <section class="scene" id="creations">
-    <div class="card" style="right: 18px; top: 104px; width: 168px; padding: 10px 10px 34px; border-radius: 14px; transform: rotate(10deg)">
-      <img src="../../public/assets/photos/cat_user.jpg" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px" />
-    </div>
-    <div class="card" style="left: 40px; top: 90px; width: 226px; padding: 12px 12px 46px; border-radius: 16px; transform: rotate(-6deg)">
-      <div style="position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 40% 30%, #fff6fa, #f7d7e6 70%, #eec3d8)">
-        <div class="shadow" style="left: 6px; top: 178px; width: 200px; height: 30px"></div>
-        <img src="../../public/assets/models/origami_98.webp" style="position: absolute; left: -20px; top: -6px; width: 250px; height: 250px; object-fit: contain; transform: scaleX(-1)" />
-      </div>
-      <span class="abs" style="left: 50%; top: -14px; width: 92px; height: 28px; transform: translateX(-50%) rotate(-3deg); background: rgb(231 221 251 / .92); border-radius: 3px"></span>
-    </div>
-    <!-- the real model, standing in front -->
-    <div class="shadow" style="left: 182px; top: 412px; width: 180px; height: 28px"></div>
-    <img class="cut" src="../../public/assets/models/origami_98.webp" style="left: 170px; top: 262px; width: 200px; height: 200px; filter: drop-shadow(0 12px 12px rgb(var(--ink) / .22)) saturate(1.15)" />
-    <div class="abs" style="left: 44px; top: 404px; width: 54px; height: 54px; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgb(var(--ink) / .16); display: grid; place-items: center; color: #d23a5f">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-    </div>
+    <!-- 4 · CREATIONS — supplied illustration “Origami Memory Album Diorama” (source/memory_album_diorama.webp, 3:4):
+         an album of finished folds, placed like page 1 on sky colour #CFC5FD. -->
+    <img class="illus" src="source/memory_album_diorama.webp" />
   </section>
 </div>
 <script>
   const s = new URLSearchParams(location.search).get('s') || 'library';
-  const tones = { library: '#d2d0fc', steps: '#e7ddfb', minifold: '#d9f0e9', creations: '#f6d9e7' };
+  const tones = { library: '#d2d0fc', steps: '#e7ddfb', minifold: '#d9f0e9', creations: '#cfc5fd' };
   document.body.style.setProperty('--tone', tones[s]);
   document.getElementById(s).style.display = 'block';
   document.body.classList.add('s-' + s);
