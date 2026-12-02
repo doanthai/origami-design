@@ -13,24 +13,20 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HomeTopBar } from '../components/Chrome';
-import { HeroCard, ModelCard, PlayEarnCard, Tile } from '../components/Cards';
-import { Chip, ModelArt, SectionHeader } from '../components/Primitives';
+import { GameModeCard, HeroCard, HeroCarousel, ModeCard, ModelCard, PromoCard } from '../components/Cards';
+import { LockBadge, ModelArt, SectionHeader } from '../components/Primitives';
 import { NativeSmallAd } from '../components/Ads';
 import { Skeleton, StateView, type CoachStep } from '../components/Overlays';
 import {
-  beginnerPicks, catalogArt, categories, categoryArt, CATALOG_PASTEL, CATALOGS, GAME_LEVEL_COUNT, HOT_CATEGORY,
-  models, modelsIn, pastelFor, withClips, type CatalogId, type Model,
+  beginnerPicks, catalogArt, CATALOGS, GAME_LEVEL_COUNT,
+  difficultyOf, modelById, models, modelsIn, pastelFor, priceOf, withClips, type Model,
 } from '../data/content';
 import { resolveHero, useStore } from '../data/store';
 import { S } from '../data/strings';
 import { useOpenDiscover, useOpenViewer } from './flows';
 
-function greeting(h: number) {
-  if (h >= 5 && h < 12) return S.home_greeting_morning;
-  if (h >= 12 && h < 18) return S.home_greeting_afternoon;
-  if (h >= 18 && h < 22) return S.home_greeting_evening;
-  return S.home_greeting_title;
-}
+const idNum = (id: string) => Number(id.split('_').pop()) || 0;
+
 
 function untilMidnight(now: number) {
   const d = new Date(now);
@@ -78,30 +74,53 @@ export function HomeScreen() {
   const beginner = useMemo(() => beginnerPicks(8), []);
   const clips = useMemo(() => withClips(10), []);
   const counts = useMemo(() => Object.fromEntries(CATALOGS.map((c) => [c.id, modelsIn(c.id).length])), []);
-  const [catalog, setCatalog] = useState<CatalogId>('origami');
-  // Tiles animate only when the user switches catalog (review B12: 1–2 purposeful animations per view).
-  const [switched, setSwitched] = useState(false);
-  const cats = useMemo(() => categories(catalog), [catalog]);
-  // 2×2 grid: the catalog's first four categories (real order). A catalog with a single category (3D Origami) shows
-  // its first four models instead, so the grid is never one lonely card.
-  const exploreTiles = useMemo(() => {
-    if (cats.length >= 2) {
-      return cats.slice(0, 4).map((c) => ({
-        key: `c${c.id}`, title: c.label, count: c.count, art: categoryArt(catalog, c.id), color: pastelFor(c.label, c.id),
-        onClick: () => openDiscover(catalog, String(c.id)),
-      }));
-    }
-    return modelsIn(catalog).slice(0, 4).map((m) => ({
-      key: m.id, title: m.name, count: -1, art: m.thumb, color: pastelFor(m.category, m.categoryId), onClick: () => openModel(m),
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalog, cats]);
-  const chipCats = useMemo(() => {
-    const out: { key: string; id: number; label: string; hot?: boolean }[] = [];
-    if (modelsIn(catalog).some((m) => m.isHot)) out.push({ key: `hot`, id: HOT_CATEGORY, label: S.a_hot, hot: true });
-    if (cats.length >= 2) cats.slice(4).forEach((c) => out.push({ key: `c${c.id}`, id: c.id, label: c.label }));
+  const easyCount = useMemo(() => modelsIn('origami').filter((m) => difficultyOf(m) === 'easy').length, []);
+  const giftDay = (player.calendarClaims % 7) + 1;
+  const slides = useMemo(() => {
+    const used = new Set<string>(hero.model ? [hero.model.id] : []);
+    const pick = (list: Model[]) => { const m = list.find((x) => x.thumb && !used.has(x.id)); if (m) used.add(m.id); return m ?? null; };
+    const newest = pick(models.slice().sort((a, b) => idNum(b.id) - idNum(a.id)));
+    const hot = pick(models.filter((m) => m.isHot).sort((a, b) => a.order - b.order));
+    const sale = pick(modelsIn('origami-3d'));
+    const out: { key: string; label: string; node: React.ReactNode }[] = [];
+    if (hero.model) out.push({ key: 'featured', label: hero.model.name, node: (
+      <HeroCard slim kind={hero.kind} model={hero.model} step={hero.step}
+        onPrimary={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))}
+        onSecondary={() => (hero.kind === 'first' ? openDiscover('origami') : openModel(hero.model!))}
+        onArt={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))} />
+    ) });
+    if (newest) out.push({ key: 'new', label: `${S.home_badge_new}: ${newest.name}`, node: (
+      <PromoCard slim tone="var(--c-pastel-blue)" badge={{ icon: 'sparkles', text: S.home_badge_new, tone: 'new' }} title={newest.name}
+        meta={<span>{S.a_n_steps(newest.stepCount)} · {S[difficultyOf(newest)]}</span>}
+        art={<ModelArt model={newest} className="hero__img" />} artLabel={newest.name}
+        chip={isLocked(newest.id) ? <LockBadge price={priceOf(newest)} /> : undefined}
+        cta={{ label: S.home_view, icon: 'arrowRight' }} onPrimary={() => openModel(newest)} />
+    ) });
+    if (hot) out.push({ key: 'hot', label: `${S.home_badge_hot}: ${hot.name}`, node: (
+      <PromoCard slim tone="var(--c-pastel-pink)" badge={{ icon: 'flame', text: S.home_badge_hot, tone: 'hot' }} title={hot.name}
+        meta={<span>{S.a_n_steps(hot.stepCount)} · {S[difficultyOf(hot)]}</span>}
+        art={<ModelArt model={hot} className="hero__img" />} artLabel={hot.name}
+        chip={isLocked(hot.id) ? <LockBadge price={priceOf(hot)} /> : undefined}
+        cta={{ label: S.home_view, icon: 'arrowRight' }} onPrimary={() => openModel(hot)} />
+    ) });
+    // Coin deal only means something while models are locked (ads on, not premium).
+    if (sale && adsOn) out.push({ key: 'sale', label: S.home_sale_title, node: (
+      <PromoCard slim tone="var(--c-reward-container)" badge={{ icon: 'clock', text: S.home_badge_sale, tone: 'reward' }} title={S.home_sale_title}
+        meta={<span>{S.home_sale_meta}</span>}
+        art={<ModelArt model={sale} className="hero__img" />} artLabel={sale.name}
+        chip={<span className="sale-chip num">−40%</span>}
+        cta={{ label: S.home_see_deal, icon: 'arrowRight' }} onPrimary={() => openDiscover('origami-3d')} />
+    ) });
+    out.push({ key: 'gift', label: S.home_gift_title(giftDay), node: (
+      <PromoCard slim tone="var(--c-pastel-mint)" badge={{ icon: 'gift', text: S.home_badge_gift, tone: 'reward' }} title={S.home_gift_title(giftDay)}
+        meta={<span>{S.rc_row_sub}</span>}
+        art={<img src="assets/ui/gift_paper.webp" alt="" className="hero__img" />} artLabel={S.a_daily_bonus}
+        cta={canClaimDaily ? { label: S.a_claim, icon: 'gift', variant: 'reward' } : { label: untilMidnight(now), icon: 'clock' }}
+        onPrimary={() => (canClaimDaily ? st.open({ kind: 'calendar' }) : st.toast(S.a_already_claimed))} />
+    ) });
     return out;
-  }, [catalog, cats]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hero.kind, hero.model?.id, hero.step, adsOn, isLocked, canClaimDaily, giftDay, now]);
 
   const openModel = (m: Model) => st.open({ kind: 'modelSheet', data: { id: m.id } });
   const goDiscover = useOpenDiscover();
@@ -144,12 +163,6 @@ export function HomeScreen() {
     <div className="screen home" ref={scroller} onScroll={(e) => setElevated(e.currentTarget.scrollTop > 8)}>
       {topBar}
 
-      <div className="home__greeting screen__pad">
-        {/* Review B11: time-aware greeting (NEW copy — needs translation) */}
-        <p className="t-display">{greeting(Number(st.route.params?.hour ?? new Date().getHours()))}</p>
-        <p className="t-body c-secondary">{S.home_greeting_sub}</p>
-      </div>
-
       {error ? (
         <StateView art="assets/ui/state_offline.webp" title={S.a_offline_title} body={S.a_offline_body} action={S.retry}
           onAction={() => st.setReview({ screen: 'loading' })} />
@@ -157,19 +170,10 @@ export function HomeScreen() {
         <HomeSkeleton />
       ) : (
         <div className="anim-stagger">
-          {/* hero */}
-          {hero.model && (
-            <section className="screen__pad" style={{ ['--i' as string]: 0 }}>
-              <HeroCard
-                kind={hero.kind}
-                model={hero.model}
-                step={hero.step}
-                onPrimary={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))}
-                onSecondary={() => (hero.kind === 'first' ? openDiscover('origami') : openModel(hero.model!))}
-                onArt={() => (hero.kind === 'first' ? openModel(hero.model!) : openViewer(hero.model!.id, hero.kind === 'resume' ? hero.step : undefined))}
-              />
-            </section>
-          )}
+          {/* Hero carousel (reference Home): featured fold · new · hot · deal · daily gift */}
+          <section style={{ ['--i' as string]: 0 }}>
+            <HeroCarousel slides={slides} hold={s.coachIndex >= 0 || s.overlays.length > 0} />
+          </section>
 
           {/* native_small_home — scrolls with content; no-fill ⇒ takes no space */}
           {adsOn && (
@@ -178,42 +182,28 @@ export function HomeScreen() {
             </section>
           )}
 
-          {/* Explore (review B4): catalog switch → 2×2 categories of that catalog → chips for the rest.
-              Merges the app's “Fold for real” tiles and “Categories” chips into the DESIGN.md §5 reference layout. */}
-          <section className="screen__pad home__section" style={{ ['--i' as string]: 2 }} aria-labelledby="h-explore">
-            <SectionHeader title={S.home_explore} id="h-explore" seeAllLabel={S.a_see_all}
-              onSeeAll={() => goDiscover({ catalog, ...(catalog === 'origami' ? { filter: 'categories' } : {}) })} />
-            <div className="catalog-switch" role="tablist" aria-label="Catalog">
-              {CATALOGS.map((c) => (
-                <button key={c.id} type="button" role="tab" aria-selected={catalog === c.id}
-                  className={`catalog-switch__item press ${catalog === c.id ? 'catalog-switch__item--on' : ''}`}
-                  style={{ ['--tint' as string]: CATALOG_PASTEL[c.id] }}
-                  data-coach={c.id === 'origami' ? 'home_tile_origami' : c.id === 'kirigami' ? 'home_tile_kirigami' : undefined}
-                  onClick={() => { setCatalog(c.id); setSwitched(true); }}>
-                  <span className="catalog-switch__art"><ModelArt src={catalogArt(c.id)} alt="" /></span>
-                  <span className="catalog-switch__text">
-                    <span className="t-card clamp-1">{c.label}</span>
-                    <span className="t-meta c-secondary num">{counts[c.id]}</span>
-                  </span>
-                </button>
-              ))}
+          {/* Modes (reference Home): four paper cards — three catalogs + Easy folds (the Beginner picks filter) */}
+          <section className="screen__pad home__section" style={{ ['--i' as string]: 2 }} aria-label={S.home_explore}>
+            <div className="mode-grid">
+              <ModeCard title={S.congrats_tile_origami} sub={S.model_count(counts.origami)} art={catalogArt('origami')} tone="var(--c-pastel-blue)"
+                coach="home_tile_origami" onClick={() => openDiscover('origami')} />
+              <ModeCard title={CATALOGS[2].label} sub={S.model_count(counts['origami-3d'])} art={catalogArt('origami-3d')} tone="var(--c-pastel-lavender)"
+                onClick={() => openDiscover('origami-3d')} />
+              <ModeCard title={S.congrats_tile_kirigami} sub={S.model_count(counts.kirigami)} art={catalogArt('kirigami')} tone="var(--c-pastel-mint)"
+                coach="home_tile_kirigami" onClick={() => openDiscover('kirigami')} />
+              <ModeCard title={S.home_easy_folds} sub={S.model_count(easyCount)} art={modelById('origami_1')?.thumb ?? null} tone="var(--c-pastel-pink)"
+                onClick={() => goDiscover({ catalog: 'origami', sort: 'difficulty', difficulty: 'easy' })} />
             </div>
-            <div className={`category-grid ${switched ? 'category-grid--switched' : ''}`} key={catalog}>
-              {exploreTiles.map((t, i) => (
-                <Tile key={t.key} title={t.title} count={t.count} art={t.art} color={t.color} blobVariant={i + 1} onClick={t.onClick}
-                  style={{ animationDelay: `${i * 40}ms` }} />
-              ))}
-            </div>
-            {chipCats.length > 0 && (
-              <div className="chip-row" style={{ marginTop: 12 }}>
-                {chipCats.map((c) => (
-                  <Chip key={c.key} label={c.label} lead={c.hot ? 'flame' : undefined} onClick={() => openDiscover(catalog, String(c.id))} />
-                ))}
-              </div>
-            )}
           </section>
 
-          {/* Beginner picks */}
+          {/* Game mode: Mini Fold with level strip */}
+          <section className="screen__pad home__section" style={{ ['--i' as string]: 3 }}>
+            <GameModeCard level={Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))} completed={player.completedLevels} total={GAME_LEVEL_COUNT}
+              onOpen={() => st.tab('game')}
+              onPlay={() => st.withInter(() => st.navigate({ name: 'level', params: { id: String(Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))) } }))} />
+          </section>
+
+          {/* Beginner picks (ContentRepo.beginnerPicks: Easy origami, fewest steps first) — primary rail, large cards */}
           {beginner.length > 0 && (
             <section className="home__section" style={{ ['--i' as string]: 4 }} aria-labelledby="h-beg">
               <div className="screen__pad">
@@ -231,7 +221,7 @@ export function HomeScreen() {
 
           {/* With step-by-step clips */}
           {clips.length > 0 && (
-            <section className="home__section home__section--tight" style={{ ['--i' as string]: 5 }} aria-labelledby="h-clips">
+            <section className="home__section" style={{ ['--i' as string]: 5 }} aria-labelledby="h-clips">
               <div className="screen__pad"><SectionHeader title={S.a_with_clips} id="h-clips" /></div>
               <div className="rail">
                 {clips.map((m) => (
@@ -242,12 +232,6 @@ export function HomeScreen() {
             </section>
           )}
 
-          {/* Play & earn: Mini Fold + Daily bonus in one folded card (review B4) */}
-          <section className="screen__pad home__section" style={{ ['--i' as string]: 6 }}>
-            <PlayEarnCard level={Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))} total={GAME_LEVEL_COUNT} onPlay={() => st.tab('game')}
-              canClaim={canClaimDaily} countdown={untilMidnight(now)} giftDay={(player.calendarClaims % 7) + 1}
-              onClaim={() => st.open({ kind: 'calendar' })} onClaimed={() => st.toast(S.a_already_claimed)} />
-          </section>
         </div>
       )}
       <div className="home__bottom-spacer" />
@@ -259,18 +243,9 @@ export function HomeScreen() {
 function HomeSkeleton() {
   return (
     <div aria-busy aria-label="Loading">
-      <div className="screen__pad"><Skeleton h={190} r={28} /></div>
-      <div className="screen__pad home__section">
-        <Skeleton line w={140} h={20} style={{ margin: '14px 0' }} />
-        <div className="catalog-switch">{[0, 1, 2].map((i) => <Skeleton key={i} h={56} r={16} />)}</div>
-      </div>
-      <div className="screen__pad home__section">
-        <Skeleton line w={120} h={20} style={{ margin: '14px 0' }} />
-        <div className="category-grid">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={152} r={24} />)}</div>
-      </div>
-      <div className="screen__pad home__section" style={{ display: 'flex', gap: 12, overflow: 'hidden' }}>
-        {[0, 1, 2].map((i) => <Skeleton key={i} w={156} h={200} r={24} style={{ flex: 'none' }} />)}
-      </div>
+      <div className="screen__pad" style={{ paddingTop: 28 }}><Skeleton h={200} r={28} /></div>
+      <div className="screen__pad home__section"><div className="mode-grid">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={156} r={24} />)}</div></div>
+      <div className="screen__pad home__section"><Skeleton h={220} r={28} /></div>
     </div>
   );
 }
