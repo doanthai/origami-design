@@ -3,7 +3,7 @@
   Onboarding art — four supplied 3D paper-craft illustrations (3:4, 1086 × 1448, kept as WebP in source/):
     1 Library   — “Origami Fox Friends Diorama”         (fox, kitten, bunny, penguin on a paper island)
     2 Steps     — “Origami Friends Folding Together”     (fox folding a pink sheet, step-1 card, bunny, bird)
-    3 Mini Fold — “Origami Fox Achievement Celebration”  (stars, coins, koi revealed, collected cards, +10)
+    3 Mini Fold — “Cheerful Origami Panda Reward Scene”  (panda pops out of the folded diamond, stars, coins, +10)
     4 Creations — “Origami Memory Album Diorama”         (album of finished folds, kitten, bunny, bird)
   Each is placed full width from y = 16 on its own sky colour (= the page tone in OnboardingScreen) with the top,
   bottom and side edges faded into that colour, so the app can move or shrink it without a seam; the bottom of the
@@ -34,7 +34,7 @@
   const SCENES = {
     library:   { src: 'source/fox_friends_diorama.webp',          tone: '#d2d0fc' },
     steps:     { src: 'source/friends_folding_together.webp',     tone: '#cdc2fc' },
-    minifold:  { src: 'source/fox_achievement_celebration.webp',  tone: '#cfc1fc' },
+    minifold:  { src: 'source/panda_reward_scene.webp',           tone: '#cfc1fc' },
     creations: { src: 'source/memory_album_diorama.webp',         tone: '#cfc5fd' },
   };
   const sc = SCENES[new URLSearchParams(location.search).get('s') || 'library'];
