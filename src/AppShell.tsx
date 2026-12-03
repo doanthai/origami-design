@@ -65,7 +65,7 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const SEL = '.rail, .chip-row, .tabs, .step-rail';
+    const SEL = '.rail, .chip-row, .tabs, .step-rail, .carousel__track';
     let drag: { box: HTMLElement; x: number; left: number; moved: boolean } | null = null;
     let suppressClick = false;
     const down = (e: PointerEvent) => {

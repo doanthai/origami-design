@@ -828,3 +828,98 @@ input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; d
 .sheet__handle-zone .sheet__handle { margin: 0; width: 44px; height: 5px; border-radius: 3px; background: var(--c-outline-strong); opacity: 0.35; }
 [data-sheet-grab] { cursor: grab; touch-action: none; }
 .sheet--dragging, .sheet--dragging * { cursor: grabbing !important; user-select: none; }
+
+/* ══════════════ Reference Home — hero carousel ══════════════ */
+.carousel { position: relative; margin-top: var(--sp-1); }
+.carousel__track {
+  display: flex; gap: var(--grid-gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 28px var(--screen-pad) 6px; scroll-padding: 0 var(--screen-pad); scrollbar-width: none;
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; }
+.carousel__slide > .hero { flex: 1; }
+.carousel__controls { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); margin-top: 2px; }
+.carousel__dots { display: flex; }
+.carousel__dot { width: 24px; height: 32px; display: grid; place-items: center; }
+.carousel__dot span { width: 8px; height: 8px; border-radius: 4px; background: var(--c-outline-strong); opacity: 0.35; transition: width var(--d-state) var(--ease-standard), opacity var(--d-state), background-color var(--d-state); }
+.carousel__dot--on span { width: 22px; opacity: 1; background: var(--c-primary-strong); }
+.carousel__dot--on { width: 36px; }
+.carousel__pause { position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--c-text-secondary); box-shadow: inset 0 0 0 1px var(--c-outline); background: var(--c-surface); }
+.carousel__pause::after, .carousel__dot::after { content: ''; position: absolute; inset: -8px -2px; }
+.carousel__dot { position: relative; }
+/* badge tones on promo slides */
+.hero__eyebrow--new { color: #2b5ea8; }
+.hero__eyebrow--hot { color: var(--c-error); }
+.hero__eyebrow--reward { color: var(--c-on-reward); }
+.hero__chip { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: var(--z-raised); }
+.hero__chip .lock-badge { background: var(--c-reward-container); color: var(--c-on-reward); box-shadow: 0 0 0 2px var(--c-surface); }
+.sale-chip { display: inline-grid; place-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--c-error); color: #fff; font-size: 15px; box-shadow: 0 0 0 2px var(--c-surface), 0 3px 0 #8a1c34; transform: rotate(-6deg); }
+.app[data-compact] .carousel__track { padding-top: 24px; }
+
+/* ══════════════ Reference Home — mode cards (2×2) ══════════════ */
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
+.mode-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  min-height: 156px; padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-card); overflow: hidden;
+}
+.mode-card__title { position: relative; z-index: var(--z-raised); font: 600 calc(19px * var(--fs)) / 1.15 var(--font-display); color: var(--c-text-primary); max-width: 80%; }
+.mode-card__sub { position: relative; z-index: var(--z-raised); color: var(--c-text-secondary); margin-top: 2px; }
+.mode-card__art { position: absolute; right: -10px; bottom: -8px; width: 62%; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; }
+.mode-card__art img { position: relative; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 6px 8px rgb(52 40 92 / 0.16)); transform: rotate(-6deg); }
+.mode-card__blob { position: absolute; width: 92%; height: 92%; color: var(--c-surface); opacity: 0.5; }
+.mode-card__go {
+  position: relative; z-index: var(--z-raised); margin-top: auto; display: inline-flex; align-items: center; gap: 2px;
+  height: 30px; padding: 0 10px 0 12px; border-radius: var(--r-pill);
+  background: var(--c-surface); color: var(--c-primary-strong); font-weight: 700;
+  box-shadow: 0 3px 0 rgb(52 40 92 / 0.12);
+}
+.mode-card:active .mode-card__go { transform: translateY(2px); box-shadow: 0 1px 0 rgb(52 40 92 / 0.12); }
+
+/* ══════════════ Reference Home — game mode card ══════════════ */
+.game-card {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: var(--r-hero); padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  background: var(--c-hero); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8);
+}
+.game-card__cloud { position: absolute; z-index: -1; color: var(--c-surface); opacity: 0.55; pointer-events: none; }
+.game-card__cloud--a { width: 220px; height: 150px; left: -60px; bottom: -70px; }
+.game-card__cloud--b { width: 260px; height: 170px; right: -90px; bottom: -90px; color: var(--c-pastel-pink); opacity: 0.6; }
+.game-card__head { display: flex; align-items: center; gap: var(--sp-3); width: 100%; text-align: left; min-height: 48px; }
+.game-card__icon { width: 48px; height: 48px; flex: none; border-radius: 16px; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); transform: rotate(-6deg); box-shadow: inset 0 -3px 0 var(--c-primary-lavender-edge); }
+.game-card__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.game-card__line { display: inline-flex; align-items: center; gap: 4px; }
+.level-strip { position: relative; list-style: none; margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-2) var(--sp-2); display: grid; grid-template-columns: repeat(5, 1fr); border-radius: var(--r-inner); background: rgb(255 255 255 / 0.85); box-shadow: inset 0 0 0 1px var(--c-outline); }
+.level-strip::before { content: ''; position: absolute; left: 12%; right: 12%; top: calc(var(--sp-3) + 17px); height: 3px; border-radius: 2px; background: var(--c-outline); }
+.level-strip__node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.level-strip__dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--c-surface); color: var(--c-disabled-content); box-shadow: inset 0 0 0 2px var(--c-outline); font-size: 16px; }
+.level-strip__node--done .level-strip__dot { background: var(--c-success); color: #fff; box-shadow: none; }
+.level-strip__node--current .level-strip__dot { width: 40px; height: 40px; margin-top: -2px; background: var(--c-primary); color: var(--c-on-primary); box-shadow: 0 0 0 4px var(--c-primary-container); font-size: 18px; }
+.level-strip__label { color: var(--c-text-muted); white-space: nowrap; }
+.level-strip__node--current .level-strip__label { color: var(--c-primary-strong); }
+.game-card__cta { display: flex; justify-content: center; margin-top: var(--sp-4); }
+.carousel__track { gap: var(--screen-pad); }
+
+/* ══════════════ Carousel — slim slides (~150dp instead of ~205dp) ══════════════ */
+/* text | art  /  CTA | art. Title 20/24 one line, plain meta line, 40dp CTA, art ≤112 with a light 8dp pop-out.
+   Same layout at every width / font scale (compact rules for the big hero are reset here). */
+.hero--slim,
+.app[data-compact] .hero--slim {
+  min-height: 0; padding: 14px 14px 14px 16px; column-gap: var(--sp-2);
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  grid-template-areas: 'text art' 'cta art'; grid-template-rows: auto auto;
+}
+.hero--slim .hero__eyebrow { min-height: 22px; padding: 2px 8px 2px 6px; font-size: calc(11.5px * var(--fs)); }
+.hero--slim .hero__title { margin-top: 6px; font-size: calc(20px * var(--fs)); line-height: 1.2; }
+.hero--slim .hero__meta { margin-top: 0; font-size: calc(13px * var(--fs)); line-height: 18px; }
+.hero--slim .hero__progress { margin-top: 6px; }
+.hero--slim .hero__progress .progress { height: 6px; }
+.hero--slim .hero__actions, .app[data-compact] .hero--slim .hero__actions { display: contents; padding: 0; }
+.hero--slim .hero__cta, .app[data-compact] .hero--slim .hero__cta { grid-area: cta; align-self: end; padding-top: 10px; }
+.hero--slim .hero__art, .app[data-compact] .hero--slim .hero__art { grid-row: 1 / span 2; margin: -22px -6px 0 0; align-items: center; }
+.hero--slim .hero__img, .app[data-compact] .hero--slim .hero__img { max-width: 112px; object-position: 50% 50%; }
+.hero--slim .hero__blob { top: 14px; width: 92%; }
+.hero--slim .hero__chip { bottom: -2px; }
+.hero--slim .hero__chip .lock-badge { height: 22px; }
+.hero--slim .sale-chip { height: 26px; font-size: 13px; }
+.carousel__track { padding-top: 14px; padding-bottom: 4px; }
+.carousel__controls { margin-top: 0; }
+.carousel__dot { height: 24px; }

@@ -20,6 +20,18 @@ export const S = {
   home_greeting_evening: 'Good evening!',
   // NEW — merged Explore block (review B4). Reuses a_fold_for_real / a_categories semantics.
   home_explore: 'Explore',
+  // NEW — reference-style Home (carousel + mode cards). Need translation ×13.
+  home_start_now: 'Start now',
+  home_easy_folds: 'Easy folds',
+  home_badge_new: 'New',
+  home_badge_hot: 'Hot right now',
+  home_badge_sale: 'Weekend deal',
+  home_badge_gift: 'Daily gift',
+  home_sale_title: '3D Origami −40%',
+  home_sale_meta: 'Unlock any 3D model for 300 coins',
+  home_see_deal: 'See deal',
+  home_view: 'View model',
+  home_gift_title: (d: number) => `Day ${d} gift`,
 
   a_cd_search: 'Search models',
   a_cd_gift: 'Rate reward',
