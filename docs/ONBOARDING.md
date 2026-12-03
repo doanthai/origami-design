@@ -13,7 +13,7 @@ penguin, bird) on the same lavender sky, each acting out one feature.
 | 1 | Library / Discover | Find your **next fold** | Origami, 3D and Kirigami models, sorted from easy to expert. | `ob_1_library` — “Origami Fox Friends Diorama”: fox, kitten, bunny, penguin on a pink paper island; paper tree, clouds, crane | `#D2D0FC` |
 | 2 | Step-by-step Viewer | **One clear step** at a time | Big photo steps, a progress bar and a video when you need it. | `ob_2_steps` — “Origami Friends Folding Together”: the fox folds a pink sheet along a dashed crease, step-1 card (square → corner folded), bunny cheering, bird | `#CDC2FC` |
 | 3 | Mini Fold + coins | Play **Mini Fold** | Fold the corners to reveal the picture and earn coins. | `ob_3_minifold` — “Cheerful Origami Panda Reward Scene”: panda pops out of the folded diamond (koi revealed), 3 stars, coins, two collected cards with checks, bunny, penguin, “+10” | `#CFC1FC` |
-| 4 | Creations | Keep **what you make** | Snap your finished model and save it to Creations. | `ob_4_creations` — “Origami Memory Album Diorama”: open album of finished folds (cat, fox, penguin, swan), kitten peeking over, bunny, bird | `#CFC5FD` |
+| 4 | Creations | Keep **what you make** | Snap your finished model and save it to Creations. | `ob_4_creations` — “Pastel Origami Santa Scrapbook Scene”: open album of finished folds (cat, fox, penguin, swan), a 3D-origami Santa beside it, kitten peeking over, bird | `#CFC5FD` |
 
 Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed copy needs translation ×13
 (`values-*/strings.xml`): `ob_title_1..4`, `ob_highlight_1..4`, `ob_body_1..4` (page 1 text is new; 2–4 reworded).
@@ -53,7 +53,7 @@ Strings: `S.ob[0..3]` + `S.a_skip`, `S.next`, `S.onboarding_start`. New/changed 
 | 1 | Origami Fox Friends Diorama.png | `fox_friends_diorama.webp` |
 | 2 | Origami Friends Folding Together.png | `friends_folding_together.webp` |
 | 3 | Cheerful Origami Panda Reward Scene.png | `panda_reward_scene.webp` (replaces `fox_achievement_celebration.webp`, kept for history) |
-| 4 | Origami Memory Album Diorama.png | `memory_album_diorama.webp` |
+| 4 | Pastel Origami Santa Scrapbook Scene.png | `santa_scrapbook_scene.webp` (replaces `memory_album_diorama.webp`, kept for history) |
 
 `scripts/onboarding-art/scenes.html` only places them: full width from y = 16 on the page's sky colour (sampled from the
 illustration's top edge = `OB_TONE` in `OnboardingScreen`), top / side / bottom edges faded into that colour so the app
@@ -64,8 +64,8 @@ can move or shrink the art without a seam, bottom of the canvas fading to `#F9F6
 Notes
 - Page 3's illustration contains “+10” (numerals only — no translation needed); the others have no text.
 - Android ships the same renders: `ob_N_*.webp` → `app/src/main/res/drawable-nodpi/ob_feature_N.webp` (byte-identical), page
-  tones in `OnboardingActivity` (`0xFFD2D0FC`, `0xFFCDC2FC`, `0xFFCFC1FC`, `0xFFCFC5FD`). The panda's sky (`#D5C1FD`) is
-  within the edge fade of `#CFC1FC`, so page 3 keeps its tone.
+  tones in `OnboardingActivity` (`0xFFD2D0FC`, `0xFFCDC2FC`, `0xFFCFC1FC`, `0xFFCFC5FD`). The panda's sky (`#D5C1FD`) and the
+  Santa scene's (`#D0C4FD`) are within the edge fade of their page tones, so pages 3 and 4 keep theirs.
 - **Before shipping:** confirm where the illustrations come from and that the app may use them (licence / AI terms).
 - Earlier composed versions (from model cutouts and paper themes) are in git history: paper shelf `3118cc0`,
   pink-sheet steps / Mini Fold koi `b049175`, polaroids `b049175`.

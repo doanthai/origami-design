@@ -4,7 +4,7 @@
     1 Library   — “Origami Fox Friends Diorama”         (fox, kitten, bunny, penguin on a paper island)
     2 Steps     — “Origami Friends Folding Together”     (fox folding a pink sheet, step-1 card, bunny, bird)
     3 Mini Fold — “Cheerful Origami Panda Reward Scene”  (panda pops out of the folded diamond, stars, coins, +10)
-    4 Creations — “Origami Memory Album Diorama”         (album of finished folds, kitten, bunny, bird)
+    4 Creations — “Pastel Origami Santa Scrapbook Scene” (album of finished folds, 3D-origami Santa, kitten, bird)
   Each is placed full width from y = 16 on its own sky colour (= the page tone in OnboardingScreen) with the top,
   bottom and side edges faded into that colour, so the app can move or shrink it without a seam; the bottom of the
   canvas fades to #F9F6FF for the overlaid text. Rendered by scripts/render-onboarding-art.mjs
@@ -35,7 +35,7 @@
     library:   { src: 'source/fox_friends_diorama.webp',          tone: '#d2d0fc' },
     steps:     { src: 'source/friends_folding_together.webp',     tone: '#cdc2fc' },
     minifold:  { src: 'source/panda_reward_scene.webp',           tone: '#cfc1fc' },
-    creations: { src: 'source/memory_album_diorama.webp',         tone: '#cfc5fd' },
+    creations: { src: 'source/santa_scrapbook_scene.webp',        tone: '#cfc5fd' },
   };
   const sc = SCENES[new URLSearchParams(location.search).get('s') || 'library'];
   document.body.style.setProperty('--tone', sc.tone);
