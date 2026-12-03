@@ -36,3 +36,25 @@ Scope: `GameMapScreen` only (header card, Level play, sheets unchanged). No new 
 `MAP_BANNER 96dp` · `MAP_GAP 108dp` · amplitude `min(width × 0.26, 104dp)` · `x = centre + sin((level−1) × 0.78) × amp`.
 Compose: scene `Image`s + one `Canvas` for the trail (`Path.cubicTo`, `Stroke(cap = Round, pathEffect = dashPathEffect)`), nodes as
 `Box(Modifier.offset)` inside a `LazyColumn`-free scrollable `Box` of fixed height.
+
+---
+
+# Level play — migrated with the ui-ux-pro-max audit (2026-12-02)
+
+Skill inputs: product = *Casual Puzzle Game* (cheerful pastels, progression, reward gold, micro-interactions — adapted to
+Dreamy Paper's flat tactile paper, no gradients/clay); UX rules *Dragging Movements* (WCAG 2.2 single-pointer
+alternative), *Progress Indicators* (“step 2 of 4”), *Reduced Motion* + *Excessive Motion* (1–2 animated elements),
+*Success Feedback*, *Tap Delay* (`touch-action`); Compose: `Modifier.semantics` / `contentDescription`.
+
+| Before | Problem (rule) | After |
+|---|---|---|
+| “Level 16” in top bar + header eyebrow + “16/250” + 250-level bar | Redundant, wrong progress for this screen (Progress Indicators) | **Goal strip**: “Fold all 4 corners to reveal the picture” + 4 step bars (`#D6CDE3` off / success on) + `n/4`; Theme & Collect kept |
+| Corners carried no affordance; arrow only on level 1 | Users don't know what is interactive | **Corner handles**: 30dp white chevron disc on every unfolded tip; bobs ×4 only on level 1, none under reduced motion |
+| 4 round arrow buttons, ← folds the **right** corner | Mapping inverted vs. the glyph; swipe-only mental model | **Corner buttons** with a mini-diamond glyph showing *which* corner folds; folded = mint + tucked flap + `aria-pressed` (not colour alone) |
+| Corner dots 18×6 in `primaryContainer` on white (≈1.2:1) | Non-text contrast < 3:1 | Removed; progress lives in the goal strip |
+| Undo only by re-folding the last corner | Hidden behaviour | **Undo** icon button (48dp) = unfold last corner; disabled at 0 |
+| Board ≤ 320dp, lots of empty space | Weak focus | Board up to 360dp / 50vh on a soft lavender mat |
+
+New strings: `game_goal`, `game_unfold_last`, `game_fold_corner(corner)` (Android: add to `strings.xml`, translate).
+Compose: corner buttons = `IconToggleButton` + `Modifier.semantics { stateDescription }`; goal steps =
+`Modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(n, 0f..4f) }`.

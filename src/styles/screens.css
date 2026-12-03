@@ -139,9 +139,7 @@
 /* ── Mini Fold: level play + fold board ── */
 .level { display: flex; flex-direction: column; overflow: hidden; }
 .level .top-bar { position: relative; }
-.level__stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-4); }
 .level__hint { position: absolute; top: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: var(--shadow-1); color: var(--c-text-secondary); z-index: var(--z-raised); }
-.fold-board { width: min(86%, 46vh, 320px); aspect-ratio: 1; touch-action: none; cursor: pointer; }
 .board { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px rgb(52 40 92 / 0.14)); }
 .board__square { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; background: #fffaf2 center / cover; }
 .board__square::after { content: ''; position: absolute; inset: 0; border: 2px dashed rgb(52 50 61 / 0.35); }
@@ -158,18 +156,12 @@
 .flap__mirror { position: absolute; inset: 0; }
 .flap__img { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; display: grid; place-items: center; }
 .flap__img img { width: 80%; height: 80%; object-fit: contain; }
-.board__arrow { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); color: var(--c-primary-strong); animation: hint-bob 1200ms ease-in-out 3; }
 @keyframes hint-bob { 50% { transform: translate(-50%, 6px); } }
 .board__reveal { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; display: grid; place-items: center; background: #fffaf2; opacity: 0; transition: opacity 500ms var(--ease-standard) 420ms; }
 .board__reveal img { width: 80%; height: 80%; object-fit: contain; }
 .board__reveal--on { opacity: 1; }
 .fold-pad { flex: none; margin: 0 var(--screen-pad) var(--sp-4); padding: var(--sp-3) var(--sp-4) var(--sp-4); border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow-1); }
 .fold-pad__head { display: flex; align-items: center; gap: var(--sp-3); }
-.corner-dots { display: flex; gap: 4px; }
-.corner-dots span { width: 18px; height: 6px; border-radius: 3px; background: var(--c-primary-container); transition: background-color var(--d-state); }
-.corner-dots span.on { background: var(--c-primary-strong); }
-.fold-pad__btns { display: flex; justify-content: space-between; margin-top: var(--sp-3); }
-.fold-pad__btns .round-btn[aria-pressed='true'] { background: var(--c-primary-container); color: var(--c-primary-strong); box-shadow: none; }
 .level-done { overflow: visible; padding-top: 112px; margin-top: 90px; }
 .level-done__confetti { position: absolute; z-index: -1; top: -96px; left: 0; right: 0; margin: 0 auto; width: 260px; opacity: 0.55; pointer-events: none; animation: confetti-in 800ms var(--ease-decelerate) both; }
 .level-done__polaroid { position: absolute; top: -84px; left: 0; right: 0; margin: 0 auto; width: 168px; animation: dialog-in 500ms var(--ease-spring) 120ms both; }
@@ -542,3 +534,45 @@
 .game-map__cta .btn { pointer-events: auto; min-width: 220px; box-shadow: 0 var(--edge) 0 var(--c-primary-edge), var(--shadow-3); }
 /* On the map the toast sits above the Play CTA instead of on top of it (Compose: SnackbarHost padding = CTA height + 16). */
 .app:has(.game-map__cta) .toast { bottom: calc(var(--h-nav) + var(--nav-gap) + 16px + var(--h-btn-primary) + 14px); }
+
+/* ══════════════ Level play — migrated with ui-ux-pro-max audit (2026-12-02) ══════════════ */
+/* Goal strip: one clear instruction + a 4-step progress (WCAG non-text ≥3:1 on the steps) — no repeated “Level 16”. */
+.level-goal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow-1); }
+.level-goal__info { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.level-goal__title { color: var(--c-text-primary); }
+.level-goal__steps { display: flex; align-items: center; gap: 5px; }
+.level-goal__steps > span:not(.level-goal__count) { flex: 1; max-width: 34px; height: 8px; border-radius: 4px; background: #d6cde3; transition: background-color var(--d-state) var(--ease-standard); }
+.level-goal__steps > span.on { background: var(--c-success); }
+.level-goal__count { margin-left: 6px; font-weight: 800; font-size: 13px; color: var(--c-text-secondary); }
+.level-goal__tools { display: flex; gap: var(--sp-2); flex: none; }
+.app[data-compact] .level-goal__tools { flex: 1 1 100%; }
+.app[data-compact] .level-goal__tools .btn { flex: 1; }
+.level-goal .btn--sm { padding: 0 12px; }
+
+/* Stage: a soft paper mat gives the board a place to sit; board grows to use the free height. */
+.level__stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-4); }
+.level__stage::before { content: ''; position: absolute; width: min(96%, 58vh, 400px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--c-primary-container), rgb(231 221 251 / 0) 100%); opacity: 0.7; pointer-events: none; }
+.fold-board { position: relative; width: min(90%, 50vh, 360px); aspect-ratio: 1; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Corner handles: always show which tips can fold (affordance), bob only on the level-1 hint (1 animated element). */
+.board__handle { position: absolute; left: 50%; top: 6.5%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.92); color: var(--c-primary-strong); box-shadow: 0 2px 6px rgb(52 40 92 / 0.18); }
+.board__handle--hint { animation: hint-bob 1200ms ease-in-out 4; }
+@media (prefers-reduced-motion: reduce) { .board__handle--hint { animation: none; } }
+
+/* Fold pad: corner buttons with a diamond glyph (state = glyph + colour + aria-pressed, never colour alone). */
+.fold-pad__head { min-height: 40px; }
+.fold-pad__undo:disabled { opacity: 0.38; pointer-events: none; }
+.fold-pad__btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin-top: var(--sp-2); }
+.corner-btn {
+  height: 60px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--c-background); box-shadow: inset 0 0 0 1.5px var(--c-outline), 0 3px 0 #e6e0ef;
+  transition: background-color var(--d-state) var(--ease-standard), box-shadow var(--d-press) var(--ease-standard), transform var(--d-press) var(--ease-standard);
+}
+.corner-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px var(--c-outline), 0 1px 0 #e6e0ef; }
+.corner-btn--on { background: var(--c-success-container); box-shadow: inset 0 0 0 1.5px #a9d9c6, 0 3px 0 #bfe3d5; }
+.corner-glyph__paper { fill: #fff; stroke: var(--c-outline-strong); stroke-width: 1.2; stroke-linejoin: round; }
+.corner-glyph__square { fill: none; stroke: var(--c-outline-strong); stroke-width: 0.9; stroke-dasharray: 1.6 1.4; }
+.corner-glyph__flap { fill: var(--c-primary); stroke: var(--c-primary-strong); stroke-width: 1; stroke-linejoin: round; }
+.corner-glyph__flap--in { fill: var(--c-trail-done); stroke: var(--c-success); }
+.corner-glyph__arrow { fill: none; stroke: var(--c-primary-strong); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.corner-btn--on .corner-glyph__paper { stroke: var(--c-success); }

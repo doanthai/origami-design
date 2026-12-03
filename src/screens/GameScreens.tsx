@@ -237,7 +237,7 @@ export function LevelPlayScreen() {
     <div className="screen level" style={{ background: 'var(--c-background)' }}>
       <AppTopBar title={S.game_level_title(level)} onBack={() => st.pop()}
         trailing={<CoinPill coins={st.s.player.coins} showPlus={st.adsOn} onStore={() => st.navigate({ name: 'store' })} onPlus={() => st.open({ kind: 'balancePlus' })} />} />
-      <div className="screen__pad"><GameHeader level={level} onTheme={() => sheets.open('theme')} onCollect={() => sheets.open('collect')} /></div>
+      <div className="screen__pad"><LevelGoal folded={folded.length} onTheme={() => sheets.open('theme')} onCollect={() => sheets.open('collect')} /></div>
       <div className="level__stage">
         {hint && <p className="level__hint t-support">{S.game_hint}</p>}
         <div className="fold-board" role="img" aria-label={`Paper with ${folded.length} of 4 corners folded. Swipe to fold a corner toward the centre.`}
@@ -257,12 +257,21 @@ export function LevelPlayScreen() {
       <div className="fold-pad">
         <div className="fold-pad__head">
           <span className="t-support c-secondary" style={{ flex: 1 }}>{S.game_pad_caption}</span>
-          <span className="corner-dots" aria-label={`${folded.length} of 4 corners folded`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i < folded.length ? 'on' : ''} />)}</span>
+          <button type="button" className="icon-btn fold-pad__undo press" aria-label={S.game_unfold_last} disabled={folded.length === 0 || done}
+            onClick={() => folded.length && fold(folded[folded.length - 1])}>
+            <span className="icon-btn__disc"><Icon name="undo" size={20} /></span>
+          </button>
         </div>
+        {/* One button per corner; the glyph shows WHICH corner folds (no more “left arrow folds the right corner”). */}
         <div className="fold-pad__btns">
-          {([['arrowLeft', 'right', 'Fold the right corner'], ['arrowUp', 'bottom', 'Fold the bottom corner'], ['arrowDown', 'top', 'Fold the top corner'], ['arrowRight', 'left', 'Fold the left corner']] as const).map(([ic, c, l]) => (
-            <button key={c} type="button" className="round-btn press" aria-label={l} onClick={() => fold(c)} aria-pressed={folded.includes(c)}><Icon name={ic} size={22} /></button>
-          ))}
+          {(['left', 'top', 'bottom', 'right'] as const).map((c) => {
+            const on = folded.includes(c);
+            return (
+              <button key={c} type="button" className={`corner-btn press ${on ? 'corner-btn--on' : ''}`} aria-label={S.game_fold_corner(c)} aria-pressed={on} onClick={() => fold(c)}>
+                <CornerGlyph corner={c} folded={on} />
+              </button>
+            );
+          })}
         </div>
       </div>
       {sheets.el}
@@ -272,6 +281,40 @@ export function LevelPlayScreen() {
           onMap={() => st.pop()} />
       )}
     </div>
+  );
+}
+
+/** Level goal strip (replaces the 250-level header on the play screen): what to do + 4-step progress + tools. */
+function LevelGoal({ folded, onTheme, onCollect }: { folded: number; onTheme: () => void; onCollect: () => void }) {
+  return (
+    <div className="level-goal">
+      <div className="level-goal__info">
+        <span className="t-card level-goal__title">{S.game_goal}</span>
+        <span className="level-goal__steps" role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={folded} aria-label={`${folded} of 4 corners folded`}>
+          {[0, 1, 2, 3].map((i) => <span key={i} className={i < folded ? 'on' : ''} />)}
+          <span className="level-goal__count num">{folded}/4</span>
+        </span>
+      </div>
+      <div className="level-goal__tools">
+        <Button size="sm" variant="tonal" icon="layers" onClick={onTheme}>{S.game_theme}</Button>
+        <Button size="sm" variant="tonal" icon="image" onClick={onCollect}>{S.game_collect}</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Mini diamond: the target corner is filled (unfolded) or tucked into the centre square (folded). */
+function CornerGlyph({ corner, folded }: { corner: Corner; folded: boolean }) {
+  return (
+    <svg className="corner-glyph" width="36" height="36" viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 2 22 12 12 22 2 12Z" className="corner-glyph__paper" />
+      <path d="M7 7h10v10H7Z" className="corner-glyph__square" />
+      <g transform={`rotate(${ROT[corner]} 12 12)`}>
+        {folded
+          ? <path d="M7 7h10l-5 5Z" className="corner-glyph__flap corner-glyph__flap--in" />
+          : <><path d="M12 2l5 5H7Z" className="corner-glyph__flap" /><path d="M12 5.2v4.6M10.2 8.2 12 10l1.8-1.8" className="corner-glyph__arrow" /></>}
+      </g>
+    </svg>
   );
 }
 
@@ -299,7 +342,7 @@ function FoldBoard({ art, theme, folded, reveal, hint }: { art: string | null; t
                 </div>
               </div>
             </div>
-            {hint && !on && <span className="board__arrow" aria-hidden><Icon name="arrowDown" size={22} /></span>}
+            {!on && <span className={`board__handle ${hint ? 'board__handle--hint' : ''}`} aria-hidden><Icon name="chevronDown" size={16} strokeWidth={3} /></span>}
           </div>
         );
       })}
