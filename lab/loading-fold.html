@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Origami Lab — Loading gấp giấy (bản vẽ cho Lottie)</title>
+<script type="module">
+  import '@fontsource/fredoka/600.css';
+  import '@fontsource/nunito-sans/400.css';
+  import '@fontsource/nunito-sans/700.css';
+</script>
+<style>
+  :root {
+    --brand: #7952E8; --dark: #5835BE; --bg: #FAF8FF; --surface: #fff; --lav: #DCCEFF;
+    --accent: #FFCA57; --pink: #FFC2DA; --blue: #BBD9FF; --yellow: #FFE08A; --mint: #B0EBDD;
+    --text: #252039; --sub: #706980; --on-tint: #4D4663; --line: #ECE7FA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 'Nunito Sans', system-ui, sans-serif; }
+  h1, h2, h3 { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; margin: 0; letter-spacing: .1px; }
+  h1 { font-size: 30px; } h2 { font-size: 22px; } h3 { font-size: 18px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+  .lead { color: var(--on-tint); max-width: 820px; margin: 8px 0 0; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+         background: rgba(250,248,255,.92); backdrop-filter: blur(8px); padding: 12px 0; margin: 18px 0 8px; border-bottom: 1px solid var(--line); }
+  .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button, .btn { font: 700 13px 'Nunito Sans'; border: 0; background: transparent; color: var(--on-tint); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+  .btn { background: var(--brand); color: #fff; min-width: 84px; }
+  .bar label { font-size: 13px; color: var(--on-tint); display: flex; align-items: center; gap: 8px; }
+  input[type=range] { accent-color: var(--brand); width: 220px; }
+  .tlabel { font: 700 13px ui-monospace, Menlo, monospace; color: var(--on-tint); min-width: 70px; }
+
+  .concepts { display: grid; gap: 22px; margin-top: 18px; }
+  .card { background: var(--surface); border-radius: 28px; padding: 22px; box-shadow: 0 6px 24px rgba(88,53,190,.08); display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+  .stage { border-radius: 24px; background: var(--bg); display: grid; place-items: center; aspect-ratio: 1; position: relative; transition: background .25s; }
+  body.on-brand .stage { background: linear-gradient(160deg, #8A66F0, #5835BE); }
+  .stage svg { width: 78%; height: auto; }
+  .stage .tiny { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 10px; align-items: end; font-size: 11px; color: var(--sub); }
+  body.on-brand .stage .tiny { color: #fff; }
+  .tiny span { display: grid; justify-items: center; gap: 2px; }
+  .card.chosen { outline: 3px solid var(--accent); }
+  .badge { display: inline-block; font: 700 12px 'Nunito Sans'; padding: 3px 10px; border-radius: 999px; background: var(--lav); color: var(--dark); margin-right: 6px; }
+  .badge.rec { background: var(--accent); color: #3D2C00; }
+  .meta { display: grid; gap: 10px; align-content: start; }
+  .meta p { margin: 0; color: var(--on-tint); }
+  .meta dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; margin: 4px 0 0; font-size: 14px; }
+  .meta dt { color: var(--sub); } .meta dd { margin: 0; }
+  .story { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 6px; }
+  .frame { background: var(--bg); border-radius: 16px; padding: 6px 6px 8px; text-align: center; font-size: 12px; color: var(--on-tint); }
+  body.on-brand .frame { background: #6B46DE; color: #fff; }
+  .frame svg { width: 100%; height: auto; display: block; }
+  .frame b { display: block; font: 700 11px ui-monospace, Menlo, monospace; color: var(--brand); }
+  body.on-brand .frame b { color: var(--accent); }
+
+  section { margin-top: 44px; }
+  .phones { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 16px; }
+  .phone { width: 250px; height: 520px; border-radius: 36px; background: #1d1830; padding: 9px; box-shadow: 0 10px 30px rgba(37,32,57,.18); }
+  .screen { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .cap { font-size: 12px; color: var(--sub); text-align: center; margin-top: 8px; width: 250px; }
+  .splash { background: radial-gradient(120% 70% at 30% 10%, #9A7BF3 0%, #7952E8 45%, #5835BE 100%); color: #fff; }
+  .splash .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .splash .word { font: 600 30px 'Fredoka'; margin-top: 6px; }
+  .splash .tag { font-size: 13px; opacity: .9; }
+  .splash .load { position: absolute; bottom: 44px; font-size: 12px; opacity: .92; display: grid; justify-items: center; gap: 6px; }
+  .home { background: var(--bg); justify-content: flex-start; align-items: stretch; text-align: left; padding: 40px 14px 0; }
+  .home .row { height: 86px; border-radius: 22px; background: var(--lav); margin-bottom: 10px; }
+  .home .row.y { background: var(--yellow); height: 60px; } .home .row.w { background: #fff; height: 120px; }
+  .scrim { position: absolute; inset: 0; background: rgba(37,32,57,.42); display: grid; place-items: center; }
+  .dialog { background: #fff; border-radius: 26px; padding: 18px 22px 16px; display: grid; justify-items: center; gap: 4px; min-width: 170px; }
+  .dialog .t { font: 600 16px 'Fredoka'; color: var(--text); }
+  .level { background: var(--bg); color: var(--text); padding: 0 22px; }
+  .level .t { font: 600 20px 'Fredoka'; margin-top: 6px; }
+  .level .tip { margin-top: 18px; background: #fff; border-radius: 18px; padding: 10px 12px; font-size: 12px; color: var(--on-tint); text-align: left; }
+  .level .tip b { color: var(--dark); }
+  .btnrow { display: flex; gap: 8px; margin-top: 10px; }
+  .pill { white-space: nowrap; margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #fff; font: 700 14px 'Nunito Sans'; padding: 10px 18px; border-radius: 999px; }
+
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 20px; overflow: hidden; margin-top: 14px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #F3EEFF; font: 700 13px 'Nunito Sans'; color: var(--dark); }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(0,0,0,.08); }
+  ol.q li { margin: 6px 0; }
+  code { font: 12.5px ui-monospace, Menlo, monospace; background: #F3EEFF; padding: 1px 6px; border-radius: 6px; color: var(--dark); }
+  @media (max-width: 860px) { .card { grid-template-columns: 1fr; } .story { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Loading gấp giấy — bản vẽ trước khi làm Lottie</h1>
+  <p class="lead">Ba hướng animation. Tất cả chỉ dùng <b>hình phẳng + chuyển động đỉnh (path), xoay, scale, đổi màu</b>, không mask, không effect, không expression. Nhờ vậy xuất ra Lottie nhẹ (ước tính 6–15 KB) và chạy mượt trên <code>lottie-compose 6.6.2</code>, thư viện app đã có sẵn. Màu lấy từ token Vibrant Dreamy Paper.</p>
+
+  <div class="bar">
+    <button class="btn" id="play">Tạm dừng</button>
+    <div class="seg" id="speed"><button data-v="0.25">0.25×</button><button data-v="0.5">0.5×</button><button data-v="1" aria-pressed="true">1×</button></div>
+    <label>Tua <input type="range" id="scrub" min="0" max="2800" step="10" value="0" /><span class="tlabel" id="tl">0 ms</span></label>
+    <div class="seg" id="bg"><button data-v="light" aria-pressed="true">Nền sáng</button><button data-v="brand">Nền tím (splash)</button></div>
+    <div class="seg" id="pal"><button data-v="duo">A: 2 màu</button><button data-v="pastel" aria-pressed="true">A: 4 màu pastel</button></div>
+  </div>
+
+  <section style="margin-top:18px">
+    <article class="card chosen">
+      <div class="stage" style="background:#FAF8FF"><div id="lottie-main" style="width:78%;aspect-ratio:1"></div>
+        <div class="tiny"><span><div id="lottie-48" style="width:48px;height:48px"></div>48 dp</span><span><div id="lottie-24" style="width:24px;height:24px"></div>24 dp</span></div></div>
+      <div class="meta">
+        <div><span class="badge rec">Đã chốt</span><span class="badge">Lottie JSON thật · lottie-web</span></div>
+        <h3>A · Gấp 4 góc về tâm — 4 màu, nền sáng</h3>
+        <p>Đây là file <code>public/lottie/loading_fold.json</code> đang phát bằng trình phát Lottie, không phải bản vẽ SVG. Bốn tờ lần lượt Tím → Vàng → Hồng → Mint, tờ cuối nở ra lại thành tờ Tím nên lặp vô hạn liền mạch.</p>
+        <dl>
+          <dt>File</dt><dd><a href="/lottie/loading_fold.json" download>loading_fold.json</a> · <span id="lottie-size"></span></dd>
+          <dt>Canvas</dt><dd>200×200 · 60 fps · 336 frame (5.6 s, 1.4 s/tờ) · 44 layer, không mask/effect/expression</dd>
+          <dt>Keypath màu</dt><dd><code>sheetN_*</code> → fill <code>paper</code>, nếp <code>crease</code>, bóng <code>shadow</code></dd>
+          <dt>Khung hiện tại</dt><dd><span class="tlabel" id="lottie-frame">0</span></dd>
+        </dl>
+        <div class="btnrow"><button class="btn" id="lottie-play">Tạm dừng</button><div class="seg" id="lottie-speed"><button data-v="0.25">0.25×</button><button data-v="0.5">0.5×</button><button data-v="1" aria-pressed="true">1×</button></div></div>
+      </div>
+    </article>
+  </section>
+  <h2 style="margin-top:40px">Các phương án đã phác (để tham khảo)</h2>
+  <div class="concepts" id="concepts"></div>
+
+  <section>
+    <h2>Đặt vào màn hình thật</h2>
+    <p class="lead">Ở đúng kích thước dp dự kiến. Bấm vào máy đầu tiên để đổi giữa A và B trên splash.</p>
+    <div class="phones">
+      <div>
+        <div class="phone" id="ph-splash" style="cursor:pointer" title="Bấm để đổi A/B">
+          <div class="screen splash">
+            <div class="blob" style="width:220px;height:220px;left:-80px;top:-60px"></div>
+            <div class="blob" style="width:180px;height:180px;right:-70px;bottom:60px"></div>
+            <div data-live="splash" style="width:120px;height:120px"></div>
+            <div class="word">Origami Lab</div>
+            <div class="tag">Gấp giấy, từng nếp một</div>
+            <div class="load"><span>Đang chuẩn bị giấy…</span></div>
+          </div>
+        </div>
+        <div class="cap">Splash · 120 dp · bảng màu trên nền tím (trắng/vàng)</div>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="screen level">
+            <div data-live="level" style="width:96px;height:96px"></div>
+            <div class="t">Đang mở Level 12</div>
+            <div style="font-size:13px;color:var(--on-tint)">Mini Fold · 4 nếp gấp</div>
+            <div class="tip"><b>Mẹo:</b> Gấp các góc theo đúng thứ tự trên bảng mục tiêu để được 3 sao.</div>
+          </div>
+        </div>
+        <div class="cap">Chuyển màn / mở level · 96 dp · A trên nền sáng</div>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="screen home">
+            <div class="row"></div><div class="row y"></div><div class="row w"></div><div class="row w"></div>
+            <div class="scrim"><div class="dialog"><div data-live="busy" style="width:84px;height:28px"></div><div class="t">Đang dịch…</div></div></div>
+          </div>
+        </div>
+        <div class="cap">Overlay bận (đổi ngôn ngữ) · C cao 28 dp</div>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="screen level">
+            <div style="font:600 18px Fredoka">Nhận thưởng x2</div>
+            <div style="font-size:13px;color:var(--on-tint);margin-top:4px">Xem quảng cáo để nhân đôi xu</div>
+            <div class="pill"><span data-live="btn" style="width:48px;height:16px;display:inline-block"></span>Đang tải…</div>
+          </div>
+        </div>
+        <div class="cap">Trong nút pill · C cao 16 dp, màu trên nền tím</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Thông số cho bản Lottie</h2>
+    <table>
+      <tr><th style="width:130px"></th><th>A · Gấp 4 góc (Blintz)</th><th>B · Hạc vỗ cánh</th><th>C · Ba ô gấp đôi</th></tr>
+      <tr><td>Canvas / fps</td><td>200×200, 60 fps</td><td>200×200, 60 fps</td><td>120×40, 60 fps</td></tr>
+      <tr><td>Vòng lặp</td><td>1.4 s / tờ · file = 2 tờ (2.8 s) hoặc 4 tờ pastel (5.6 s)</td><td>1.0 s</td><td>1.2 s</td></tr>
+      <tr><td>Layer</td><td>Bóng · thân hình thoi · 4 vạt góc (path 3 đỉnh, đỉnh thứ 3 trượt từ góc vào tâm) · bóng vạt · group xoay 45° + scale 141%</td><td>Bóng · cánh xa · đuôi · thân · cổ + đầu · cánh gần (đỉnh mút cánh lên/xuống) · 2 vệt gió</td><td>3 × (nửa dưới tam giác + vạt tam giác) · nhún lên khi gấp</td></tr>
+      <tr><td>Đổi màu runtime</td><td colspan="3">Đặt tên fill theo keypath <code>front</code>, <code>back</code>, <code>shade</code> để đổi bảng màu bằng <code>rememberLottieDynamicProperties</code>. Một file dùng được cả nền sáng lẫn nền tím, không cần xuất 2 bản.</td></tr>
+      <tr><td>Bảng màu</td>
+        <td><span class="sw" style="background:#7952E8"></span>Brand → <span class="sw" style="background:#DCCEFF"></span>Lavender<br/>Nền tím: <span class="sw" style="background:#fff"></span>Trắng → <span class="sw" style="background:#FFCA57"></span>Vàng</td>
+        <td><span class="sw" style="background:#7952E8"></span>thân <span class="sw" style="background:#9474EE"></span>cánh <span class="sw" style="background:#DCCEFF"></span>mặt dưới cánh <span class="sw" style="background:#5835BE"></span>cánh xa</td>
+        <td><span class="sw" style="background:#FFC2DA"></span><span class="sw" style="background:#BBD9FF"></span><span class="sw" style="background:#B0EBDD"></span> mặt sau đậm hơn ~30% về brand</td></tr>
+      <tr><td>Giảm chuyển động</td><td colspan="3">Khi <i>Remove animations</i> bật (<code>ANIMATOR_DURATION_SCALE = 0</code>), dừng ở 1 khung tĩnh: A ở 700 ms (hình thoi đã gấp), B ở 0 ms, C ở 400 ms.</td></tr>
+      <tr><td>Dùng ở đâu</td><td>Splash, mở level, chuyển màn, chờ quảng cáo toàn màn</td><td>Thay A trên splash nếu muốn "có nhân vật" hơn</td><td>Overlay "Đang dịch…", trong nút, kéo-làm-mới</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Cần anh/chị phản hồi</h2>
+    <ol class="q">
+      <li>Chọn hướng chính: <b>A</b> (khớp cơ chế gấp góc của Mini Fold, gợi ý dùng làm loader chính), <b>B</b> (dễ thương, có "nhân vật") hay kết hợp <b>A + C</b>?</li>
+      <li>A dùng <b>2 màu</b> (tím/lavender, tối giản) hay <b>4 màu pastel</b> (vui hơn, file dài hơn)?</li>
+      <li>Tốc độ: 1.4 s/tờ có vừa không, hay muốn nhanh hơn (~1.1 s)?</li>
+      <li>Có cần thêm phiên bản <b>có tiến độ</b> (dải giấy gấp quạt chạy theo % trên splash) không?</li>
+    </ol>
+  </section>
+</div>
+
+<script src="./vendor/lottie_light.min.js"></script>
+<script>
+  fetch('/lottie/loading_fold.json').then(r => r.text()).then(txt => {
+    document.getElementById('lottie-size').textContent = (txt.length / 1024).toFixed(1) + ' KB';
+    const data = JSON.parse(txt);
+    const mk = (id) => lottie.loadAnimation({ container: document.getElementById(id), renderer: 'svg', loop: true, autoplay: true, animationData: JSON.parse(JSON.stringify(data)) });
+    const anims = ['lottie-main', 'lottie-48', 'lottie-24'].map(mk);
+    const main = anims[0];
+    main.addEventListener('enterFrame', () => { document.getElementById('lottie-frame').textContent = Math.floor(main.currentFrame) + ' / 336'; });
+    let playing = true;
+    document.getElementById('lottie-play').onclick = (e) => { playing = !playing; anims.forEach(a => playing ? a.play() : a.pause()); e.target.textContent = playing ? 'Tạm dừng' : 'Chạy'; };
+    document.getElementById('lottie-speed').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      for (const x of e.currentTarget.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
+      anims.forEach(a => a.setSpeed(+b.dataset.v));
+    });
+  });
+</script>
+<script type="module">
+// ── Token ─────────────────────────────────────────────────────────────
+const C = { brand:'#7952E8', dark:'#5835BE', lav:'#DCCEFF', accent:'#FFCA57', pink:'#FFC2DA', blue:'#BBD9FF', yellow:'#FFE08A', mint:'#B0EBDD', white:'#FFFFFF', ink:'#1B1530' };
+
+// ── Math helpers ──────────────────────────────────────────────────────
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const lp = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
+const eio = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eoBack = k => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const mix = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(lerp(v, rgb(b)[i], k)).toString(16).padStart(2, '0')).join('');
+const light = (c, k) => mix(c, '#ffffff', k), dark = (c, k) => mix(c, C.ink, k);
+// scale (sx,sy) then rotate r° about (cx,cy), then translate
+function xf(p, { cx = 100, cy = 100, r = 0, sx = 1, sy = 1, tx = 0, ty = 0 } = {}) {
+  const a = r * Math.PI / 180, x = (p[0] - cx) * sx, y = (p[1] - cy) * sy;
+  return [cx + tx + x * Math.cos(a) - y * Math.sin(a), cy + ty + x * Math.sin(a) + y * Math.cos(a)];
+}
+const poly = (pts, fill, o = {}) => ({ k: 'p', pts, fill, ...o });
+
+function svg(shapes, vb) {
+  let s = `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">`;
+  for (const sh of shapes) {
+    const op = sh.op ?? 1; if (op <= 0.001) continue;
+    if (sh.k === 'p') s += `<polygon points="${sh.pts.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ')}" fill="${sh.fill}" opacity="${op.toFixed(3)}"${sh.stroke ? ` stroke="${sh.stroke}" stroke-width="${sh.sw || 1}" stroke-linejoin="round" stroke-opacity="${(sh.sop ?? 1).toFixed(3)}"` : ' stroke-linejoin="round"'}/>`;
+    else if (sh.k === 'e') s += `<ellipse cx="${sh.cx}" cy="${sh.cy}" rx="${sh.rx.toFixed(2)}" ry="${sh.ry.toFixed(2)}" fill="${sh.fill}" opacity="${op.toFixed(3)}"/>`;
+    else if (sh.k === 'l') s += `<line x1="${sh.a[0]}" y1="${sh.a[1]}" x2="${sh.b[0]}" y2="${sh.b[1]}" stroke="${sh.fill}" stroke-width="${sh.sw}" stroke-linecap="round" opacity="${op.toFixed(3)}"/>`;
+  }
+  return s + '</svg>';
+}
+
+// ── A · Blintz: 4 góc gấp về tâm → hình thoi → xoay 45° + nở √2 → thành tờ mới (màu mặt sau) ──
+const A = {
+  id: 'A', vb: '0 0 200 200', cycle: 1400,
+  pal(mode, onBrand) { return onBrand ? [C.white, C.accent] : mode === 'pastel' ? [C.brand, C.accent, C.pink, C.mint] : [C.brand, C.lav]; },
+  dur(p) { return this.cycle * p.length; },
+  frame(t, p) {
+    const n = p.length, u = t % this.cycle, k = Math.floor(t / this.cycle) % n;
+    const front = p[k], back = p[(k + 1) % n];
+    const O = [100, 100];
+    const TL = [50, 50], TR = [150, 50], BR = [150, 150], BL = [50, 150];
+    const T = [100, 50], R = [150, 100], B = [100, 150], L = [50, 100];
+    const flaps = [[TL, L, T, 0], [TR, T, R, 130], [BR, R, B, 260], [BL, B, L, 390]];
+    const squash = Math.sin(Math.PI * seg(u, 690, 860));          // nhún nhẹ khi gấp xong
+    const g = eoBack(seg(u, 860, 1260));                           // xoay + nở (có vượt nhẹ)
+    const lift = Math.sin(Math.PI * seg(u, 860, 1260));
+    const s = lerp(1, Math.SQRT2, g);
+    const G = { r: 45 * g, sx: s * (1 + .06 * squash), sy: s * (1 - .07 * squash), ty: -9 * lift + 3 * squash };
+    const X = pts => pts.map(q => xf(q, G));
+    const out = [];
+    out.push({ k: 'e', cx: 100, cy: 166, rx: 50 - 6 * lift, ry: 7 - 1.5 * lift, fill: C.ink, op: .10 - .03 * lift });
+    out.push(poly(X([T, R, B, L]), front));
+    for (const [cc, m1, m2, d] of flaps) {
+      const th = Math.PI * eio(seg(u, d, d + 300)), f = (1 - Math.cos(th)) / 2, sn = Math.sin(th);
+      const P = lp(cc, O, f);
+      if (sn > .01) out.push(poly(X([m1, m2, [P[0] + 3 * sn, P[1] + 5 * sn]]), C.ink, { op: .16 * sn }));
+      const fill = th < Math.PI / 2 ? light(front, .28 * sn) : dark(back, .16 * sn);
+      const folded = th >= Math.PI / 2;
+      out.push(poly(X([m1, m2, P]), fill, folded ? { stroke: dark(back, .14), sw: 1.4, sop: 1 - g } : {}));
+    }
+    return out;
+  },
+  story: [[0, 'Tờ giấy'], [170, 'Gấp góc 1'], [420, 'Góc 2 – 3'], [760, 'Hình thoi, nhún'], [1000, 'Xoay 45°, nở ra'], [1300, 'Tờ mới (màu mặt sau)']],
+};
+
+// ── B · Hạc giấy vỗ cánh ──
+const B = {
+  id: 'B', vb: '0 0 200 200', cycle: 1000,
+  pal(_, onBrand) { return onBrand ? { body: C.white, wing: '#F4EEFF', under: C.accent, far: C.lav, crease: '#D9CCFA' } : { body: C.brand, wing: '#9474EE', under: C.lav, far: C.dark, crease: '#6A45DA' }; },
+  dur() { return this.cycle; },
+  // 0→1 = cánh từ đỉnh xuống đáy (nhanh, 0–380ms), rồi lên chậm (380–1000ms)
+  stroke(u) { return u < 380 ? eio(u / 380) : 1 - eio((u - 380) / 620); },
+  frame(t, p) {
+    const u = t % this.cycle;
+    const dn = this.stroke(u), dnFar = this.stroke((u + this.cycle - 60) % this.cycle);
+    const ty = 6 * Math.cos(2 * Math.PI * ((u - 180) / this.cycle));   // thân bồng bềnh lệch pha với cánh
+    const M = pts => pts.map(q => [q[0], q[1] + ty]);
+    const out = [];
+    out.push({ k: 'e', cx: 100, cy: 176, rx: 34 + ty * .8, ry: 5.5, fill: C.ink, op: .09 + ty * .004 });
+    // vệt gió
+    for (const [y, ph] of [[96, 0], [128, .45]]) {
+      const v = ((u / this.cycle) + ph) % 1;
+      out.push({ k: 'l', a: [lerp(46, 14, v), y], b: [lerp(60, 26, v), y], sw: 3, fill: p.under === C.accent ? '#fff' : C.lav, op: Math.sin(Math.PI * v) * .9 });
+    }
+    // cánh xa (sau thân)
+    const tipFar = [lerp(116, 122, dnFar), lerp(34, 168, dnFar)];
+    out.push(poly(M([[88, 110], [128, 110], tipFar]), dnFar > .5 ? dark(p.under, .12) : p.far));
+    out.push(poly(M([[60, 112], [80, 112], [30, 62]]), p.body));             // đuôi
+    out.push(poly(M([[118, 112], [138, 112], [160, 58]]), p.body));          // cổ
+    out.push(poly(M([[155, 56], [164, 54], [180, 72]]), p.body));            // đầu/mỏ
+    out.push(poly(M([[56, 112], [144, 112], [100, 144]]), p.body));          // thân (tam giác ngược)
+    out.push(poly(M([[100, 112], [144, 112], [100, 144]]), p.crease, { op: .55 })); // nửa thân khuất sáng
+    // cánh gần: đỉnh mút đi xuống qua đường gốc → lộ mặt dưới
+    const tip = [lerp(90, 102, dn), lerp(26, 178, dn)];
+    const under = tip[1] > 112;
+    out.push(poly(M([[76, 112], [122, 112], tip]), under ? p.under : p.wing));
+    return out;
+  },
+  story: [[0, 'Cánh lên đỉnh'], [190, 'Đập xuống'], [380, 'Cánh dưới (mặt lưng)'], [600, 'Nâng cánh'], [820, 'Gần đỉnh'], [990, 'Lặp']],
+};
+
+// ── C · Ba ô giấy gấp đôi theo đường chéo (dots loader) ──
+const Cc = {
+  id: 'C', vb: '0 0 120 40', cycle: 1200,
+  pal(_, onBrand) { return onBrand ? { f: [C.white, C.accent, C.lav], b: [C.lav, '#FFB23E', '#B9A2F5'] } : { f: [C.pink, C.blue, C.mint], b: ['#E393C4', '#8FB2F2', '#7FCFBE'] }; },
+  dur() { return this.cycle; },
+  frame(t, p) {
+    const u = t % this.cycle, out = [];
+    [12, 49, 86].forEach((x, i) => {
+      const d = i * 140, s = 22, y = 9;
+      const fold = eio(seg(u, d, d + 320)) - eio(seg(u, d + 560, d + 880));
+      const th = Math.PI * fold, sn = Math.sin(th), hop = -5 * sn;
+      const TL = [x, y + hop], TR = [x + s, y + hop], BR = [x + s, y + s + hop], BL = [x, y + s + hop];
+      const P = lp(TR, BL, (1 - Math.cos(th)) / 2);
+      const front = p.f[i], back = p.b[i];
+      out.push({ k: 'e', cx: x + 11, cy: 36, rx: 10 - 2 * sn, ry: 1.8, fill: C.ink, op: .08 });
+      out.push(poly([TL, BR, BL], front));
+      if (sn > .01) out.push(poly([TL, BR, [P[0] + 1.5 * sn, P[1] + 2 * sn]], C.ink, { op: .14 * sn }));
+      out.push(poly([TL, BR, P], th < Math.PI / 2 ? light(front, .3 * sn) : dark(back, .12 * sn)));
+    });
+    return out;
+  },
+  story: [[0, 'Ba tờ phẳng'], [160, 'Tờ 1 gấp'], [330, 'Tờ 2 gấp'], [470, 'Tờ 3 gấp'], [760, 'Mở lần lượt'], [1050, 'Về phẳng']],
+};
+
+const CONCEPTS = [
+  { m: A, title: 'A · Gấp 4 góc về tâm (Blintz loop)', rec: true,
+    idea: 'Một tờ giấy vuông gấp lần lượt 4 góc vào tâm, đúng thao tác "gấp góc" của Mini Fold. Gấp xong, hình thoi xoay 45° và nở ra thành một tờ vuông mới mang màu mặt sau, nên vòng lặp liền mạch, không giật về đầu.',
+    meta: [['Cảm giác', 'Gọn, "đúng chất origami", gợi lại gameplay'], ['Thời lượng', '1.4 s/tờ · stagger 130 ms/góc'], ['Easing', 'gấp: in-out cubic · xoay: out-back (vượt 4°)'], ['Kích thước', '96–120 dp (toàn màn), tối thiểu 48 dp']] },
+  { m: B, title: 'B · Hạc giấy vỗ cánh', rec: false,
+    idea: 'Hạc giấy nhìn nghiêng, cánh đập xuống nhanh và nâng lên chậm như chim thật. Khi mút cánh qua đường gốc thì lộ mặt dưới màu lavender. Thân nhấp nhô lệch pha với cánh, kèm 2 vệt gió phía sau.',
+    meta: [['Cảm giác', 'Có "nhân vật", ấm áp, hợp splash/chờ lâu'], ['Thời lượng', '1.0 s/nhịp'], ['Easing', 'xuống 380 ms · lên 620 ms (in-out cubic)'], ['Kích thước', '96–140 dp, không nên dưới 64 dp']] },
+  { m: Cc, title: 'C · Ba ô giấy gấp đôi (loader nhỏ)', rec: false,
+    idea: 'Thay cho spinner tròn: ba ô giấy pastel lần lượt gấp đôi theo đường chéo, nhún nhẹ rồi mở ra. Đọc rõ ở 16–28 dp, đặt được trong nút, dialog, pull-to-refresh.',
+    meta: [['Cảm giác', 'Nhẹ, vui, không chiếm chỗ'], ['Thời lượng', '1.2 s · stagger 140 ms'], ['Easing', 'in-out cubic · giữ 240 ms khi gập'], ['Kích thước', 'cao 16–28 dp (tỉ lệ 3:1)']] },
+];
+
+// ── State ─────────────────────────────────────────────────────────────
+const st = { playing: true, speed: 1, t: 0, last: performance.now(), onBrand: false, pal: 'pastel', splash: 'A' };
+const root = document.getElementById('concepts');
+for (const c of CONCEPTS) {
+  const el = document.createElement('article'); el.className = 'card';
+  el.innerHTML = `
+    <div class="stage"><div data-live="${c.m.id}" style="width:78%"></div>
+      <div class="tiny"><span><div data-live="${c.m.id}-s1" style="width:${c.m.id === 'C' ? 72 : 48}px"></div>${c.m.id === 'C' ? '24' : '48'} dp</span><span><div data-live="${c.m.id}-s2" style="width:${c.m.id === 'C' ? 48 : 24}px"></div>${c.m.id === 'C' ? '16' : '24'} dp</span></div></div>
+    <div class="meta">
+      <div>${c.rec ? '<span class="badge rec">Đề xuất loader chính</span>' : ''}<span class="badge">Lottie-friendly</span></div>
+      <h3>${c.title}</h3>
+      <p>${c.idea}</p>
+      <dl>${c.meta.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+      <div class="story" data-story="${c.m.id}"></div>
+    </div>`;
+  root.appendChild(el);
+}
+const byId = { A, B, C: Cc };
+function palFor(m, onBrand) { return m.pal(st.pal, onBrand); }
+
+function drawStory() {
+  for (const c of CONCEPTS) {
+    const m = c.m, p = palFor(m, st.onBrand);
+    document.querySelector(`[data-story="${m.id}"]`).innerHTML = m.story.map(([t, l]) =>
+      `<div class="frame">${svg(m.frame(t, p), m.vb)}<b>${t} ms</b>${l}</div>`).join('');
+  }
+}
+
+function render() {
+  for (const node of document.querySelectorAll('[data-live]')) {
+    const key = node.dataset.live;
+    let m, onBrand = st.onBrand;
+    if (key === 'splash') { m = byId[st.splash]; onBrand = true; }
+    else if (key === 'level') { m = A; onBrand = false; }
+    else if (key === 'busy') { m = Cc; onBrand = false; }
+    else if (key === 'btn') { m = Cc; onBrand = true; }
+    else m = byId[key[0]];
+    const p = key === 'level' || key === 'splash' ? m.pal(key === 'splash' ? 'duo' : st.pal, onBrand) : palFor(m, onBrand);
+    node.innerHTML = svg(m.frame(st.t % m.dur(p), p), m.vb);
+  }
+  document.getElementById('tl').textContent = Math.round(st.t % 2800) + ' ms';
+  if (st.playing) document.getElementById('scrub').value = st.t % 2800;
+}
+
+function tick(now) {
+  if (st.playing) st.t += (now - st.last) * st.speed;
+  st.last = now; render(); requestAnimationFrame(tick);
+}
+
+// ── Controls ──────────────────────────────────────────────────────────
+const seg2 = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of e.currentTarget.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
+  fn(b.dataset.v);
+});
+seg2('speed', v => st.speed = +v);
+seg2('bg', v => { st.onBrand = v === 'brand'; document.body.classList.toggle('on-brand', st.onBrand); drawStory(); });
+seg2('pal', v => { st.pal = v; drawStory(); });
+document.getElementById('play').onclick = e => { st.playing = !st.playing; e.target.textContent = st.playing ? 'Tạm dừng' : 'Chạy'; };
+document.getElementById('scrub').oninput = e => { st.playing = false; document.getElementById('play').textContent = 'Chạy'; st.t = +e.target.value; };
+document.getElementById('ph-splash').onclick = () => { st.splash = st.splash === 'A' ? 'B' : 'A'; };
+
+// tham số URL cho ảnh chụp: ?t=700&paused=1&bg=brand
+const q = new URLSearchParams(location.search);
+if (q.has('t')) st.t = +q.get('t');
+if (q.get('paused') === '1') { st.playing = false; document.getElementById('play').textContent = 'Chạy'; }
+if (q.get('bg') === 'brand') document.querySelector('#bg [data-v=brand]').click();
+if (q.get('pal') === 'pastel') document.querySelector('#pal [data-v=pastel]').click();
+drawStory();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
