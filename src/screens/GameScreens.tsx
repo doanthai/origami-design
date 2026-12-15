@@ -6,7 +6,7 @@
  * Art direction change: the painted warm hills (map_hills_tile / map_far_layer) are replaced by one pastel paper sheet per chapter.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppTopBar, TabTitleBar, ScrollScreen } from '../components/Screen';
+import { AppTopBar, ScrollScreen } from '../components/Screen';
 import { Button, ModelArt, ProgressBar } from '../components/Primitives';
 import { CoinPill } from '../components/Chrome';
 import { Icon } from '../components/Icon';
@@ -120,7 +120,9 @@ export function GameMapScreen() {
     <div className="screen-stack">
       <ScrollScreen onElevated={setElevated} scrollKey="game" className="game-map">
         <div className="game-map__top">
-          <TabTitleBar title={S.game_title} elevated={elevated} />
+          {/* Pushed from the Game hub (Routes.MINI_FOLD): back arrow + coin pill. */}
+          <AppTopBar title={S.game_title} elevated={elevated}
+            trailing={<CoinPill coins={player.coins} showPlus={st.adsOn} onStore={() => st.navigate({ name: 'store' })} onPlus={() => st.open({ kind: 'balancePlus' })} />} />
           <div className="screen__pad"><GameHeader level={current} onTheme={() => sheets.open('theme')} onCollect={() => sheets.open('collect')} /></div>
         </div>
         <div className="map" ref={scroller} style={{ height: h }}>

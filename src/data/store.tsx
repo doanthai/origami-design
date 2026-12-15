@@ -11,6 +11,8 @@ export type RouteName =
   // MainActivity NavHost
   | 'home' | 'discover' | 'game' | 'creations' | 'profile'
   | 'store' | 'viewer' | 'congrats' | 'level' | 'camera' | 'preview' | 'photo' | 'language' | 'appearance'
+  // Tab Game = hub of three games; Mini Fold map and the two paper games (web prototype in an iframe) are pushed screens
+  | 'minifold' | 'paper'
   // Funnel activities (XML)
   | 'splash' | 'lang-select' | 'onboarding' | 'welcome' | 'uninstall' | 'uninstall-reason';
 

@@ -204,7 +204,7 @@ export function HomeScreen() {
           {/* Game mode: Mini Fold with level strip */}
           <section className="screen__pad home__section" style={{ ['--i' as string]: 3 }}>
             <GameModeCard level={Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))} completed={player.completedLevels} total={GAME_LEVEL_COUNT}
-              onOpen={() => st.tab('game')}
+              onOpen={() => st.navigate({ name: 'minifold' })}
               onPlay={() => st.withInter(() => st.navigate({ name: 'level', params: { id: String(Math.min(GAME_LEVEL_COUNT, Math.max(1, player.gameLevel))) } }))} />
           </section>
 

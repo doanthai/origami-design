@@ -46,7 +46,7 @@ export function CoinStoreScreen() {
               action={<Button size="sm" variant="reward" onClick={() => st.withReward(() => { st.addCoins(100); st.toast(S.a_plus_coins(100)); })}>{S.a_watch}</Button>} />
           )}
           <EarnRow icon="crane" bg="var(--c-pastel-mint)" title={S.a_play_mini} sub={S.a_play_mini_sub}
-            action={<Button size="sm" variant="tonal" onClick={() => st.tab('game')}>{S.a_play}</Button>} />
+            action={<Button size="sm" variant="tonal" onClick={() => st.navigate({ name: 'minifold' })}>{S.a_play}</Button>} />
           <EarnRow icon="star" bg="var(--c-pastel-yellow)" title={S.a_rate_app} sub={S.a_rate_app_sub}
             action={player.ratedClaimed ? <span className="status-pill status-pill--done t-meta">{S.a_claimed}</span> : <Button size="sm" variant="tonal" onClick={() => st.open({ kind: 'rate' })}>{S.a_rate}</Button>} />
         </div>

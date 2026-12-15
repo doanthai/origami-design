@@ -30,15 +30,27 @@ Other scripts: `npm run build` (static build in `dist/`), `npm run sync-assets` 
   `screen=loading|error`, `premium=1`, `ads=0`, `bottomAd=native|banner|off`, `daily=claimable|claimed`,
   `fontScale=1.3`, `cta=lavender`, `intro=0` (skip coach tours + calendar), `coach=done`, `scroll=640`,
   `user=returning` (seeded progress, photos, favourites, level 16), `screen=empty`.
+- Game tab = hub of the app's three games (as in the app since 1.2.0): **Lộ hình** and **Khớp hình** (two self-playing
+  demo cards) and **Mini Fold** (card → map `#/minifold`). Direct links: `#/paper/reveal`, `#/paper/fit`,
+  `#/paper/fit?view=album`.
 - Best demo paths: Viewer → **Penguin** (all 8 real step photos) · Mini Fold → **Level 1** (swipe or arrows) ·
   Discover → any locked model → Unlock → watch ads → Start fold → finish → Take photo → Save.
 - `Esc` or the ◁ in the simulated nav bar = Android Back (dismiss → pop → exit confirm).
+
+## Lộ hình · Khớp hình (paper games)
+The two paper games are the approved web prototype of the games, not a React port: `public/papergame/index.html` is a
+copy of `tools/papergame/web/dist/index.html` from the app repo (01n-foldcraft-origami; `python3 build.py` there). It runs
+in an iframe in embed mode — `?embed=hub` (the two demo cards in the Game tab) or `?embed=play` (album, play, chapter
+gift; full screen). The app's coin wallet goes in (`coins=`) and every change comes back by `postMessage`; Back (◁, Esc)
+steps back inside the game first (play → album → out). `ads=0` (no-ads build, Premium, "Ads enabled" off) hides every
+ad button of the games (×2 coins, gift ×2, re-spin), like the app. The game UI text is Vietnamese, like its prototype.
+To update: rebuild in the app repo, copy the file over, `node scripts/verify-no-ads.mjs` against the clean build.
 
 ## Structure
 ```
 src/styles       tokens.css (single source of truth) · base.css · components.css · home.css
 src/components   Icon, Primitives (buttons, badges, chips, progress…), Cards, Chrome (top bar, nav), Ads, Overlays
-src/screens      HomeScreen, HomeDialogs, PlaceholderScreen, flows
+src/screens      HomeScreen, HomeDialogs, PlaceholderScreen, PaperGames (Game hub + paper games), flows
 src/data         models.json (generated), content.ts (ContentRepo port), strings.ts (Android strings), store.tsx
 src/animations   motion.css, motion.ts
 src/review-tools ReviewPanel, TokenInspector

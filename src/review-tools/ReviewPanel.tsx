@@ -10,7 +10,7 @@ import { NO_ADS, THEME } from '../variant';
 type ScreenLink = { label: string; route: RouteName; params?: Record<string, string> };
 const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
   { title: 'Tabs', items: [
-    { label: 'Home', route: 'home' }, { label: 'Discover', route: 'discover' }, { label: 'Mini Fold map', route: 'game' },
+    { label: 'Home', route: 'home' }, { label: 'Discover', route: 'discover' }, { label: 'Game', route: 'game' },
     { label: 'Creations', route: 'creations' }, { label: 'Profile', route: 'profile' },
   ] },
   { title: 'Folding', items: [
@@ -20,7 +20,12 @@ const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
     { label: 'Camera', route: 'camera', params: { id: 'origami_98' } },
     { label: 'Photo preview', route: 'preview', params: { id: 'origami_98' } },
   ] },
+  { title: 'Lộ hình · Khớp hình', items: [
+    { label: 'Lộ hình', route: 'paper', params: { id: 'reveal' } }, { label: 'Khớp hình', route: 'paper', params: { id: 'fit' } },
+    { label: 'Sổ Lộ hình', route: 'paper', params: { id: 'reveal', view: 'album' } }, { label: 'Sổ Khớp hình', route: 'paper', params: { id: 'fit', view: 'album' } },
+  ] },
   { title: 'Mini Fold & coins', items: [
+    { label: 'Mini Fold map', route: 'minifold' },
     { label: 'Level 1', route: 'level', params: { id: '1' } }, { label: 'Level 16', route: 'level', params: { id: '16' } },
     { label: 'Coin store', route: 'store' },
   ] },
@@ -78,7 +83,7 @@ export function ReviewPanel() {
                 <div className="rp-label" style={{ marginTop: 4 }}>{g.title}</div>
                 <div className="rp-grid">
                   {g.items.map((s) => {
-                    const on = st.route.name === s.route && (!s.params?.id || st.route.params?.id === s.params.id);
+                    const on = st.route.name === s.route && (!s.params?.id || st.route.params?.id === s.params.id) && (s.route !== 'paper' || st.route.params?.view === s.params?.view);
                     return <button key={s.label} type="button" className={`rp-chip ${on ? 'on' : ''}`} onClick={() => st.goto({ name: s.route, params: s.params })}>{s.label}</button>;
                   })}
                 </div>

@@ -16,6 +16,7 @@ import { ModelDetailSheet } from './screens/ModelDetailSheet';
 import { ViewerScreen } from './screens/ViewerScreen';
 import { CongratsScreen } from './screens/CongratsScreen';
 import { GameMapScreen, LevelPlayScreen } from './screens/GameScreens';
+import { GameHubScreen, PaperGameScreen } from './screens/PaperGames';
 import { CameraScreen, CreationsScreen, PhotoPreviewScreen, PhotoViewerScreen } from './screens/MediaScreens';
 import { AppearanceScreen, CoinStoreScreen, LanguageScreen, ProfileScreen } from './screens/SettingsScreens';
 import { LanguageSelectScreen, OnboardingScreen, SplashScreen, UninstallReasonScreen, UninstallScreen, WelcomeBackScreen } from './screens/FunnelScreens';
@@ -28,13 +29,16 @@ const AD_GROUP: Partial<Record<RouteName, 'home' | 'function' | 'banner' | null>
   home: 'home', discover: 'home', game: 'home', creations: 'home',
   store: 'function', viewer: 'function', congrats: 'function', preview: 'function', photo: 'function',
   level: 'banner', camera: 'banner',
+  minifold: 'home', paper: 'function',
   profile: null, language: null, appearance: null,
 };
 
 const SCREENS: Partial<Record<RouteName, () => ReactElement>> = {
   home: () => <HomeScreen />,
   discover: () => <DiscoverScreen />,
-  game: () => <GameMapScreen />,
+  game: () => <GameHubScreen />,
+  minifold: () => <GameMapScreen />,
+  paper: () => <PaperGameScreen />,
   creations: () => <CreationsScreen />,
   profile: () => <ProfileScreen />,
   store: () => <CoinStoreScreen />,
