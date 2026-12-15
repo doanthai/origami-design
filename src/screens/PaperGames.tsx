@@ -61,7 +61,7 @@ export function GameHubScreen() {
   return (
     <div className="screen paper-hub" onScroll={(e) => setElevated(e.currentTarget.scrollTop > 8)}>
       <TabTitleBar title={S.tab_game} elevated={elevated} />
-      <iframe ref={frame} className="paper-hub__frame" src={`papergame/index.html?${q}#sanh`} title="Lộ hình, Khớp hình" />
+      <iframe ref={frame} className="paper-hub__frame" src={`papergame/index.html?${q}#sanh`} title="Picture Fold, Shape Fold" />
       <div className="screen__pad paper-hub__mini">
         <button type="button" className="mini-fold-card press" onClick={() => st.navigate({ name: 'minifold' })}
           aria-label={`${S.a_mini_fold}. ${S.a_level_n(level)}. ${player.completedLevels.length}/${GAME_LEVEL_COUNT}`}>
@@ -92,7 +92,7 @@ export function PaperGameScreen() {
   return (
     <div className="screen paper-game">
       <iframe ref={frame} className="paper-game__frame" src={`papergame/index.html?${q}#${album ? 'so-' : ''}${HASH[mode]}`}
-        title={mode === 'fit' ? 'Khớp hình' : 'Lộ hình'} />
+        title={mode === 'fit' ? 'Shape Fold' : 'Picture Fold'} />
     </div>
   );
 }

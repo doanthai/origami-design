@@ -20,9 +20,9 @@ const SCREEN_GROUPS: { title: string; items: ScreenLink[] }[] = [
     { label: 'Camera', route: 'camera', params: { id: 'origami_98' } },
     { label: 'Photo preview', route: 'preview', params: { id: 'origami_98' } },
   ] },
-  { title: 'Lộ hình · Khớp hình', items: [
-    { label: 'Lộ hình', route: 'paper', params: { id: 'reveal' } }, { label: 'Khớp hình', route: 'paper', params: { id: 'fit' } },
-    { label: 'Sổ Lộ hình', route: 'paper', params: { id: 'reveal', view: 'album' } }, { label: 'Sổ Khớp hình', route: 'paper', params: { id: 'fit', view: 'album' } },
+  { title: 'Picture Fold · Shape Fold', items: [
+    { label: 'Picture Fold', route: 'paper', params: { id: 'reveal' } }, { label: 'Shape Fold', route: 'paper', params: { id: 'fit' } },
+    { label: 'Picture Fold album', route: 'paper', params: { id: 'reveal', view: 'album' } }, { label: 'Shape Fold album', route: 'paper', params: { id: 'fit', view: 'album' } },
   ] },
   { title: 'Mini Fold & coins', items: [
     { label: 'Mini Fold map', route: 'minifold' },
@@ -152,7 +152,7 @@ export function ReviewPanel() {
               setCopied(true); setTimeout(() => setCopied(false), 1500);
             }}>{copied ? 'Link copied' : 'Copy link to this view'}</button>
             <button type="button" className="rp-link" onClick={() => { st.setReview({ width: 393, ads: !NO_ADS, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1 }); }}>Reset review toggles</button>
-            <p className="rp-note">Shortcuts: <kbd>Esc</kbd> = Android Back. Routes: <code>#/home</code>, <code>#/home?hero=resume&amp;ads=0</code>.</p>
+            <p className="rp-note">Shortcuts: <kbd>Esc</kbd> = Android Back. Routes: <code>#/home</code>, <code>#/home?hero=resume&amp;ads=1</code>.</p>
           </section>
         </div>
       )}

@@ -3,7 +3,8 @@
 Interactive HTML5 prototype of the Origami Lab Android app re-skinned with the **Dreamy Paper** design system
 (`DESIGN.md`). It is a design-validation tool, not a replacement for the native app (no WebView embedding).
 
-**Live review build:** https://doanthai.github.io/origami-design/ — realistic monetization (all ad placements simulated)
+**Live review build:** https://doanthai.github.io/origami-design/ — English, **ads off by default** (like the app with ads
+disabled); review panel "Ads enabled" or `?ads=1` turns on realistic monetization (all ad placements simulated)
 **No-ads build:** https://doanthai.github.io/origami-design/clean/ — no ads anywhere; every first visit runs the full
 onboarding (Splash → Language → Onboarding → Home). Behaves like the app with ads disabled (models unlocked, rewards
 granted directly).
@@ -25,9 +26,9 @@ Other scripts: `npm run build` (static build in `dist/`), `npm run sync-assets` 
   (320–430), font scale, ads on/off, Premium, bottom ad mode, hero/loading/offline/daily states, CTA colour option, opens
   any Home dialog, and resets user data. A **Tokens** tab shows live design tokens.
 - Phone: open the same URL — the app fills the screen, no frame or panel.
-- Every view is a link: `#/home?hero=resume&ads=0&width=360`, `#/viewer/origami_1?step=4`, `#/level/16`,
+- Every view is a link: `#/home?hero=resume&ads=1&width=360`, `#/viewer/origami_1?step=4`, `#/level/16`,
   `#/creations?user=returning&tab=favs`, `#/onboarding`. Useful params: `hero=first|resume|again`,
-  `screen=loading|error`, `premium=1`, `ads=0`, `bottomAd=native|banner|off`, `daily=claimable|claimed`,
+  `screen=loading|error`, `premium=1`, `ads=1` (simulated ads on), `bottomAd=native|banner|off`, `daily=claimable|claimed`,
   `fontScale=1.3`, `cta=lavender`, `intro=0` (skip coach tours + calendar), `coach=done`, `scroll=640`,
   `user=returning` (seeded progress, photos, favourites, level 16), `screen=empty`.
 - Game tab = hub of the app's three games (as in the app since 1.2.0): **Lộ hình** and **Khớp hình** (two self-playing

@@ -95,8 +95,10 @@ interface State {
   reselect: { tab: RouteName; seq: number } | null;
 }
 
+// Ads start OFF in every build (2026-12-15): the prototype opens like the app with ads disabled. Review panel
+// "Ads enabled" or `?ads=1` turns the simulated placements on.
 export const DEFAULT_REVIEW: Review = {
-  width: 393, ads: !NO_ADS, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1,
+  width: 393, ads: false, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1,
 };
 
 const DEFAULT_SETTINGS: Settings = {
