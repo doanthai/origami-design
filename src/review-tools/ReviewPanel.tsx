@@ -77,7 +77,8 @@ function PaperReview() {
       <h3>Picture Fold · Shape Fold <small>simulated Remote Config</small></h3>
       {knob('gap', 'Plain claims between two ×N offers', 'rw_level_multi_gap', n(0, 1, 2, 3))}
       {knob('multi', 'Multiplier', 'rw_level_multi', [{ v: 2, l: '×2' }, { v: 3, l: '×3' }])}
-      {!NO_ADS && knob('ad', 'Rewarded ad for ×N / re-spin', 'ads on only', [{ v: 1, l: 'Fill' }, { v: 0, l: 'No fill' }])}
+      {!NO_ADS && knob('ad', 'Rewarded ad for ×N / re-spin / hint coins', 'ads on only', [{ v: 1, l: 'Fill' }, { v: 0, l: 'No fill' }])}
+      {!NO_ADS && knob('grant', 'Rewarded ad closed early', 'rw_grant_on_close', [{ v: 0, l: 'No reward' }, { v: 1, l: 'Reward' }])}
       {knob('rerolls', 'Chapter gift re-spins', 'rw_chapter_rerolls', n(0, 1, 3))}
       {knob('roll', 'Gift spin lands on', 'test only', [{ v: 0, l: 'Random' }, { v: 1, l: 'Coins' }, { v: 2, l: 'Item' }])}
       {knob('ask', 'Difficulty survey after N levels played', 'survey_min_levels · 0 = off', n(0, 3, 5))}
@@ -88,6 +89,7 @@ function PaperReview() {
       <div className="rp-grid" style={{ marginTop: 8 }}>
         <button type="button" className="rp-chip" disabled={!inGame} onClick={() => g.win()}>Win current level</button>
         <button type="button" className="rp-chip" disabled={!inGame} onClick={() => g.gift()}>Chapter gift now</button>
+        <button type="button" className="rp-chip" onClick={() => st.addCoins(-st.s.player.coins)}>Wallet to 0</button>
         <button type="button" className="rp-chip" onClick={() => { if (st.route.name !== 'paper' && st.route.name !== 'game') st.goto({ name: 'game' }); setTimeout(() => g.ask(), 0); }}>Difficulty survey</button>
       </div>
       <div className="rp-label" style={{ marginTop: 8 }}>Firebase events <small>newest first</small></div>

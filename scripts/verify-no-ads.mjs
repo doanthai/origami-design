@@ -21,7 +21,10 @@ const scan = async (where) => {
     adButtons: [...document.querySelectorAll('.app button')].map((b) => b.innerText).filter((t) => /watch ad|ad ·|^install$/i.test(t))
       // Picture Fold / Shape Fold (src/papergame): ×2 coins, gift ×2, re-spin
       .concat([...document.querySelectorAll('.app .pg #more,.app .pg #gmore,.app .pg #reroll')]
-        .filter((b) => !b.hidden && b.offsetParent).map((b) => `game ${b.id}`)),
+        .filter((b) => !b.hidden && b.offsetParent).map((b) => `game ${b.id}`))
+      // the hint's not-enough-coins sheet: ads off ⇒ its button gives the coins straight away, no ad icon
+      .concat([...document.querySelectorAll('.app .pg #buy:not([hidden]) #bget:not([hidden]) .tv')]
+        .filter((t) => getComputedStyle(t).display !== 'none').map(() => 'game hint coins via ad')),
     hash: location.hash,
   }), AD_SEL);
   const bad = r.ads || r.adButtons.length;
@@ -60,6 +63,13 @@ await page.evaluate(() => document.querySelector('.model-card--grid')?.click());
 await scan('detail sheet (locked?)');
 await click('Start fold'); await wait(500); await scan('start fold → viewer (no inter)');
 await page.evaluate(() => document.querySelector('[aria-label="Hint"]')?.click()); await wait(400); await scan('hint (no rewarded)');
+// Picture Fold: hint with an empty wallet ⇒ the coins sheet (would be a rewarded ad with ads on)
+await page.goto(`${BASE}#/paper/reveal?intro=0`, { waitUntil: 'networkidle0' }); await wait(1200);
+await page.evaluate(() => [...document.querySelectorAll('.rp-chip')].find((b) => b.textContent === 'Wallet to 0')?.click()); await wait(300);
+await page.evaluate(() => document.querySelector('.pg #hint')?.click()); await wait(800);
+const sheet = await page.evaluate(() => !document.querySelector('.pg #buy')?.hidden);
+if (!sheet) { fails++; console.log('✗ Picture Fold hint: the coins sheet did not open'); }
+await scan('Picture Fold hint, 0 coins');
 // Picture Fold: a first win (would offer ×2 coins with ads on) — review panel "Win current level"
 await page.goto(`${BASE}#/paper/reveal?intro=0`, { waitUntil: 'networkidle0' }); await wait(1200);
 await page.evaluate(() => [...document.querySelectorAll('.rp-chip')].find((b) => b.textContent === 'Win current level')?.click()); await wait(2500);

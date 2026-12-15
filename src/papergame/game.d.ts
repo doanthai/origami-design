@@ -25,7 +25,7 @@ export interface PaperAttach {
   adsOn: boolean;
   hooks?: PaperHooks;
 }
-export interface PaperRC { coins: number; gap: number; multi: number; ad: number; rerolls: number; roll: number; ask: number }
+export interface PaperRC { coins: number; gap: number; multi: number; ad: number; grant: number; rerolls: number; roll: number; ask: number }
 export interface PaperGame {
   /** Show the game in a screen; returns the detach to call when the screen goes. */
   attach(o: PaperAttach): () => void;

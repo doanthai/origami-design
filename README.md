@@ -46,8 +46,13 @@ edited here from now on: `game.js` (engine, line art, sound, chapter gift, diffi
 game instance: the hub cards go into the Game tab, album / play / chapter gift fill the `paper/*` screen. The game uses
 the app's coin wallet, toast, simulated rewarded ad and Back (◁, Esc: play → album → out). Ads off (default, no-ads
 build, Premium) hides every ad button of the games (×2 coins, gift ×2, re-spin), like the app. All text is English.
-Review panel → "Picture Fold · Shape Fold": simulated Remote Config (×N gap and multiplier, ad fill, re-spins, gift
-roll, survey), progress presets, "Win current level", "Chapter gift now", the survey and the Firebase events sent.
+Hint: costs twice a level's coins (2 × `rw_level_coins` = 40), paid when the hint shows a step ("wrong fold, undo it"
+is free); the price sits on the button. Not enough coins ⇒ one sheet: its rewarded ad (`reward_game`) gives 40 coins and
+the hint runs right away; ads off (Premium, no-ads build) ⇒ the same button gives the 40 coins with no ad; no fill ⇒
+"No ad right now", no coins; closed early ⇒ `rw_grant_on_close` (every reward of the games follows it).
+Review panel → "Picture Fold · Shape Fold": simulated Remote Config (×N gap and multiplier, ad fill, early close of a
+rewarded ad, re-spins, gift roll, survey), progress presets, "Win current level", "Chapter gift now", "Wallet to 0",
+the survey and the Firebase events sent.
 
 ## Structure
 ```

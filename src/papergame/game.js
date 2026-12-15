@@ -762,17 +762,47 @@ function undo2(then) {
 
 // ---------- gợi ý ----------
 const BACK = 'Wrong fold, undo it!';
+// Price of one hint = twice the coins of a level (rw_level_coins). Paid when the hint shows a step; "wrong fold, undo" is free.
+const price = () => RC.coins * 2;
 function hint() {
-  settle(); if (busy || done) return; const l = lv(); st.help = 1; $('hint').classList.remove('nudge');
+  if (glow) return; settle(); if (busy || done) return; $('hint').classList.remove('nudge');
+  if (bank.coins < price()) return buyOpen();
+  const l = lv(); st.help = 1;
   if (mode === 1) {
     const w = l.w.find(o => st.folds.every((v, i) => o[i] === v)); if (!w) { say(BACK, 1); return openLast(); }
-    const i = w[st.folds.length]; glow = { i, k: 0 }; idle = { i, L: l.Ls[i], t: 0, hint: 1, ...split(layers, l.Ls[i]) };
+    const i = w[st.folds.length]; spend(); glow = { i, k: 0 }; idle = { i, L: l.Ls[i], t: 0, hint: 1, ...split(layers, l.Ls[i]) };
     return run(1900, k => { const s = Math.sin(k * Math.PI * 3) ** 2; glow.k = s; if (idle) idle.t = .55 * s; }, () => { glow = idle = null; calm = clock; }, true);
   }
   const ok = () => st.folds.length < l.f.length && score(mask(layers, l.duo), mask(l.steps[st.folds.length], l.duo)) > .985;
   if (!ok()) { say(BACK, 1); return undo2(hint); }
-  const [G, P] = l.f[st.folds.length]; busy = true; sound.play('grab');
+  const [G, P] = l.f[st.folds.length]; spend(); busy = true; sound.play('grab');
   run(1100, k => { hand = lerp2(G, P, k); bend(G, hand); hud(); }, () => { hand = null; busy = false; bend(G, P); commit(); });
+}
+
+function spend() {
+  const n = price(); pay(-n); const e = document.createElement('b'); e.className = 'spend'; e.textContent = '−' + n; $('hint').append(e); setTimeout(() => e.remove(), 1000);
+}
+// Not enough coins: one sheet; its rewarded ad (reward_game) gives one hint's price, then the hint runs. Ads off (Premium,
+// no-ads build) ⇒ the same button gives the coins straight away. No fill ⇒ no coins. Early close ⇒ rw_grant_on_close.
+let buy = null;
+function buyOpen() {
+  const B = $('buy'), n = price(), my = buy = { busy: false }; B.hidden = false; B.classList.remove('out'); B.classList.toggle('free', NOADS);
+  $('have').children[1].textContent = bank.coins; $('have').lastChild.textContent = '/' + n; $('btell').textContent = '';
+  $('bget').hidden = false; $('bget').querySelector('em').textContent = '+' + n; $('bget').setAttribute('aria-label', NOADS ? `Claim ${n} coins` : `Watch an ad to get ${n} coins`);
+  return my;
+}
+function buyShut(then) {
+  const B = $('buy'); if (!buy || B.hidden) return; buy = null; if (RM) { B.hidden = true; return then && then(); }
+  B.classList.add('out'); setTimeout(() => { B.hidden = true; B.classList.remove('out'); then && then(); }, 240);
+}
+function buyGet() {
+  const b = buy; if (!b || b.busy) return; b.busy = true;
+  showAd(r => { if (buy !== b) return; b.busy = false;
+    if (r === 'earned') {
+      const n = price(), from = bank.coins, e = $('have'); pay(n); b.busy = true; sound.play('star', 2); replayClass(e, 'bump'); const t0 = performance.now();
+      (function up() { if (buy !== b) return; const k = RM ? 1 : unit((performance.now() - t0) / 450); e.children[1].textContent = Math.round(from + n * k); if (k < 1) requestAnimationFrame(up); else setTimeout(() => buy === b && buyShut(() => view === 'play' && hint()), 350); })();
+    } else if (r === 'none') { $('bget').hidden = true; $('btell').textContent = NOAD; }
+    else $('btell').textContent = CUTAD; });
 }
 
 // ---------- giao diện trong màn ----------
@@ -828,7 +858,7 @@ function finish(n) {
 // ---------- thưởng coin ----------
 // Coin cơ bản vào ví NGAY khi thắng (thoát ngang, tắt app cũng không mất); "Nhận" chỉ cho coin bay vào ví rồi sang màn kế.
 // Remote Config: rw_level_coins (20) · rw_level_multi_gap (1) = số màn Nhận thường giữa hai lần có nút nhân · rw_level_multi (2 hoặc 3).
-const RC = { coins: 20, gap: 1, multi: 2, ad: 1, rerolls: 3, roll: 0, ask: 3 }, bank = { coins: 0, since: 0, gifts: {}, open: null, items: [], papers: [], skin: '', seen: {}, tried: { 1: [], 2: [] }, asked: { 1: 0, 2: 0 } }; let win = null, adOver = null;
+const RC = { coins: 20, gap: 1, multi: 2, ad: 1, grant: 0, rerolls: 3, roll: 0, ask: 3 }, bank = { coins: 0, since: 0, gifts: {}, open: null, items: [], papers: [], skin: '', seen: {}, tried: { 1: [], 2: [] }, asked: { 1: 0, 2: 0 } }; let win = null, adOver = null;
 try { Object.assign(RC, JSON.parse(localStorage.getItem(KEY('rc')) || '{}')); Object.assign(bank, JSON.parse(localStorage.getItem(KEY('bank')) || '{}')); } catch (e) {}
 // Nhúng trong prototype chính của app (repo origami-design): ?embed=hub = chỉ hai thẻ game, ?embed=play = sổ hình và màn chơi.
 // Ví là ví của app (coins=…). ads=0 = app đang tắt quảng cáo: không có nút xem quảng cáo nào (nhân coin, quay lại), như Android.
@@ -872,11 +902,13 @@ function more() {
 }
 const NOAD = 'No ad right now', CUTAD = 'Watch to the end to get the reward';
 // Quảng cáo giả: đóng trước khi đếm xong = không thưởng
-function showAd(back) { if (!+RC.ad) return back('none'); if (!hooks.reward) return back('earned'); hooks.reward(() => back('earned'), () => back('closed')); }
+// RC.grant = rw_grant_on_close: 1 ⇒ an ad that was shown and closed early still gives the reward (every reward point follows it).
+function showAd(back) { if (!NOADS && !+RC.ad) return back('none'); if (!hooks.reward) return back('earned'); hooks.reward(() => back('earned'), () => back(+RC.grant ? 'earned' : 'closed')); }
 function open(i) {
   anim = null; busy = false; drag = null; done = null; glow = hand = idle = press = null; bits = []; at[mode] = i; const l = lv(); lastStars = 3;
   layers = sheet(l.P); st = { folds: [], flap: null, cur: null, miss: 0, score: 0, live: 0 }; if (mode === 2) { st.score = st.live = score(mask(layers, l.duo), l.mask); washi(l); } else texture(l);
   win = null; const p = $('play'); p.style.setProperty('--table', l.t); $('ppat').style.setProperty('--pat', tile(moodOf(l)[0])); seedFloats(l);
+  $('cost').lastChild.textContent = price(); $('hint').setAttribute('aria-label', `Hint, ${price()} coins`);
   cv.setAttribute('aria-label', `Folding table, level ${i + 1}`); $('bad').classList.remove('go'); all('.nudge').forEach(e => e.classList.remove('nudge')); mood();
   born = clock = calm = performance.now(); for (const k in sp) sp[k] = [k === 's' ? 1 : 0, 0]; if (!RM) { sp.s = [.72, 0]; sp.r = [.12, 0]; } say(tip()); ui(); sound.tune(mode); heat(); measure(); if (W) { T = home(); draw(); } kick();
 }
@@ -959,7 +991,7 @@ for (const el of [root, hubBox]) el.addEventListener('click', e => { const b = e
 // Chạm = lùi một nếp; giữ = lùi liên tục về tờ giấy phẳng (thay cho nút Làm lại)
 let held = 0; const back1 = () => { settle(); if (busy || done || !st.folds.length) return; st.back = 1; hush(); mode === 1 ? openLast() : undo2(); };
 $('undo').onclick = () => { if (!held) back1(); held = 0; }; $('undo').onpointerdown = () => { held = 0; clearInterval(back1.t); back1.t = setTimeout(() => { held = 1; back1(); back1.t = setInterval(() => st.folds.length ? back1() : clearInterval(back1.t), 330); }, 420); }; for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $('undo').addEventListener(e, () => clearInterval(back1.t));
-$('replay').onclick = () => { sound.play('next'); open(at[mode]); }; $('hint').onclick = hint; $('lock').onclick = () => finish(stars(st.score));
+$('replay').onclick = () => { sound.play('next'); open(at[mode]); }; $('hint').onclick = hint; $('bget').onclick = buyGet; $('buyx').onclick = () => buyShut(); $('buy').onclick = e => { if (e.target === $('buy')) buyShut(); }; $('lock').onclick = () => finish(stars(st.score));
 $('claim').onclick = $('nope').onclick = claim; $('more').onclick = more; giftInit(); askInit();
 const pt = e => { const r = cv.getBoundingClientRect(), k = cv.offsetWidth / (r.width || 1); return app(inv(T), [(e.clientX - r.left) * k, (e.clientY - r.top) * k]); };
 cv.onpointerdown = e => { if (e.button) return; settle(); calm = clock; if (busy || done || drag) return; hush(); if (st.miss < 2) $('hint').classList.remove('nudge'); glow = idle = null; try { cv.setPointerCapture(e.pointerId); } catch (x) {} (mode === 1 ? down1 : down2)(pt(e)); draw(); kick(); };
@@ -979,13 +1011,14 @@ function attach(o) {
   return () => {
     if (root.parentNode !== o.layer) return;
     seq++; view = 'off'; root.dataset.view = 'off'; anim = null; drag = null; busy = false; root.remove(); hubBox.remove(); sound.live(false);
-    for (const id of ['set', 'ask', 'gift']) $(id).hidden = true; ASK = null; G4 = null; whirl = null; $('wipe').classList.remove('go');
+    for (const id of ['set', 'ask', 'gift', 'buy']) $(id).hidden = true; buy = null; ASK = null; G4 = null; whirl = null; $('wipe').classList.remove('go');
     for (const k in hooks) delete hooks[k];
   };
 }
 // System Back: close what is open, then play → album → out. false = nothing of the game's to close (the app goes back).
 function goBack() {
   if (!$('set').hidden) { $('set').hidden = true; return true; }
+  if (buy) { buyShut(); return true; }
   if (ASK) { shut(); return true; }
   if (!$('gift').hidden) return true;   // the chapter gift waits for its own buttons
   if (view === 'play') { $('back').click(); return true; }
