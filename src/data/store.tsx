@@ -11,7 +11,7 @@ export type RouteName =
   // MainActivity NavHost
   | 'home' | 'discover' | 'game' | 'creations' | 'profile'
   | 'store' | 'viewer' | 'congrats' | 'level' | 'camera' | 'preview' | 'photo' | 'language' | 'appearance'
-  // Tab Game = hub of three games; Mini Fold map and the two paper games (web prototype in an iframe) are pushed screens
+  // Tab Game = hub of three games; Mini Fold map and the two paper games (src/papergame) are pushed screens
   | 'minifold' | 'paper'
   // Funnel activities (XML)
   | 'splash' | 'lang-select' | 'onboarding' | 'welcome' | 'uninstall' | 'uninstall-reason';
@@ -264,7 +264,7 @@ export function useBackHandler(enabled: boolean, fn: BackFn) {
 }
 
 // ── Full-screen ad callbacks (interstitial → continue, rewarded → grant) ──
-export const adCallbacks: { afterInter?: () => void; onReward?: () => void } = {};
+export const adCallbacks: { afterInter?: () => void; onReward?: () => void; onSkip?: () => void } = {};
 
 // ── Context ──
 interface Ctx {
@@ -291,8 +291,9 @@ interface Ctx {
   resetAll: (p?: Player) => void;
   /** Run [fn] after a simulated interstitial (ads on) — FunctionInter.showThen. */
   withInter: (fn: () => void) => void;
-  /** Run [fn] after a simulated rewarded ad is watched to the end (ads off ⇒ grant directly, like RewardGate). */
-  withReward: (fn: () => void) => void;
+  /** Run [fn] after a simulated rewarded ad is watched to the end (ads off ⇒ grant directly, like RewardGate).
+   *  [onSkip]: closed early, instead of the app's "no reward" toast (the paper games say it on their own sheet). */
+  withReward: (fn: () => void, onSkip?: () => void) => void;
   /** Derived. */
   adsOn: boolean;
   isLocked: (id: string) => boolean;
@@ -389,9 +390,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       adCallbacks.afterInter = fn;
       d({ t: 'open', overlay: { kind: 'interstitial' } });
     },
-    withReward: (fn) => {
+    withReward: (fn, onSkip) => {
       if (!adsOn) { fn(); return; }
       adCallbacks.onReward = fn;
+      adCallbacks.onSkip = onSkip;
       d({ t: 'open', overlay: { kind: 'rewarded' } });
     },
   };

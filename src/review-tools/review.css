@@ -59,3 +59,5 @@
   .stage { flex-direction: column; }
   .rp { width: min(560px, 100%); max-height: none; }
 }
+.rp-chip:disabled { opacity: .45; cursor: default; }
+.rp-log { margin: 4px 0 0; max-height: 200px; overflow: auto; padding: 8px 10px; border-radius: 8px; background: #f6f4fb; font: 11.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; color: #333; }

@@ -19,9 +19,9 @@ const scan = async (where) => {
   const r = await page.evaluate((sel) => ({
     ads: document.querySelectorAll(`.app ${sel.split(',').join(',.app ')}`).length,
     adButtons: [...document.querySelectorAll('.app button')].map((b) => b.innerText).filter((t) => /watch ad|ad ·|^install$/i.test(t))
-      // Lộ hình / Khớp hình (web game in an iframe): ×2 coins, gift ×2, re-spin
-      .concat([...document.querySelectorAll('.app iframe')].flatMap((f) => [...(f.contentDocument?.querySelectorAll('#more,#gmore,#reroll') ?? [])]
-        .filter((b) => !b.hidden && b.offsetParent).map((b) => `game ${b.id}`))),
+      // Picture Fold / Shape Fold (src/papergame): ×2 coins, gift ×2, re-spin
+      .concat([...document.querySelectorAll('.app .pg #more,.app .pg #gmore,.app .pg #reroll')]
+        .filter((b) => !b.hidden && b.offsetParent).map((b) => `game ${b.id}`)),
     hash: location.hash,
   }), AD_SEL);
   const bad = r.ads || r.adButtons.length;
@@ -60,10 +60,10 @@ await page.evaluate(() => document.querySelector('.model-card--grid')?.click());
 await scan('detail sheet (locked?)');
 await click('Start fold'); await wait(500); await scan('start fold → viewer (no inter)');
 await page.evaluate(() => document.querySelector('[aria-label="Hint"]')?.click()); await wait(400); await scan('hint (no rewarded)');
-// Lộ hình: a first win (would offer ×2 coins with ads on)
+// Picture Fold: a first win (would offer ×2 coins with ads on) — review panel "Win current level"
 await page.goto(`${BASE}#/paper/reveal?intro=0`, { waitUntil: 'networkidle0' }); await wait(1200);
-await page.evaluate(() => document.querySelector('.paper-game__frame')?.contentDocument?.getElementById('win1')?.click()); await wait(2500);
-await scan('Lộ hình win (no ×2)');
+await page.evaluate(() => [...document.querySelectorAll('.rp-chip')].find((b) => b.textContent === 'Win current level')?.click()); await wait(2500);
+await scan('Picture Fold win (no ×2)');
 await browser.close();
 console.log(fails ? `\n${fails} screen(s) still show ads` : '\nNo ad UI anywhere ✓');
 process.exit(fails ? 1 : 0);

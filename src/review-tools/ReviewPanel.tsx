@@ -2,8 +2,9 @@
  * Developer-only review panel. Lives OUTSIDE the device viewport; never rendered inside the app UI.
  * Every toggle is mirrored into the URL hash so a configured view can be shared as a link.
  */
-import { useState } from 'react';
-import { freshPlayer, returningPlayer, useStore, type RouteName } from '../data/store';
+import { useEffect, useReducer, useState } from 'react';
+import { DEFAULT_REVIEW, freshPlayer, returningPlayer, useStore, type RouteName } from '../data/store';
+import { paperGame, type PaperRC } from '../papergame/game';
 import { TokenInspector } from './TokenInspector';
 import { NO_ADS, THEME } from '../variant';
 
@@ -53,6 +54,45 @@ function Toggle({ label, on, onChange, hint }: { label: string; on: boolean; onC
       <span><b>{label}</b>{hint && <small>{hint}</small>}</span>
       <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
     </label>
+  );
+}
+
+/** Picture Fold + Shape Fold: simulated Remote Config, progress and shortcuts (the web prototype had them in its sound sheet). */
+function PaperReview() {
+  const st = useStore();
+  const g = paperGame().review;
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => g.onLog(bump), [g]);
+  const rc = g.rc;
+  const knob = (k: keyof PaperRC, label: string, hint: string, options: { v: number; l: string }[]) => (
+    <>
+      <div className="rp-label">{label} <small>{hint}</small></div>
+      <Seg value={rc[k]} options={options} onChange={(v) => { g.set(k, v); bump(); }} />
+    </>
+  );
+  const n = (...v: number[]) => v.map((x) => ({ v: x, l: String(x) }));
+  const inGame = st.route.name === 'paper';
+  return (
+    <section>
+      <h3>Picture Fold · Shape Fold <small>simulated Remote Config</small></h3>
+      {knob('gap', 'Plain claims between two ×N offers', 'rw_level_multi_gap', n(0, 1, 2, 3))}
+      {knob('multi', 'Multiplier', 'rw_level_multi', [{ v: 2, l: '×2' }, { v: 3, l: '×3' }])}
+      {!NO_ADS && knob('ad', 'Rewarded ad for ×N / re-spin', 'ads on only', [{ v: 1, l: 'Fill' }, { v: 0, l: 'No fill' }])}
+      {knob('rerolls', 'Chapter gift re-spins', 'rw_chapter_rerolls', n(0, 1, 3))}
+      {knob('roll', 'Gift spin lands on', 'test only', [{ v: 0, l: 'Random' }, { v: 1, l: 'Coins' }, { v: 2, l: 'Item' }])}
+      {knob('ask', 'Difficulty survey after N levels played', 'survey_min_levels · 0 = off', n(0, 3, 5))}
+      <div className="rp-label">Progress <small>levels done in both games</small></div>
+      <div className="rp-grid">
+        {[0, 4, 25, 120].map((x) => <button key={x} type="button" className="rp-chip" onClick={() => g.jump(x)}>{x} done</button>)}
+      </div>
+      <div className="rp-grid" style={{ marginTop: 8 }}>
+        <button type="button" className="rp-chip" disabled={!inGame} onClick={() => g.win()}>Win current level</button>
+        <button type="button" className="rp-chip" disabled={!inGame} onClick={() => g.gift()}>Chapter gift now</button>
+        <button type="button" className="rp-chip" onClick={() => { if (st.route.name !== 'paper' && st.route.name !== 'game') st.goto({ name: 'game' }); setTimeout(() => g.ask(), 0); }}>Difficulty survey</button>
+      </div>
+      <div className="rp-label" style={{ marginTop: 8 }}>Firebase events <small>newest first</small></div>
+      <pre className="rp-log">{g.logs.length ? g.logs.map((l) => `${l.name}\n${Object.entries(l.p).map(([k, v]) => `  ${k} = ${v}`).join('\n')}`).join('\n') : 'No events yet.'}</pre>
+    </section>
   );
 }
 
@@ -107,6 +147,8 @@ export function ReviewPanel() {
               options={[{ v: 'auto', l: 'Auto' }, { v: 'native', l: 'Native' }, { v: 'banner', l: 'Banner' }, { v: 'off', l: 'No fill' }]} />
           </section>)}
 
+          <PaperReview />
+
           <section>
             <h3>Screen states</h3>
             <div className="rp-label">Hero</div>
@@ -151,7 +193,7 @@ export function ReviewPanel() {
               await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
               setCopied(true); setTimeout(() => setCopied(false), 1500);
             }}>{copied ? 'Link copied' : 'Copy link to this view'}</button>
-            <button type="button" className="rp-link" onClick={() => { st.setReview({ width: 393, ads: !NO_ADS, premium: false, hero: 'auto', screen: 'default', bottomAd: 'auto', cta: 'strong', daily: 'auto', fontScale: 1 }); }}>Reset review toggles</button>
+            <button type="button" className="rp-link" onClick={() => { st.setReview(DEFAULT_REVIEW); }}>Reset review toggles</button>
             <p className="rp-note">Shortcuts: <kbd>Esc</kbd> = Android Back. Routes: <code>#/home</code>, <code>#/home?hero=resume&amp;ads=1</code>.</p>
           </section>
         </div>

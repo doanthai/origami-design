@@ -31,21 +31,23 @@ Other scripts: `npm run build` (static build in `dist/`), `npm run sync-assets` 
   `screen=loading|error`, `premium=1`, `ads=1` (simulated ads on), `bottomAd=native|banner|off`, `daily=claimable|claimed`,
   `fontScale=1.3`, `cta=lavender`, `intro=0` (skip coach tours + calendar), `coach=done`, `scroll=640`,
   `user=returning` (seeded progress, photos, favourites, level 16), `screen=empty`.
-- Game tab = hub of the app's three games (as in the app since 1.2.0): **Lộ hình** and **Khớp hình** (two self-playing
-  demo cards) and **Mini Fold** (card → map `#/minifold`). Direct links: `#/paper/reveal`, `#/paper/fit`,
+- Game tab = hub of the app's three games (as in the app since 1.2.0): **Picture Fold** and **Shape Fold** (two
+  self-playing demo cards) and **Mini Fold** (card → map `#/minifold`). Direct links: `#/paper/reveal`, `#/paper/fit`,
   `#/paper/fit?view=album`.
 - Best demo paths: Viewer → **Penguin** (all 8 real step photos) · Mini Fold → **Level 1** (swipe or arrows) ·
   Discover → any locked model → Unlock → watch ads → Start fold → finish → Take photo → Save.
 - `Esc` or the ◁ in the simulated nav bar = Android Back (dismiss → pop → exit confirm).
 
-## Lộ hình · Khớp hình (paper games)
-The two paper games are the approved web prototype of the games, not a React port: `public/papergame/index.html` is a
-copy of `tools/papergame/web/dist/index.html` from the app repo (01n-foldcraft-origami; `python3 build.py` there). It runs
-in an iframe in embed mode — `?embed=hub` (the two demo cards in the Game tab) or `?embed=play` (album, play, chapter
-gift; full screen). The app's coin wallet goes in (`coins=`) and every change comes back by `postMessage`; Back (◁, Esc)
-steps back inside the game first (play → album → out). `ads=0` (no-ads build, Premium, "Ads enabled" off) hides every
-ad button of the games (×2 coins, gift ×2, re-spin), like the app. The game UI text is Vietnamese, like its prototype.
-To update: rebuild in the app repo, copy the file over, `node scripts/verify-no-ads.mjs` against the clean build.
+## Picture Fold · Shape Fold (paper games)
+The two paper games live in `src/papergame/` and run inside the prototype itself (no iframe, no separate page). The code
+was copied from the approved web prototype of the games (app repo 01n-foldcraft-origami, `tools/papergame/web`) and is
+edited here from now on: `game.js` (engine, line art, sound, chapter gift, difficulty survey, the game), `game.css`
+(scoped under `.pg`), `markup.js` (the game's HTML), `levels.js` (240 levels, English names). `PaperGames.tsx` mounts one
+game instance: the hub cards go into the Game tab, album / play / chapter gift fill the `paper/*` screen. The game uses
+the app's coin wallet, toast, simulated rewarded ad and Back (◁, Esc: play → album → out). Ads off (default, no-ads
+build, Premium) hides every ad button of the games (×2 coins, gift ×2, re-spin), like the app. All text is English.
+Review panel → "Picture Fold · Shape Fold": simulated Remote Config (×N gap and multiplier, ad fill, re-spins, gift
+roll, survey), progress presets, "Win current level", "Chapter gift now", the survey and the Firebase events sent.
 
 ## Structure
 ```

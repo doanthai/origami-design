@@ -191,11 +191,11 @@ export function AppShell({ simulatedInsets }: { simulatedInsets: boolean }) {
           onClose={() => {
             st.close(fullscreen.kind);
             if (fullscreen.kind === 'interstitial') { const f = adCallbacks.afterInter; adCallbacks.afterInter = undefined; f?.(); }
-            else { adCallbacks.onReward = undefined; st.toast(S.a_reward_failed); }
+            else { const skip = adCallbacks.onSkip; adCallbacks.onReward = adCallbacks.onSkip = undefined; if (skip) skip(); else st.toast(S.a_reward_failed); }
           }}
           onDone={() => {
             st.close(fullscreen.kind);
-            const f = adCallbacks.onReward; adCallbacks.onReward = undefined;
+            const f = adCallbacks.onReward; adCallbacks.onReward = adCallbacks.onSkip = undefined;
             setTimeout(() => f?.(), 0);
           }}
         />
